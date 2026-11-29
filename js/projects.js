@@ -31,7 +31,7 @@ window.PROJECTS_DATA = [
     categoryName: "桌面应用",
     description: "文件多了找不到、文档懒得翻、整理怕动错。文件名、正文与图内文字一起索引，发票和扫描件能直接搜到内容；文档不用逐个打开，提问就能拿到带页码的出处；整理先出方案清单由你勾选，执行后整批可撤销。默认在本机跑，检索、预览、整理与去重不依赖模型；云端与本地模型在设置里自己选。",
     tags: ["Python 3", "OCR穿透秒搜", "免开文档问答(RAG)", "方案预览/一键撤销", "云端API/本地双模"],
-    image: "assets/images/cover-filebutler.webp",
+    image: "assets/images/cover-filebutler.webp?v=20261128b",
     demoUrl: "https://github.com/7SteveJohn/FileButler/releases",
     githubUrl: "https://github.com/7SteveJohn/FileButler",
     downloadUrl: "https://wwblz.lanzouu.com/iVHCO4gf7tvi",
@@ -119,7 +119,7 @@ window.PROJECTS_DATA = [
     requires: "",
     sha256: "",
     details: `
-<img src="assets/images/cover-filebutler.webp?v=20261118v1" alt="FileButler 实机界面" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
+<img src="assets/images/cover-filebutler.webp?v=20261128b" alt="FileButler 实机界面" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
 <p style="font-size:12px;color:#86868b;margin-top:6px;">FileButler v1.4.5 实机主界面；1 分 36 秒全景介绍视频在项目卡片上。</p>
 
 ### 💡 这是什么
@@ -150,7 +150,7 @@ window.PROJECTS_DATA = [
     categoryName: "Android 应用",
     description: "装进口袋的离线网络工程与 Linux / 云原生系统运维随身手册。全新接入 120 万字「运维教材全书」（12 大领域 · 50 章 · 1,003 小节，全局倒排索引秒搜 < 0.3ms）；华为、Cisco、中兴、Linux 与 Windows 五平台 76 条高频命令同屏对照，覆盖 89 个知识模块与 41 个四步闭环排障案例；内置 738 条离线 CLI 沙盒模拟器、53 道 STAR 面试真题与 199 道自测题。全站 Jetpack Compose + 液态玻璃原生重构，零权限纯离线，机房随时秒开。",
     tags: ["Jetpack Compose", "120万字运维教材", "五平台命令对照", "738条离线CLI沙盒", "Liquid Glass液态玻璃"],
-    image: "assets/images/cover-netops.webp",
+    image: "assets/images/cover-netops.webp?v=20261128b",
     demoUrl: "https://github.com/7SteveJohn/netops-handbook/releases",
     githubUrl: "https://github.com/7SteveJohn/netops-handbook",
     downloadUrl: "https://wwblz.lanzouu.com/b00q1vy4ra",
@@ -190,7 +190,7 @@ window.PROJECTS_DATA = [
     requires: "Android 7.0+（API 24+；Android 13+ 自动开启完整 AGSL 实时凸透镜色散着色器）",
     sha256: "61d68e964943cc15b3afbb0dc3d99ba82213c05710d18e972bff511bba4eb32c",
     details: `
-<img src="assets/images/cover-netops.webp?v=20261118v1" alt="脉络 实机界面" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
+<img src="assets/images/cover-netops.webp?v=20261128b" alt="脉络 实机界面" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
 <p style="font-size:12px;color:#86868b;margin-top:6px;">脉络 v2.1.0 实机总览；1 分 38 秒全景介绍视频在项目卡片上。</p>
 
 ### 💡 这是什么
@@ -379,7 +379,7 @@ GameBoost-DLSSG 是专为 **RTX 20/30 系** 显卡定制的 DLSS 帧生成管理
     categoryName: "桌面应用",
     description: "Windows 游戏性能优化工具。提供 50 余项底层体检与 LowLatencyKit 低延迟调优，搭配 Standby 内存净化与 Win11 EcoQoS 压制，减少对战交火 1% Low 掉帧与输入延迟；支持单机帧生成管理，进局自动调优、退局毫秒无损还原，并内置游戏启动器一站直达。",
     tags: ["C# 原生编译", "50+项底层体检", "治1% Low掉帧", "单机帧生成管理", "内置游戏启动器"],
-    image: "assets/images/cover-fluxion.webp?v=20261118v4",
+    image: "assets/images/cover-fluxion.webp?v=20261128b",
     githubUrl: "https://github.com/7SteveJohn/Fluxion",
     demoUrl: "https://github.com/7SteveJohn/Fluxion/releases",
     downloadUrl: "https://wwblz.lanzouu.com/b00q1w00ne",
@@ -433,7 +433,7 @@ GameBoost-DLSSG 是专为 **RTX 20/30 系** 显卡定制的 DLSS 帧生成管理
     requires: "Windows 10/11 64-bit · NVIDIA RTX 20 系及以上（DLSS 帧生成）",
     sha256: "a62c46052de87fba1a7252f9afbd32b7d1172d1abd0c7d8ddd45bba08c56ca64",
     details: `
-<img src="assets/images/cover-fluxion.webp?v=20261118v3" alt="Fluxion v1.3.3 主视觉" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
+<img src="assets/images/cover-fluxion.webp?v=20261128b" alt="Fluxion v1.3.3 主视觉" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
 <p style="font-size:12px;color:#86868b;margin-top:6px;">Fluxion v1.3.3；90 秒 Apple 风格全景介绍视频在项目卡片上。</p>
 
 ### 💡 这是什么
@@ -462,7 +462,7 @@ Fluxion 是一套面向 Windows 10/11 的轻量级开源游戏性能套件（MIT
     categoryName: "桌面应用",
     description: "把常用应用、文件夹和小组件收进桌面上的超椭圆卡片。分类直接映射硬盘上的真实目录，拖进去就是真移动，卸载也不删文件；抽屉里输入即过滤文件，也能算数学表达式、直接执行系统命令或打开网址。",
     tags: ["PySide6 / Qt", "真实目录映射", "16px 网格吸附", "系统命令直达", "六类桌面小组件"],
-    image: "assets/images/cover-stacky.webp",
+    image: "assets/images/cover-stacky.webp?v=20261128b",
     demoUrl: "https://github.com/7SteveJohn/Stacky/releases",
     githubUrl: "https://github.com/7SteveJohn/Stacky",
     downloadUrl: "https://wwblz.lanzouu.com/b00q1vx53g",
@@ -505,7 +505,7 @@ Fluxion 是一套面向 Windows 10/11 的轻量级开源游戏性能套件（MIT
     requires: "Windows 10 / 11 x64（安装版与便携版无需 Python）",
     sha256: "eae41f957a9a2ea6afdd12027eecd8bffe15d0edf2ab8cdb23827c5d1655c619",
     details: `
-<img src="assets/images/cover-stacky.webp?v=20261113c" alt="Stacky 卡片矩阵示意" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
+<img src="assets/images/cover-stacky.webp?v=20261128b" alt="Stacky 卡片矩阵示意" style="width:100%;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:block;">
 <p style="font-size:12px;color:#86868b;margin-top:6px;">卡片矩阵示意：分类卡、网格吸附与小组件；60 秒介绍视频在项目卡片上。</p>
 
 ### 💡 这是什么
