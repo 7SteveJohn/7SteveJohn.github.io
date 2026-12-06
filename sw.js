@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v303';   // 2026-11-29 4支产品宣传片与封面0°平视重塑资源版本对齐
+const CACHE = 'sevenjohn-v306';   // 2026-12-06 FileButler v1.5.5 信息、网盘与宣传片更新
 
 const CORE_ESSENTIAL = [
   './index.html',
@@ -22,7 +22,7 @@ const CORE_ESSENTIAL = [
   './css/cosmos.css?v=20261118c2',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
-  './js/projects.js?v=20261128b',
+  './js/projects.js?v=20261206',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
   './js/bundles/home.js?v=20261128a',
