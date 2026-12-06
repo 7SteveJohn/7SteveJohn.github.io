@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,8 +423,20 @@
         <div class="post-tags"><span class="post-tag">#识海</span><span class="post-tag">#记忆系统</span><span class="post-tag">#智能体</span><span class="post-tag">#端侧AI</span><span class="post-tag">#架构设计</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-shihai-mechanism.svg" alt="语音助手记忆架构：让本地 Agent 学会“适度遗忘”与动态校准" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">痛点：金鱼记忆与病历式记忆的两极困局</a>
+          <a href="#article-heading-1" class="toc-link pl-5">架构设计：四大核心原则</a>
+          <a href="#article-heading-2" class="toc-link pl-5">写入链路：严格的三道门禁</a>
+          <a href="#article-heading-3" class="toc-link pl-5">遗忘与细节衰减模型</a>
+          <a href="#article-heading-4" class="toc-link pl-5">召回分层与语境插队</a>
+          <a href="#article-heading-5" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-6" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>痛点：金鱼记忆与病历式记忆的两极困局</h3>
+<h3 id="article-heading-0">痛点：金鱼记忆与病历式记忆的两极困局</h3>
 <p>桌面语音助手的长程记忆普遍容易滑向两个极端：</p>
 <ul>
 <li><strong>金鱼记忆</strong>：每一轮对话都是白纸，毫无连贯上下文。昨天刚交代过饮食偏好与过敏原，今天问起晚餐推荐依然毫无感知。</li>
@@ -433,14 +450,14 @@
 <li>贯彻防御性隐私承诺：一旦触发“忘了我吧”，系统从底层存储到磁盘各级日志进行彻底物理抹除，绝不嘴上说忘、底层留档。</li>
 </ul>
 <p>全套机制仅依赖 2700 行纯 Python 标准库落地，不引入任何第三方依赖。</p>
-<h3>架构设计：四大核心原则</h3>
+<h3 id="article-heading-1">架构设计：四大核心原则</h3>
 <ol>
 <li><strong>事件流是唯一权威源</strong>：一切变更均作为不可变事件按序追加进日志（append-only），当前状态仅为事件流按序折叠（fold）计算的投影视图。即使数据库发生异常，重启后只需从头重放事件流即可完成自愈。</li>
 <li><strong>模型抽取全走影子队列，人工确认方可转正</strong>：大模型在线抽取容易产生幻觉、断章取义或将客套话误当事实。模型候选绝不直接写库，统一沉淀至影子日志。经过数日观测通过率并经用户确认后，方可正式入库。</li>
 <li><strong>同步导出可读 Markdown 副本</strong>：每次记忆变更，系统自动生成一份分类清晰的只读 Markdown 文档供用户翻阅；坚持从数据库单向导出，避免手动改文件与数据库产生同步冲突。</li>
 <li><strong>遗忘是核心特性而非系统缺陷</strong>：设计基于半衰期的双轴衰减模型，低于阈值的记忆自动停止向提示词卡片注入，但保留在底层事实表，仅在用户显式发出指令时才执行物理销毁。</li>
 </ol>
-<h3>写入链路：严格的三道门禁</h3>
+<h3 id="article-heading-2">写入链路：严格的三道门禁</h3>
 <p>记忆写入遵循“记错比漏记代价更大”的原则，设置了三道严密的门禁过滤：</p>
 <ul>
 <li><strong>第一道：写入门</strong>。过滤关于记忆系统本身的元讨论、引用他人话语、带有“可能/也许/估计”等不确定语气的推测，以及无实质价值的零碎短语，并对当前有效记忆做去重拦截。</li>
@@ -451,7 +468,7 @@
 </ul>
 </li>
 </ul>
-<h3>遗忘与细节衰减模型</h3>
+<h3 id="article-heading-3">遗忘与细节衰减模型</h3>
 <p>记忆的淡化由两条互相解耦的数学轴驱动：</p>
 <ul>
 <li><strong>重要度 × 保持率（I×R）遗忘曲线</strong>：读取时先按流逝时间 $\Delta t$ 与半衰期 $\tau$ 计算保持率 $R = 0.5^{(\Delta t / \tau)}$，再乘以初始重要度 $I$ 得到当前有效强度。重要事实（生日、过敏）半衰期 $\tau$ 设为无限大；常规话题设为 3 天；临时琐事设为 1.5 天。强度跌破 0.18 时停止向 Prompt 注入。</li>
@@ -463,7 +480,7 @@
 </ul>
 </li>
 </ul>
-<h3>召回分层与语境插队</h3>
+<h3 id="article-heading-4">召回分层与语境插队</h3>
 <p>每轮交互通过分层漏斗构建最多 1200 字的高价值上下文卡片：</p>
 <ol>
 <li><strong>第一层：全文关键词命中</strong>。基于 SQLite FTS5 倒排索引快速打捞精确字词，命中即可直接返回，节约算力。</li>
@@ -471,13 +488,13 @@
 <li><strong>第三层：联想边拓扑扩散</strong>。基于共现（co）、语义相似（assoc）与共属性（coattr）拓扑边，向外扩散捞取紧密关联节点。</li>
 <li><strong>即时语境插队</strong>：将用户刚说的话按相邻双字（2-gram）切分匹配，关联事实优先置顶注入，确保最相关记忆第一时间进入模型视野。</li>
 </ol>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-5">核心难点与工程排障</h3>
 <ol>
 <li><strong>冷启动阶段语义召回的假性命中</strong>：当库内只有寥寥数条记忆时，传统的绝对相似度阈值极易误将唯一陪跑的记忆召回。引入“召回分必须高出全库平均分 0.10”的动态相对门槛后，彻底消除单条事实时的强行召回。</li>
 <li><strong>主动提醒的节律与分寸控制</strong>：提前预告如果机械触发极易造成打扰。系统分析用户近两周的高频对话时段，仅在活跃窗口期输出预告；若处于静默低谷期则自动顺延，绝不在用户勿扰时段开口。</li>
 <li><strong>记忆冲突的确定性回执</strong>：当新旧记忆发生矛盾时，切忌向用户反问质询谁真谁假。系统默认采用最新陈述平滑顶替，并附带一句简短明确的变更告知（“好的，之前记的是不吃辣，已更新”），交互体验自然克制。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-6">结论</h3>
 <p>让桌面助手拥有记忆，核心不在于存储介质有多庞大，而在于边界感与遗忘节奏的拿捏。通过确定性的事件流、多道写入门禁与可动态校准的衰减曲线，助手才能在不打扰、不窥探的前提下，真正做到懂分寸、知进退。</p>
       </div>
     </article>

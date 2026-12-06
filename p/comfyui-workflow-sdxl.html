@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,11 +423,20 @@
         <div class="post-tags"><span class="post-tag">#ComfyUI</span><span class="post-tag">#SDXL</span><span class="post-tag">#工作流</span><span class="post-tag">#显存</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-comfyui.svg" alt="ComfyUI 工作流实践：把一次出图拆成能复用的节点" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">局限：表单式生图与复杂流程复用的矛盾</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：把生图拆成可视化的节点流水线</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>局限：表单式生图与复杂流程复用的矛盾</h3>
+<h3 id="article-heading-0">局限：表单式生图与复杂流程复用的矛盾</h3>
 <p>单张试玩时，传统的表单界面（如 SD WebUI）足够直观；但进入多步串联或批量出图阶段（例如先控构图、再局部修复、最后高清放大），表单界面的短板就很明显：中间结果难以单独截取复用，整套多步流程也没法存成一份一键重跑的模板。</p>
 <p>此外，在 8GB 显存显卡上跑体量较大的 SDXL 模型时，表单工具一旦爆显存往往只抛出底层报错，很难看清究竟卡在采样、放大还是解码环节。</p>
-<h3>方案：把生图拆成可视化的节点流水线</h3>
+<h3 id="article-heading-1">方案：把生图拆成可视化的节点流水线</h3>
 <p>换成 ComfyUI 的节点式架构后，原本“填好参数点生成”的黑盒过程，被拆成了一条清晰的数据流水线：<strong>底模加载 → 提示词编码（CLIP） → 潜空间采样（KSampler） → 图像解码（VAE） → 后期放大与保存</strong>，每一步的中间输出都能直接查看。</p>
 <p>实际搭建时重点做了三处模块化拆分：</p>
 <ul>
@@ -430,7 +444,7 @@
 <li><strong>构图控制放在采样之前</strong>：在送入采样器（KSampler）前接入 ControlNet 节点，用线稿或姿态图提前锁死画面结构，减少成图后返工修图。</li>
 <li><strong>整套流程导出复用</strong>：把跑通的节点连线和参数直接保存为工作流 JSON 文件，方便版本备份与下次一键复现。</li>
 </ul>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>放大时机直接决定会不会爆显存。</strong> 8GB 显存跑 SDXL 若一上来就把初始潜空间分辨率拉得过高极易溢出；更稳的做法是先按 1024×1024 标准尺寸完成采样，再接后置放大或分块解码（Tiled VAE）。</li>
 <li><strong>避免模型权重重复载入。</strong> 多分支流程中应共用同一个底模和 VAE 加载节点，不要为了图省事各自新建加载器，否则一份模型会占掉多份显存。</li>
@@ -438,7 +452,7 @@
 <li><strong>理性评估采样步数回报率。</strong> 步数翻倍会带来耗时与耗电线性上升，但画面细节的提升边际递减；8GB 设备在 20~30 步区间内选取收敛步数即可。</li>
 <li><strong>先查瓶颈节点，再调参数。</strong> 遇到显存溢出报错时，优先检查初始分辨率是否过大，或临时断开末尾的高清放大、普通 VAE 解码等高显存节点定位元凶。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>用节点工作流跑 SDXL，最大的好处是出了问题能准确知道卡在哪一步。在 8GB 显存设备上，核心就是避免重复载入模型、先标准尺寸采样再后置放大；不必堆砌层层嵌套的复杂节点，流程清晰、稳定出图最重要。</p>
       </div>
     </article>

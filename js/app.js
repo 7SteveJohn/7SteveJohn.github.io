@@ -228,11 +228,12 @@ function buildAnnouncement(project) {
 function buildChangelog(project) {
   const list = Array.isArray(project.changelog) ? project.changelog : [];
   if (!list.length) return '';
-  const items = list.map((e) => `
-    <div class="cl-item">
-      <div class="cl-head"><span class="cl-v">${escapeHtml(e.v || '')}</span><span class="cl-date">${escapeHtml(e.date || '')}</span></div>
+  // 每版一个折叠块，默认只展开最新一版（否则 15 个版本会堆成一屏文字墙）
+  const items = list.map((e, i) => `
+    <details class="cl-item"${i === 0 ? ' open' : ''}>
+      <summary class="cl-head"><span class="cl-v">${escapeHtml(e.v || '')}</span><span class="cl-date">${escapeHtml(e.date || '')}</span></summary>
       ${Array.isArray(e.items) && e.items.length ? `<ul class="cl-list">${e.items.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
-    </div>`).join('');
+    </details>`).join('');
   return `
     <details class="changelog">
       <summary><span>更新记录</span><span class="cl-count">${list.length} 个版本</span></summary>

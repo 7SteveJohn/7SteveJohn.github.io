@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,11 +423,20 @@
         <div class="post-tags"><span class="post-tag">#像素</span><span class="post-tag">#叙事</span><span class="post-tag">#RPG Maker MZ</span><span class="post-tag">#游戏开发</span><span class="post-tag">#独立游戏</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-pixel-narrative.svg" alt="像素叙事游戏开发手记：从引擎选型到工程化落地" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">选型：通用引擎的重复搭架子成本，与专用工具的定制边界</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：外挂脚本驱动 + 定制全屏阅读层</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>选型：通用引擎的重复搭架子成本，与专用工具的定制边界</h3>
+<h3 id="article-heading-0">选型：通用引擎的重复搭架子成本，与专用工具的定制边界</h3>
 <p>项目早期曾尝试用通用引擎 Godot 4 搭建原型，但很快发现不太划算：这款游戏以场景探索和大量剧情对话为主，几乎没有复杂物理碰撞或动作判定，却不得不在通用引擎里从头手写格子移动、地图对齐、剧情触发和长文本排版等基础功能。</p>
 <p>随后技术栈迁移至 RPG Maker MZ，原生开箱即用的 48px 网格移动与状态机调度大幅降低了底层投入；但引擎默认的对话框布局与文字渲染偏小，难以承载长篇剧情的沉浸式阅读需求。</p>
-<h3>方案：外挂脚本驱动 + 定制全屏阅读层</h3>
+<h3 id="article-heading-1">方案：外挂脚本驱动 + 定制全屏阅读层</h3>
 <ul>
 <li><strong>外部脚本管线管理工程数据</strong>：脱离繁琐的编辑器手动点击录入，编写 Node.js 脚本直接解析结构化大纲文本并批量写入地图事件数据，让剧本修改能一键同步到游戏工程。</li>
 <li><strong>全屏暗色定制阅读层</strong>：在引擎运行时层定制全屏高对比度阅读窗口，采用深色底衬搭配 42px 衬线排版，适度降低背景立绘不透明度，支持触控手势与长按快进。</li>
@@ -430,14 +444,14 @@
 <li><strong>行走图步态物理微调</strong>：针对基础 3 帧行走的机械平移感，在过渡帧注入 1px 垂直下沉与侧向摆臂幅度微调，消除视觉悬浮感。</li>
 <li><strong>地表材质脚步音效系统</strong>：依据地表 TileID 智能分发木板、石板、草地等物理脚步声，引入细微的随机音高抖动，打破机械听感。</li>
 </ul>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>外部数据写入规避编辑器热保存覆盖</strong>：外部脚本修改数据文件时，必须确保图形化编辑器处于关闭状态，防止编辑器的内存状态热保存覆盖外部修改。</li>
 <li><strong>行走图锚点与网格对齐规范</strong>：场景装饰道具的行走图须严格遵循引擎前缀命名规范（如 <code>!$prop_</code>），防止引擎自动添加像素垂直偏移导致网格失准。</li>
 <li><strong>状态机切换与快进防重入保护</strong>：玩家连续快速点击翻页时，容易在同一瞬间重复触发切章事件，需要在章节收尾处加一道防重入标记（互斥锁）。</li>
 <li><strong>程序化音频的随机扰动设计</strong>：高频重复的音效若直接播放会带来明显的听觉疲劳，通过轻量滤波与微调细节随机度能显著增强自然度。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>一个人做叙事小游戏，最重要的是把精力放在刀刃上：用成熟引擎搞定走路和事件触发，自己集中精力打磨剧本外挂导入、全屏排版与音画细节。下一步计划补齐多结局分支的状态图归档与离线存档校验。</p>
       </div>
     </article>

@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,11 +423,20 @@
         <div class="post-tags"><span class="post-tag">#root</span><span class="post-tag">#隐藏</span><span class="post-tag">#KernelSU</span><span class="post-tag">#SusFS</span><span class="post-tag">#Play Integrity</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-root-hiding.svg" alt="root 藏不住的原因：三层隐藏各管哪一段" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">问题：root 装上了，应用不让用</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：一层一层往上加</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>问题：root 装上了，应用不让用</h3>
+<h3 id="article-heading-0">问题：root 装上了，应用不让用</h3>
 <p>最初接触刷机时，我以为拿到最高权限（Root）就万事大吉；后来才发现，真正的难点在于“如何不让敏感应用发现你拿到了权限”。</p>
 <p>银行、政务和部分风控较严的日常应用，一旦检测到设备处于 Root 或已解锁状态，就会拒绝启动或直接闪退。它们检查的维度非常多：特定路径下是否存在 <code>su</code> 可执行文件、系统目录是否有异常挂载点、进程内存中是否加载了授权框架模块、系统属性和硬件指纹是否匹配——甚至连 Bootloader 的解锁状态本身，都会被硬件底层记录并上报。</p>
-<h3>方案：一层一层往上加</h3>
+<h3 id="article-heading-1">方案：一层一层往上加</h3>
 <p>环境隐藏并不存在一步到位的通用方案，只能顺着应用检测下探的深度，自上而下逐层构建隔离。</p>
 <h4>1. 检测方是如何撕开防线的？</h4>
 <p>早期的检测手段相对简单：通过 Java 层接口扫描已安装应用列表中是否有 Magisk 等管理器，或调用系统标准 C 库（<code>libc</code>）的 <code>access()</code>、<code>open()</code> 函数检查 <code>/system/bin/su</code> 等特征文件是否存在。这类检测停留在常规应用层接口，通过在用户态拦截并改写函数返回值（Hook）即可绕过。</p>
@@ -450,7 +464,7 @@ Magisk 的 Zygisk 机制通过向 Android 负责孵化所有应用的父进程�
 <li><strong>终端形态混乱</strong>：若随意把手机全局属性改写为其他类别的设备（如平板或大屏设备），许多复杂应用内部的布局分发与安全判定机制会产生剧烈冲突。</li>
 </ol>
 <p><strong>最佳实践</strong>：系统全局属性尽量保持原生真机纯净，不做无意义的全局修改。若个别工具确需特定环境参数，优先在目标进程范围内做私有隔离，避免污染全局命名空间与属性池。</p>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>用户态和内核态的权限差异是结构性的。</strong> 检测程序本身跑在用户态，权限天然低于操作系统内核；因此将隐藏逻辑沉入内核后，上层检测工具能探测到的痕迹会大幅减少。</li>
 <li><strong>环境检测工具通过，不等于目标应用一定放行。</strong> 检测工具只核对已知特征，而商业应用往往还会叠加服务端风控、账号历史与设备指纹。实际使用中，工具全绿却被应用拦截、或工具报红但应用正常使用的情况并不少见。</li>
@@ -458,7 +472,7 @@ Magisk 的 Zygisk 机制通过向 Android 负责孵化所有应用的父进程�
 <li><strong>遵循单变量原则逐个启用模块。</strong> 批量刷入多个模块后再重启，一旦触发启动循环便很难定位冲突源头；逐一安装并验证系统稳定性，排障成本最低。</li>
 <li><strong>隐藏层并非堆叠得越多越好。</strong> 每多引入一层钩子或拦截模块，不仅会增加系统不稳定的风险，其自身也可能成为新的识别特征。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>环境隐藏的本质是针对不同深度的探测手段逐层消除异常特征，不存在一劳永逸的通用方案。而越过本机攻防之后，还有更难逾越的云端硬件认证——<strong>软件手段至多只能修饰本机可见的运行状态，却无法篡改硬件安全芯片与厂商云端所记录的设备凭据</strong>。</p>
 <p>归根结底，最稳妥的策略是将定制与隐藏严格收敛在目标应用的独立作用域内，尽量维持全局系统的原生状态。克制全局修改、避免过度堆叠隐藏层，才是兼顾功能定制与日常稳定性的长久之计。</p>
       </div>

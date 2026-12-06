@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,10 +423,19 @@
         <div class="post-tags"><span class="post-tag">#Python</span><span class="post-tag">#Ollama</span><span class="post-tag">#SQLite</span><span class="post-tag">#RAG</span><span class="post-tag">#端侧AI</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-filebutler.svg" alt="本地文件管家：秒搜与可撤销怎么同时成立" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">背景：既要搜得快，又要整理得稳</a>
+          <a href="#article-heading-1" class="toc-link pl-5">架构：双轨索引与快慢解耦</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>背景：既要搜得快，又要整理得稳</h3>
+<h3 id="article-heading-0">背景：既要搜得快，又要整理得稳</h3>
 <p>整理日常文档、票据和代码目录时，找文件讲究越快越好，批量归档又最怕误移误删。落到软件设计上就是两个硬指标：搜索响应要在毫秒级，批量移动前必须先展示改动清单，并支持按批次一键回滚。</p>
-<h3>架构：双轨索引与快慢解耦</h3>
+<h3 id="article-heading-1">架构：双轨索引与快慢解耦</h3>
 <ul>
 <li><strong>文件名 / 长文本 / 语法匹配</strong>：走 SQLite 内置 FTS5 倒排索引，毫秒级出结果，支持 <code>ext:pdf</code>、<code>size:&gt;100mb</code>、<code>dm:本周</code> 这类语法。</li>
 <li><strong>语义问答</strong>：采用 bge-m3 构建稠密向量索引，<strong>由后台线程在系统空闲时增量构建</strong>，避免阻塞用户主线程操作。</li>
@@ -440,7 +454,7 @@ def search_files(cursor: sqlite3.Cursor, query: str, limit: int = 20) -&gt; list
     &quot;&quot;&quot;
     return [dict(row) for row in cursor.execute(sql, (query, limit)).fetchall()]
 </code></pre>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>避免启动时瞬时构建全盘向量索引。</strong> 启动即触发大批量向量化会导致系统 I/O 与 CPU 瞬时过载，拖慢交互；改为由后台线程在系统闲置时增量扫描入库。</li>
 <li><strong>语义检索不适合精确匹配。</strong> 搜文件名、扩展名、大小这类精确条件，向量检索反而找不准——先让 FTS5 命中，再用语义排序。</li>
@@ -448,7 +462,7 @@ def search_files(cursor: sqlite3.Cursor, query: str, limit: int = 20) -&gt; list
 <li><strong>文件监听事件的抖动合并。</strong> watchdog 监听大型目录树时，单次目录拷贝会触发高频重复事件，须引入防抖机制与批量合并处理。</li>
 <li><strong>本地预览服务只监听本机回环地址。</strong> 缩略图等内部 HTTP 服务只绑定 127.0.0.1（仅本机可访问），不监听 0.0.0.0（对局域网开放），避免同一网络下的其他设备读取个人文件。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>做本地文件工具，检索必须要快，整理必须要稳。大模型在本地是很好的辅助，但绝不能让它成为单点故障——模型离线时，常规的关键词搜索和按规则归档依然要正常可用，并且每一次文件移动都要能安全撤销。</p>
       </div>
     </article>

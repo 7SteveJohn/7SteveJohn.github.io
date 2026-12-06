@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,15 +423,26 @@
         <div class="post-tags"><span class="post-tag">#识海</span><span class="post-tag">#SQLite</span><span class="post-tag">#事件流</span><span class="post-tag">#数据存储</span><span class="post-tag">#隐私合规</span><span class="post-tag">#架构设计</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-shihai-storage.svg" alt="本地记忆存储实战：Append-only 事件流、墓碑机制与真正的物理遗忘" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">选型：为什么坚持“纯标准库 + SQLite”</a>
+          <a href="#article-heading-1" class="toc-link pl-5">目录拓扑与职责分工</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心表结构设计</a>
+          <a href="#article-heading-3" class="toc-link pl-5">遗忘的工程含义：从墓碑到真正的物理抹除</a>
+          <a href="#article-heading-4" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-5" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>选型：为什么坚持“纯标准库 + SQLite”</h3>
+<h3 id="article-heading-0">选型：为什么坚持“纯标准库 + SQLite”</h3>
 <p>为伴随用户长久运行的端侧记忆系统选型时，技术方案主动避开了当前社区常见的时髦技术栈：</p>
 <ul>
 <li><strong>不引入独立向量数据库</strong>：向量只是辅助检索的数学坐标，不适合作为唯一数据存档。数据库只持久化原始文本与结构化属性，向量匹配放在运行时按需计算，日后更换本地 Embedding 模型也无需迁移底层数据。</li>
 <li><strong>杜绝三方黑盒依赖</strong>：全套存储基于纯 Python 标准库配合单文件 SQLite（开启 WAL 预写日志模式）。需要持久陪伴的数据，应优先选用经过数十年验证、向后兼容性极高、零额外运维成本的成熟基石。</li>
 <li><strong>严格遵循本地文件纪律</strong>：数据统一固化在程序工作目录下的专用存储路径中，绝不向系统 C 盘隐式丢弃缓存或数据文件。</li>
 </ul>
-<h3>目录拓扑与职责分工</h3>
+<h3 id="article-heading-1">目录拓扑与职责分工</h3>
 <pre><code class="language-text">data/
 ├── memory.db              # SQLite 核心库（WAL 模式，伴生 -wal / -shm）
 ├── memory_raw/            # L0 原文日志：按日分割的 jsonl 审计源
@@ -437,7 +453,7 @@
 └── export/                # 用户导出与迁移数据包
 </code></pre>
 <p>各层级职责边界清晰：<code>memory_raw</code> 记录真实会话原貌，<code>memory_shadow</code> 构成信任门禁缓冲池，<code>memory_md</code> 提供随时可审查的人类可读镜像，而 <code>memory.db</code> 承担结构化索引与运行时计算。</p>
-<h3>核心表结构设计</h3>
+<h3 id="article-heading-2">核心表结构设计</h3>
 <h4>1. events 表：不可变的权威真相</h4>
 <pre><code class="language-sql">CREATE TABLE events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -471,7 +487,7 @@
 <li><strong>语义边（assoc）</strong>：余弦相似度超出 0.62 的强关联对，每个节点仅保留最强邻居，防范拓扑膨胀；</li>
 <li><strong>共属性边（coattr）</strong>：基于分类前缀的弱关联关系，纯 SQL 原生聚合，零模型推理开销。</li>
 </ul>
-<h3>遗忘的工程含义：从墓碑到真正的物理抹除</h3>
+<h3 id="article-heading-3">遗忘的工程含义：从墓碑到真正的物理抹除</h3>
 <p>隐私删除在系统底层并非单一操作，而是被细化为三档严谨的语义阶梯：</p>
 <div class="md-table-wrap"><table>
 <thead>
@@ -503,13 +519,13 @@
 </tbody></table></div>
 <p>在许多系统设计中，“删除”往往只是修改了主表的一行标志位，但在底层的原始请求日志中仍赫然保留着用户的原话记录——<strong>这不叫遗忘，只是嘴上说忘</strong>。</p>
 <p>识海在执行 <code>forget_all</code> 时，会同步清理磁盘上全部按日切分的 jsonl 原文日志、影子暂存与快照备份，并通过自动化测试断言验证：执行后磁盘上不存在任何可供复原原话的物理文件碎片。</p>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-4">核心难点与工程排障</h3>
 <ol>
 <li><strong>影子队列的非固定淘汰策略</strong>：影子日志并非简单的按天滚动。清理程序按行执行审查：只有当该行的候选事实全部完成裁决且超出 7 天后方可安全剔除；若仍有等待转正的条目，该记录将被永久保留，防止待办队列意外丢失。</li>
 <li><strong>人读镜像层的单向隔离</strong>：早期曾尝试人读 Markdown 与 SQLite 双向同步，但文件文本格式的微小差异极易导致解析冲突与脏写。最终确定“库向文件单向投影、修改通过指令或专用视图”的纯单向原则，彻底消除双源竞争。</li>
 <li><strong>多进程并发防阻塞</strong>：在 WAL（预写日志）模式下，前台可视化面板等只读工具与主守护进程实现互不阻塞的一写多读；写事务统一施加 30 秒 busy timeout 与 <code>BEGIN IMMEDIATE</code> 锁排队机制，平稳支撑批处理后台与前台并发。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-5">结论</h3>
 <p>存储架构的本质，是决定“什么该长久留存、什么该自然过期、什么必须彻底擦除”。凭借 append-only 事件流作为权威源、双时间线厘清事实跨度，以及严格匹配磁盘状态的物理删除机制，轻量单文件架构同样能构筑起可靠且令人放心的端侧长程记忆底座。</p>
       </div>
     </article>

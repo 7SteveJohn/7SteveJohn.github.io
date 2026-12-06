@@ -1,4 +1,4 @@
-// build-bundles: {"name":"home","version":"9d03bd7b969c","sources":[{"path":"js/search.js","sha256":"0a6ebd1c951e7e46426ca2fa5497bd25e143f2c0fed8755a7d30f9d565319fc9"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"1b02486bc6a7eec10061eab38bb05c3311b7dfcbda5e2f61abca026611a04c5f"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"ec06e27262bd","sources":[{"path":"js/search.js","sha256":"0a6ebd1c951e7e46426ca2fa5497bd25e143f2c0fed8755a7d30f9d565319fc9"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"f18e0f33d44b4d739cdd9367c9122864d6a4a7b0ddbb6cdf2809e0b73a6dc718"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
@@ -550,7 +550,7 @@
 
 ;
 
-// ---- js/app.js (1b02486bc6a7) ----
+// ---- js/app.js (f18e0f33d44b) ----
 /**
  * 个人网站核心交互脚本 (app.js)
  * 极简、干脆、快速，无多余性能开销
@@ -781,11 +781,12 @@ function buildAnnouncement(project) {
 function buildChangelog(project) {
   const list = Array.isArray(project.changelog) ? project.changelog : [];
   if (!list.length) return '';
-  const items = list.map((e) => `
-    <div class="cl-item">
-      <div class="cl-head"><span class="cl-v">${escapeHtml(e.v || '')}</span><span class="cl-date">${escapeHtml(e.date || '')}</span></div>
+  // 每版一个折叠块，默认只展开最新一版（否则 15 个版本会堆成一屏文字墙）
+  const items = list.map((e, i) => `
+    <details class="cl-item"${i === 0 ? ' open' : ''}>
+      <summary class="cl-head"><span class="cl-v">${escapeHtml(e.v || '')}</span><span class="cl-date">${escapeHtml(e.date || '')}</span></summary>
       ${Array.isArray(e.items) && e.items.length ? `<ul class="cl-list">${e.items.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
-    </div>`).join('');
+    </details>`).join('');
   return `
     <details class="changelog">
       <summary><span>更新记录</span><span class="cl-count">${list.length} 个版本</span></summary>

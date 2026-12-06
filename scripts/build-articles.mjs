@@ -281,6 +281,21 @@ function renderStaticPostHtml(art, allArts) {
     .replace(/<\/table>/g, '</table></div>')
     .trim();
 
+  // 单篇页目录：与首页弹窗版 app.js buildArticleToc 同构（id 命名一致、≥3 个 h2/h3 才生成、
+  // ≤8 条默认展开），样式直接复用 css/style.css 的 .toc-box / .toc-link
+  const headings = [];
+  const bodyWithIds = rawBody.replace(/<(h[23])>([\s\S]*?)<\/\1>/g, (m, tag, inner) => {
+    headings.push({ tag, text: inner.replace(/<[^>]+>/g, '').trim() });
+    return `<${tag} id="article-heading-${headings.length - 1}">${inner}</${tag}>`;
+  });
+  const tocHtml = headings.length >= 3 ? `
+      <details class="toc-box"${headings.length <= 8 ? ' open' : ''}>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          ${headings.map((h, i) => `<a href="#article-heading-${i}" class="toc-link${h.tag === 'h3' ? ' pl-5' : ''}">${escHtml(h.text)}</a>`).join('\n          ')}
+        </nav>
+      </details>` : '';
+
   const siblings = getSiblingList(art, allArts);
   const idx = siblings.findIndex((x) => x.id === art.id);
   const prevArt = idx > 0 ? siblings[idx - 1] : null;
@@ -603,6 +618,11 @@ ${safeJsonLd(jsonLd)}
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -726,9 +746,9 @@ ${safeJsonLd(jsonLd)}
         <p class="post-summary">${escHtml(art.summary)}</p>
         ${tagsHtml}
       </header>
-      ${coverHtml}
+      ${coverHtml}${tocHtml}
       <div class="markdown-body">
-${rawBody}
+${bodyWithIds}
       </div>
     </article>
     ${pagerHtml}

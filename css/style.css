@@ -4356,7 +4356,8 @@ html.dark #philosophy .phil-card:hover {
   }
 }
 
-/* 2) 更新记录可扫读：条目加圆点与间距，版本块加分隔线 */
+/* 2) 更新记录可扫读：条目加圆点与间距，版本块加分隔线
+      每个版本是一个 <details class="cl-item">，默认只展开最新一版 */
 .cl-list {
   list-style: disc !important;
 }
@@ -4377,6 +4378,26 @@ html.dark #philosophy .phil-card:hover {
 }
 .cl-item:last-child {
   border-bottom: 0 !important;
+}
+/* 版本标题行 = <summary>：可点、去默认三角、加 ▸ 指示 */
+.cl-head {
+  cursor: pointer;
+  list-style: none;
+}
+.cl-head::-webkit-details-marker {
+  display: none;
+}
+.cl-head::before {
+  content: '\25B8';
+  flex: none;
+  color: #94a3b8;
+  transition: transform 0.15s ease;
+}
+.cl-item[open] > .cl-head::before {
+  transform: rotate(90deg);
+}
+.cl-item[open] > .cl-head {
+  margin-bottom: 0.35rem;
 }
 .dark .cl-item {
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;

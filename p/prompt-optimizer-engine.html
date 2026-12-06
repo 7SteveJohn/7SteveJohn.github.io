@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,10 +423,19 @@
         <div class="post-tags"><span class="post-tag">#提示词工程</span><span class="post-tag">#规则引擎</span><span class="post-tag">#纯本地</span><span class="post-tag">#静态单页</span><span class="post-tag">#端侧AI</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-prompt-optimizer.svg" alt="纯本地提示词优化器：零模型依赖的规则诊断与重组引擎" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">背景：结构性缺陷与确定性规则的解耦</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：纯本地单页做静态排查</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>背景：结构性缺陷与确定性规则的解耦</h3>
+<h3 id="article-heading-0">背景：结构性缺陷与确定性规则的解耦</h3>
 <p>日常调试提示词时，大量低效输出其实源于两类基础结构问题：一是要素残缺（如遗漏输出格式约束或角色边界），二是指令前后矛盾（如既要求详尽推导又限制极简输出），此外还常夹杂跨平台复制带入的不可见异常字符。这类问题属于确定性的结构规范范畴——若直接交给大模型重写，不仅响应慢，还容易引入语义偏移与冗余措辞；改用静态语法规则在本地直接做结构诊断，反而更快速、可控。</p>
-<h3>方案：纯本地单页做静态排查</h3>
+<h3 id="article-heading-1">方案：纯本地单页做静态排查</h3>
 <p>工具采用纯前端单页架构，完全在浏览器本地通过文本匹配与结构规则完成静态扫描，核心包含四个模块：</p>
 <ul>
 <li><strong>10 项结构要素检查</strong>：逐一核对角色设定、核心指令动词、上下文边界、输出格式及少样本示例（Few-Shot）的完整性，并针对缺失项给出补充建议。</li>
@@ -429,13 +443,13 @@
 <li><strong>多级格式清理与修复</strong>：划分安全级修复（自动补全 Markdown 闭合围栏、中英文混排空格规范化）与确认级修复（否定句转肯定引导、复合多动词拆解分步），提供可视化 Diff 供人工确认。</li>
 <li><strong>特定规则行级豁免</strong>：针对代码块或特有模板语法，支持在行尾声明 <code>(po-ignore: ...)</code> 标签跳过指定规则检测。</li>
 </ul>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>字符相似度无法替代语义判断</strong>：早期曾尝试用编辑距离算法（Levenshtein，通过统计字符增删改次数衡量文本相似度）来识别重复指令；但在短句中，“A 段不超过 50 字”与“B 段不超过 60 字”仅相差两个字符，表达的却是不同的约束条件。由于纯字符规则难以区分“冗余重复”与“数值微调”，重复检测最终收敛为仅标记完全相同的文本行。</li>
 <li><strong>抽象词频统计容易产生误报</strong>：曾尝试通过抽象词密度评估指令空洞程度，但业务指令中特定专业概念往往包含大量抽象名词。空洞属于高阶语义范畴，单纯依赖词表匹配误报率高，最终果断剔除该规则。</li>
 <li><strong>隐藏字符与编码前置清洗</strong>：从聊天软件或富文本文档复制的文本常混有不可见的零宽空格或异常全角符号，容易干扰后续的正则分词与规则匹配，因此在正式扫描前需先统一完成字符标准化清洗。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>写提示词就像写代码，检查提示词也可以像 Linter 那样工作：在真正送进模型之前，先把缺漏的结构、互斥的指令和隐藏的乱码排查干净。规则是确定的，出结果快，用起来也省心。</p>
       </div>
     </article>

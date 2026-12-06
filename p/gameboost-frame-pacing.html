@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,18 +423,27 @@
         <div class="post-tags"><span class="post-tag">#C#</span><span class="post-tag">#Windows</span><span class="post-tag">#帧率防抖</span><span class="post-tag">#性能调优</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-gameboost.svg" alt="帧率防抖：平均 300 帧为什么不跟手" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">问题根源：1% Low 帧率尖刺与跟手感脱节</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：针对性调优策略</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>问题根源：1% Low 帧率尖刺与跟手感脱节</h3>
+<h3 id="article-heading-0">问题根源：1% Low 帧率尖刺与跟手感脱节</h3>
 <p>在竞技射击游戏中，即便全局平均帧率高达 300 FPS，但在视角快速切换或交火瞬间仍可能产生微小卡顿。核心根源不在于宏观平均帧率，而在于 <strong>1% Low</strong>（生成耗时最长的 1% 帧出现异常突刺）。单帧生成时间若从 3ms 瞬时拉长至 20ms 以上，即便整体平均帧率未见明显下滑，玩家已能察觉到明显的输入延迟与顿挫。</p>
 <p>帧生成抖动主要来自三处：线程中断唤醒延迟、后台并发任务争抢 CPU 核心、电源状态动态降频。</p>
-<h3>方案：针对性调优策略</h3>
+<h3 id="article-heading-1">方案：针对性调优策略</h3>
 <ul>
 <li><strong>系统时钟中断精度</strong>：Windows 默认的系统定时器分辨率约为 15.6ms，会导致短周期休眠线程的唤醒存在明显延迟；工具在竞技游戏运行期间将其临时收紧至 0.5ms 高精度档位，并在游戏退出后自动还原默认精度以兼顾日常功耗。</li>
 <li><strong>CPU 进程调度</strong>：调整 Windows 调度注册表项 <code>Win32PrioritySeparation</code>，缩短单次 CPU 时间片（短量子）并强化前台窗口的优先级权重，减少后台任务抢占；针对大小核混合架构处理器，交由系统原生的异构线程调度器分配核心，避免手动硬绑核心反而引发线程排队。</li>
 <li><strong>后台与电源协同</strong>：游戏加速模块挂起后台非关键进程并暂停系统更新下载，退出时完整恢复；进游戏切换专属高性能电源方案，退出时回退。</li>
 <li><strong>网络发包与后台配额优化</strong>：关闭合并小包延迟发送的 Nagle 算法与系统网络节流（<code>NetworkThrottlingIndex</code>），降低系统为后台多媒体任务强制预留的 CPU 配额（<code>SystemResponsiveness</code>），并关闭网卡节能休眠，从而削减发包与调度的端到端抖动。</li>
 </ul>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>优先保障环境可逆性。</strong> 优化策略应用前必须统一导出系统注册表与状态快照，各项参数支持独立启闭与一键全局还原。</li>
 <li><strong>规避单实例锁 GC 回收。</strong> 局部 Mutex 实现单实例互斥可能因 .NET 垃圾回收而意外失效，导致多窗口重入——重构为静态生命周期持有。</li>
@@ -437,7 +451,7 @@
 <li><strong>状态变更须真实回读验证。</strong> 注册表写入成功不代表底层服务即刻认领，必须回读系统真实状态并分档可视化（已生效 / 未生效 / 待确认 / 需处理）。</li>
 <li><strong>摒弃跑分至上思维。</strong> 系统底层调优的核心指标是削平帧时间尖刺与消除输入延迟，而非单纯堆砌理论基准跑分。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>开发系统底层调优工具，真正耗费精力的并非修改几项注册表或调用几个系统接口，而是构建完善的环境快照、真实状态回读与一键还原机制。系统调优不应是不可逆的单向改动，只有确保随时能安全退回初始状态，工具才真正让人用得踏实。</p>
       </div>
     </article>

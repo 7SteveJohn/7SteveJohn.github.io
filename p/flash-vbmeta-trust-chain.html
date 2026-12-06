@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,12 +423,21 @@
         <div class="post-tags"><span class="post-tag">#刷机</span><span class="post-tag">#AVB</span><span class="post-tag">#init_boot</span><span class="post-tag">#分区</span><span class="post-tag">#9008</span><span class="post-tag">#假回锁</span><span class="post-tag">#OTA</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-flashing.svg" alt="刷机为什么会卡开机：验证启动的信任链从哪开始" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">问题：改完分区开不了机</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：先弄清楚信任链从哪开始</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>问题：改完分区开不了机</h3>
+<h3 id="article-heading-0">问题：改完分区开不了机</h3>
 <p>刷机在操作层面上拆开来看很简单：把镜像文件写进对应的存储分区。真正容易出问题的，是写完之后设备能不能顺利开机。</p>
 <p>当年给 K60 Pro 打第一个 Root 补丁时，我按早期教程把修补后的镜像刷进了 <code>boot</code> 分区，重启之后什么都没有发生——权限没拿到，系统照常运行。换成 <code>init_boot</code> 分区才成功。那次既没报错也没弹窗，只是安静地没有生效。</p>
 <p>另一种情况更棘手：机器能通电，但卡在厂商 Logo 界面反复重启。这通常不是镜像刷错了位置，而是没有通过启动校验。</p>
-<h3>方案：先弄清楚信任链从哪开始</h3>
+<h3 id="article-heading-1">方案：先弄清楚信任链从哪开始</h3>
 <p>这背后其实对应着两个独立环节：镜像通过什么底层通道写入闪存，以及设备启动时依据什么机制校验它的合法性。</p>
 <p><strong>写入通道有层级之分。</strong> 常规刷机使用的是 Fastboot 模式，它运行在系统引导程序（Bootloader）之上，前提是引导分区本身完好无损。若引导分区也已损坏，高通平台还留有一条更底层的应急通道——9008（EDL 紧急下载）模式。该模式由芯片出厂固化在只读存储器（BootROM）中的底层代码驱动：连接电脑识别出 <code>Qualcomm HS-USB QDLoader 9008</code> 端口后，先通过握手机制（Sahara 协议）将烧录引导程序（Firehose 编程器）载入设备内存运行，随后即可绕过整个操作系统，按指令直接读写或擦除闪存分区。正因为它独立于系统分区之外，即便设备无法正常引导，通常也能借此恢复。</p>
 <p><strong>能否正常开机，取决于验证启动的信任链。</strong> Android 8.0 起引入了 AVB 2.0（Android Verified Boot，验证启动机制），将分散的校验信息集中收敛到 <code>vbmeta</code> 分区——其中记录了各关键分区的哈希摘要与厂商数字签名。开机时，Bootloader 只需用硬件固化的公钥验证 <code>vbmeta</code> 自身的签名；验证通过后，便以其中记录的哈希值为基准，逐一比对 <code>boot</code>、<code>init_boot</code>、<code>dtbo</code>（设备树配置）等引导分区。至于 <code>system</code>、<code>vendor</code> 等体积庞大的系统分区，则采用哈希树机制（<code>dm-verity</code>），不仅在启动阶段校验，系统运行期间读取数据块时也会持续核对完整性。</p>
@@ -446,7 +460,7 @@
 <li><strong>再补内核层</strong>：打开 KernelSU 等内核管理器，通过“安装到未使用的槽位（OTA 后）”功能修补备用槽的 <code>init_boot</code>；</li>
 <li>待引导层与内核层均对齐后，再安全重启切换槽位。</li>
 </ul>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>补丁必须对应正确的引导分区。</strong> Android 13 及以上采用 GKI 架构的设备通常修补 <code>init_boot</code>，更早的分区布局则修补 <code>boot</code>。刷错分区往往不会直接报错，而是静默失效或卡在开机界面；判断方法很直接——解压官方固件包，查看其中是否包含 <code>init_boot.img</code>。</li>
 <li><strong>修补镜像必须与系统小版本严格对应。</strong> 每次系统升级都可能更新引导脚本或安全补丁级别，混刷旧版本的 <code>init_boot</code> 镜像容易引发无线模块失效或无法开机，每次更新都应基于同版本原厂固件重新提取修补。</li>
@@ -456,7 +470,7 @@
 <li><strong>9008 端口无法识别多源于连接链路与驱动。</strong> 电脑未能识别出底层端口时，通常并非设备芯片损坏，优先排查三处常见原因：高通底层驱动未正确签名安装、使用了仅支持充电的线材，或机箱前置接口及扩展坞存在通信不稳。</li>
 <li><strong>重新上锁前须确保全部分区恢复原厂签名状态。</strong> 若分区仍残留未受信任的修改便强行锁定 Bootloader，验证启动将直接阻断引导流程，导致设备无法开机。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>刷机在操作层面上只是将镜像写入分区，但设备能否正常启动则取决于验证启动机制：<strong>以硬件公钥为信任根、以 <code>vbmeta</code> 为校验枢纽，任何下游分区的改动都必须同步更新上游的哈希与签名</strong>。理清这条信任链后，大多数“刷完卡开机”的现象都能顺藤摸瓜定位到具体环节。</p>
 <p>从常规解锁、测试密钥自签到引导期假回锁，定制方案虽在不断演进，底层逻辑却始终未变：谁能介入启动链更早期的阶段，谁就能决定系统所采信的设备状态；而固化在芯片底层的 9008 模式则是最后的兜底防线——只要硬件底层通信尚存，绝大多数引导故障都仍有恢复余地。</p>
       </div>

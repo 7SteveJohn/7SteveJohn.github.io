@@ -294,6 +294,11 @@
     .post-article .markdown-body {
       color: #1d1d1f;
     }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
     .dark .post-article .markdown-body {
       color: #e2e8f0;
     }
@@ -418,24 +423,33 @@
         <div class="post-tags"><span class="post-tag">#JavaScript</span><span class="post-tag">#Canvas</span><span class="post-tag">#Roguelike</span><span class="post-tag">#WebAudio</span><span class="post-tag">#独立游戏</span></div>
       </header>
       <figure class="post-cover"><img src="../assets/images/covers/cover-abysswalker.svg" alt="纯前端 60KB 矢量 Roguelike：零依赖地牢引擎实现手记" loading="eager" decoding="async" /></figure>
+      <details class="toc-box" open>
+        <summary>目录</summary>
+        <nav class="mt-2 space-y-0.5">
+          <a href="#article-heading-0" class="toc-link pl-5">挑战：零外部二进制依赖的轻量引擎探索</a>
+          <a href="#article-heading-1" class="toc-link pl-5">方案：程序化数学逻辑替代外部媒体资产</a>
+          <a href="#article-heading-2" class="toc-link pl-5">核心难点与工程排障</a>
+          <a href="#article-heading-3" class="toc-link pl-5">结论</a>
+        </nav>
+      </details>
       <div class="markdown-body">
-<h3>挑战：零外部二进制依赖的轻量引擎探索</h3>
+<h3 id="article-heading-0">挑战：零外部二进制依赖的轻量引擎探索</h3>
 <p>现代 Web 游戏开发常高度依赖重型工作流与庞大素材资源。本项目旨在探索一种极端轻量化的工程实现：不引入任何外部构建工具、零外部图片与音频资源，仅在单个 HTML 文件中，通过 Canvas 代码绘图与 WebAudio 实时合成音效，探索“零外部素材、纯代码驱动”的轻量游戏方案。</p>
 <p>全套代码压缩至 60KB 左右，无需任何外部网络请求，本地双击即可运行。</p>
-<h3>方案：程序化数学逻辑替代外部媒体资产</h3>
+<h3 id="article-heading-1">方案：程序化数学逻辑替代外部媒体资产</h3>
 <ul>
 <li><strong>程序化矢量绘制</strong>：英雄、怪物与地下城障碍物均在代码层通过 Canvas 贝塞尔曲线与圆弧数学公式动态绘制，利用正弦波模拟角色的呼吸起伏与攻击动态。</li>
 <li><strong>WebAudio 实时物理波形合成</strong>：打击音效采用锯齿波配合快速衰减模拟清脆打击感，金币拾取采用双正弦波叠加，脚步声利用带通滤波白噪声模拟沙沙声，所有音效基于 WebAudio 原生合成。</li>
 <li><strong>确定性地牢生成与视野渲染</strong>：基于轻量 Mulberry32 伪随机算法生成地牢（同一颗随机种子总能复现相同地图）；结合 Bresenham 光线投射算法（从玩家位置向四周发射射线计算可见范围）实现战争迷雾（Fog of War），已探索区域保持环境暗显。</li>
 <li><strong>确定性回合调度</strong>：采用严格对称的回合制状态机（玩家静止则世界静止）；局外成长持久化至 localStorage，单局死亡与重开流程连贯自然。</li>
 </ul>
-<h3>核心难点与工程排障</h3>
+<h3 id="article-heading-2">核心难点与工程排障</h3>
 <ol>
 <li><strong>合并同样式绘图，避免频繁切换画笔状态</strong>：早期每画一个格子或怪物都要调用一次 <code>save/restore</code> 保存并恢复画布状态，在核显设备上开销很高、容易掉帧。后续改为按材质和颜色分组批量绘制，帧率稳定在了 60 FPS。</li>
 <li><strong>遵守 WebAudio 用户交互激活策略</strong>：现代浏览器要求必须由明确的用户手势激活音频上下文（AudioContext）。若未在首次交互时调用 <code>audioCtx.resume()</code>，首批音效会被静默拦截。</li>
 <li><strong>用最小生成树补齐房间连通性</strong>：纯随机生成的房间容易出现彼此隔绝的“孤岛”。引入最小生成树（MST）算法把所有房间连成一张无孤岛的网络后，再把关卡终点放在离起点步数最远的房间。</li>
 </ol>
-<h3>结论</h3>
+<h3 id="article-heading-3">结论</h3>
 <p>做纯代码绘制的小游戏，核心是尽量减少 Canvas 状态栈的频繁进出，把相同样式的路径合并绘制。不用外挂素材，单靠几十 KB 代码合成声音与画面，也能做出手感扎实的地牢游戏。</p>
       </div>
     </article>
