@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v309';   // 2026-12-06 更新记录默认只展开最新版 + 单篇静态页目录
+const CACHE = 'sevenjohn-v310';   // 2026-12-07 音乐面板歌单行点按区扩到 40px
 
 const CORE_ESSENTIAL = [
   './index.html',

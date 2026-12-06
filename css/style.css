@@ -2237,7 +2237,7 @@ html.vt-fade::view-transition-new(modal-content) { animation: 0.3s var(--ease-sw
 
 /* 歌单 */
 .music-list {
-  max-height: 10.5rem;
+  max-height: 13rem;
   overflow-y: auto;
   border-top: 1px solid rgba(210, 210, 215, 0.5);
   padding-top: 0.375rem;
@@ -2251,7 +2251,7 @@ html.vt-fade::view-transition-new(modal-content) { animation: 0.3s var(--ease-sw
   display: block;
   width: 100%;
   text-align: left;
-  padding: 0.4rem 0.5rem;
+  padding: 0.7rem 0.5rem;
   border: none;
   background: none;
   color: #86868b;
@@ -2272,10 +2272,10 @@ html.vt-fade::view-transition-new(modal-content) { animation: 0.3s var(--ease-sw
 .dark .music-list button.is-current { color: #f5f5f7; }
 /* 上移/下移小按钮：自定义歌单顺序（0.72rem→0.75rem：11.5px 低于 12px 可读下限，2026-09-30 审计 B2） */
 .music-list .song-move {
-  width: 1.6rem;
-  min-width: 1.6rem;
+  width: 2.5rem;
+  min-width: 2.5rem;
   flex: none;
-  padding: 0.35rem 0;
+  padding: 0.875rem 0;
   text-align: center;
   font-size: 0.75rem;
   line-height: 1;
