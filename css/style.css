@@ -4333,3 +4333,71 @@ html.dark #philosophy .phil-card:hover {
     display: none !important;
   }
 }
+
+/* ============================================================
+   设计修缮（2026-12-06）
+   ============================================================ */
+
+/* 1) 移动端顶栏文字穿透
+   上面的媒体块用 .site-header（0,1,0）关掉 backdrop-filter 并给 0.94 底色，
+   但 @supports 里 html:not(.dark) header.site-header.is-scrolled（0,3,2）的 !important
+   把底色拉回 0.88 —— 模糊已被关掉，于是「12% 透明 + 无模糊」，下层按钮文字直接叠在 logo 上。
+   这里用同权重选择器，在无模糊状态下把底色压到不透明（深色同时清掉半透明渐变图层）。 */
+@media (max-width: 1023px), (pointer: coarse) {
+  html:not(.dark) header.site-header,
+  html:not(.dark) header.site-header.is-scrolled {
+    background-color: #f8fafc !important;
+    background-image: none !important;
+  }
+  html.dark header.site-header,
+  html.dark header.site-header.is-scrolled {
+    background-color: #0a0e18 !important;
+    background-image: none !important;
+  }
+}
+
+/* 2) 更新记录可扫读：条目加圆点与间距，版本块加分隔线 */
+.cl-list {
+  list-style: disc !important;
+}
+.cl-list li {
+  margin: 0 0 0.4rem !important;
+}
+.cl-list li:last-child {
+  margin-bottom: 0 !important;
+}
+.cl-list li::marker {
+  color: #94a3b8;
+}
+.dark .cl-list li::marker {
+  color: #64748b;
+}
+.cl-item {
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+.cl-item:last-child {
+  border-bottom: 0 !important;
+}
+.dark .cl-item {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 3) 窄屏公告胶囊：版本摘要与「全部 N 个版本 →」各占一行，不再挤成一团 */
+@media (max-width: 639px) {
+  .announce-line {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+    border-radius: 0.75rem;
+  }
+  .announce-line-text {
+    flex: 1 1 100%;
+  }
+  .announce-more {
+    margin-left: auto !important;
+  }
+}
+
+/* 4) 音乐面板角标：9.5px 小字原 #0284c7 对白底只有 3.91，降到 AA 线以上 */
+.music-kicker {
+  color: #0369a1;
+}

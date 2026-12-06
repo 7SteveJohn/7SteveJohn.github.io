@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v306';   // 2026-12-06 FileButler v1.5.5 信息、网盘与宣传片更新
+const CACHE = 'sevenjohn-v307';   // 2026-12-06 设计修缮：移动端顶栏穿透 / 更新记录排版 / 公告胶囊 / 角标对比度（style.css）
 
 const CORE_ESSENTIAL = [
   './index.html',
