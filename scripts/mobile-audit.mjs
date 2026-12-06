@@ -89,7 +89,7 @@ for (const [tag, w, h] of SIZES) {
       let w = rc.width;
       let h = rc.height;
       const af = getComputedStyle(el, '::after');
-      if (af.content && af.content !== 'none' && af.position === 'absolute') {
+      if (af.content !== 'none' && af.position === 'absolute') {   // content:'' 的计算值是空字符串，不能用真值判断
         const num = (v) => (v.endsWith('px') ? Math.abs(parseFloat(v)) : 0);
         w += num(af.left) + num(af.right);
         h += num(af.top) + num(af.bottom);

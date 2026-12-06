@@ -3704,7 +3704,7 @@ main > #home + #products {
 }
 #home nav.hero-index .hi-ver {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.65rem !important;
+  font-size: 0.7rem !important;
   padding: 0.06rem 0.38rem;
   border-radius: 9999px;
   color: #475569;
@@ -3927,7 +3927,7 @@ html:not(.dark) #page-next:hover {
   background: linear-gradient(180deg, #161d2e 0%, #0f1523 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 9.5px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   color: rgba(148, 163, 184, 0.78);
   user-select: none;
@@ -4400,4 +4400,30 @@ html.dark #philosophy .phil-card:hover {
 /* 4) 音乐面板角标：9.5px 小字原 #0284c7 对白底只有 3.91，降到 AA 线以上 */
 .music-kicker {
   color: #0369a1;
+}
+
+/* 5) 点按命中区扩到 40px：透明 ::after 只扩点击范围，不改视觉与布局 */
+.music-controls button,
+#music-close,
+.announce-more {
+  position: relative;
+}
+.music-controls button::after,
+#music-close::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+}
+/* 宽按钮只扩高度：40×40 居中会反而缩小左右点击区。
+   特异性需高过 ≤639px 媒体块里的 `#products article button[data-open-project]::after`（1,1,1），
+   否则窄屏会被它的 inset:-9px -8px 盖回 32px 高 */
+#products article button[data-open-project].announce-more::after {
+  content: '';
+  position: absolute;
+  inset: -14px -8px;
+  border-radius: 9999px;
 }
