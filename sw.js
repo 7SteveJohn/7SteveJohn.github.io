@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v315';   // 2026-12-07 书封标签与音乐角标字号下限提到 10px（≤359px 保留 9px 防截断）
+const CACHE = 'sevenjohn-v316';   // 2026-12-07 典藏陈列卡面标签字号 9.5px → 10px
 
 const CORE_ESSENTIAL = [
   './index.html',
