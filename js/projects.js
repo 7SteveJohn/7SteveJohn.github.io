@@ -52,7 +52,7 @@ window.PROJECTS_DATA = [
         "float16 向量半精度瘦身与 .db.gz 压缩备份",
         "全新启动引导、高级设置折叠与自动更新自启"
       ],
-      summary: "三档低打扰索引 / 防爆 C 盘 / float16 瘦身"
+      summary: "索引三档按空闲运行 / C 盘水位保护 / 向量半精度压缩"
     },
     // 更新记录：来自 GitHub Releases（7SteveJohn/FileButler），最新在前
     changelog: [
@@ -184,7 +184,7 @@ window.PROJECTS_DATA = [
       version: "v2.1.0",
       date: "2026-11-18",
       items: ["全新接入 120 万字运维教材全书（50 章）", "全站 Jetpack Compose + 液态玻璃三档光学", "扩至 89 模块 / 41 排障案例 / 738 条 CLI 命令", "76 条五平台命令矩阵（新增 Windows 列）"],
-      summary: "120万字运维教材 / Compose液态玻璃重构"
+      summary: "教材全书接入（50 章）/ 全站原生界面重写"
     },
     // 更新记录：来自 GitHub Releases（7SteveJohn/netops-handbook），最新在前
     changelog: [
@@ -333,7 +333,7 @@ GameBoost-DLSSG 是专为 **RTX 20/30 系** 显卡定制的 DLSS 帧生成管理
       version: "v1.0.3",
       date: "2026-11-07",
       items: ["独创码字抽卡激励 (N~SSR)", "体检四页签（敏感词/口头禅）", "文风约束与 AI 味自检", "码字冲刺计时"],
-      summary: "码字抽卡激励 / 体检四页签"
+      summary: "码字换抽卡 / 体检分四页签"
     },
     // 更新记录：来自 GitHub Releases（7SteveJohn/PaiAn），最新在前
     changelog: [
@@ -412,7 +412,7 @@ GameBoost-DLSSG 是专为 **RTX 20/30 系** 显卡定制的 DLSS 帧生成管理
       version: "v1.3.3",
       date: "2026-11-18",
       items: ["画廊石白 / 黑曜靛蓝双主题与零闪烁换肤", "50+ 项底层体检筛选与 LowLatencyKit 低延迟调优", "Standby 内存净化与 Win11 EcoQoS 能效核压制", "DLSS 0.4.1 / OptiScaler 帧生成与内置游戏启动器"],
-      summary: "双主题视觉重塑 / 50+项底层调优与帧生成"
+      summary: "双主题零闪烁换肤 / 低延迟调优与帧生成"
     },
     // 更新记录：来自 GitHub Releases（7SteveJohn/Fluxion），最新在前
     changelog: [
@@ -494,7 +494,7 @@ Fluxion 是一套面向 Windows 10/11 的轻量级开源游戏性能套件（MIT
       version: "v1.0.4",
       date: "2026-12-01",
       items: ["近 7 天常用分层推荐与自动避让", "常用应用自动置顶开关", "Everything 搜索全盘计数与 100 项上限", "原生 Win32/HID 外设电量胶囊与桌面卡"],
-      summary: "近7天常用推荐 / 自动置顶 / 原生HID外设电量"
+      summary: "常用分层推荐 / 应用自动置顶 / 外设电量胶囊"
     },
     // 更新记录：来自 GitHub Releases（7SteveJohn/Stacky），最新在前
     changelog: [
