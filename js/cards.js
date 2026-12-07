@@ -1073,6 +1073,7 @@ function openReader(a, src = 'other'){
   const hero = $('readerHero'), cover = $('readerCover');
   hero.style.viewTransitionName = cardName(a.id);
   cover.src = a.cover;
+  cover.alt = a.title || '';
   $('readerTitle').textContent = a.title;
   $('readerCat').textContent = a.category;
   $('readerMeta').textContent = `${a.date} · ${a.readTime}`;
@@ -1162,6 +1163,7 @@ if (reader){
       reader.dataset.id = targetA.id;
       giveName(targetA.id, hero);
       cover.src = targetA.cover;
+      cover.alt = targetA.title || '';
       $('readerTitle').textContent = targetA.title;
       $('readerCat').textContent = targetA.category;
       $('readerMeta').textContent = `${targetA.date} · ${targetA.readTime}`;
