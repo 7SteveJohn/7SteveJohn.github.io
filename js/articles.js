@@ -939,7 +939,7 @@ Token 同时是计价单位，开头那笔账就记在它头上：API 按 Token 
   },
   {
     id: "ai-agent-boundary",
-    title: "四、Agent 为什么会翻车：智能体的能力边界在哪",
+    title: "四、Agent 为什么会翻车：能力边界在哪",
     date: "2026-09-29",
     readTime: "9 分钟",
     category: "AI 学习",

@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v316';   // 2026-12-07 典藏陈列卡面标签字号 9.5px → 10px
+const CACHE = 'sevenjohn-v317';   // 2026-12-07 单篇标题去冗余定语，消除「翻/车」断词
 
 const CORE_ESSENTIAL = [
   './index.html',

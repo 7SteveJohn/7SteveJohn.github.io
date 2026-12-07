@@ -562,7 +562,7 @@ Magisk 的 Zygisk 机制通过向 Android 负责孵化所有应用的父进程�
     </p>]]></content:encoded>
     </item>
     <item>
-      <title>四、Agent 为什么会翻车：智能体的能力边界在哪</title>
+      <title>四、Agent 为什么会翻车：能力边界在哪</title>
       <link>https://7stevejohn.github.io/p/ai-agent-boundary.html</link>
       <guid isPermaLink="false">ai-agent-boundary</guid>
       <pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate>
