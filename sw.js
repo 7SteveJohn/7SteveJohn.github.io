@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v321';   // 2026-12-08 子页 skip link + aria-live 播报 + og:image 尺寸
+const CACHE = 'sevenjohn-v322';   // 2026-12-08 照片墙图片加 srcset（366w/732w 两档）
 
 const CORE_ESSENTIAL = [
   './index.html',
@@ -48,7 +48,7 @@ const CORE_EXTRAS = [
   './js/bundles/sub.js?v=20261128a',
   './js/cards.js?v=20261208a',
   './js/archive.js?v=20261208a',
-  './js/gallery.js?v=20261128a'
+  './js/gallery.js?v=20261208a'
 ];
 
 // 单文件预缓存（瞬态 503、204 空响应或网络抖动时延迟 250ms 重试一次；204 绝不入库也不静默视为成功）

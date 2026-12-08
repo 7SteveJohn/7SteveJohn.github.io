@@ -12,14 +12,14 @@
   'use strict';
 
   window.GALLERY_DATA = [
-    { src: 'assets/images/anime/regulus-insight2.webp', caption: '星锑 · 飞帽狂欢', meta: '重返未来：1999 · 洞悉二', span: 'wide' },
-    { src: 'assets/images/anime/regulus-default.webp', caption: '星锑 & APPLe先生', meta: '重返未来：1999 · 初始立绘', pos: 'center 15%' },
-    { src: 'assets/images/anime/rem-enhanced.webp', caption: '蕾姆 · 繁星夜幕', meta: 'Re:从零开始的异世界生活', span: 'tall' },
-    { src: 'assets/images/anime/rikka-enhanced.webp', caption: '小鸟游六花 · 漆黑泽克斯', meta: '中二病也要谈恋爱！ · 邪王真眼', span: 'tall' },
-    { src: 'assets/images/anime/beatrice.webp', caption: '碧翠丝 · 禁书库', meta: 'Re:从零开始的异世界生活 · 贝蒂', span: 'tall' },
-    { src: 'assets/images/anime/rikka.webp', caption: '小鸟游六花 · 邪王真眼', meta: '中二病也要谈恋爱！ · 天台夜幕' },
-    { src: 'assets/images/anime/rem.webp', caption: '蕾姆 · 晨光微漾', meta: 'Re:从零开始的异世界生活 · 花园' },
-    { src: 'assets/images/avatar.webp', caption: '作者头像 · 楠屿', meta: '自留地' }
+    { src: 'assets/images/anime/regulus-insight2.webp', w: 1280, caption: '星锑 · 飞帽狂欢', meta: '重返未来：1999 · 洞悉二', span: 'wide' },
+    { src: 'assets/images/anime/regulus-default.webp', w: 940, caption: '星锑 & APPLe先生', meta: '重返未来：1999 · 初始立绘', pos: 'center 15%' },
+    { src: 'assets/images/anime/rem-enhanced.webp', w: 896, caption: '蕾姆 · 繁星夜幕', meta: 'Re:从零开始的异世界生活', span: 'tall' },
+    { src: 'assets/images/anime/rikka-enhanced.webp', w: 896, caption: '小鸟游六花 · 漆黑泽克斯', meta: '中二病也要谈恋爱！ · 邪王真眼', span: 'tall' },
+    { src: 'assets/images/anime/beatrice.webp', w: 896, caption: '碧翠丝 · 禁书库', meta: 'Re:从零开始的异世界生活 · 贝蒂', span: 'tall' },
+    { src: 'assets/images/anime/rikka.webp', w: 896, caption: '小鸟游六花 · 邪王真眼', meta: '中二病也要谈恋爱！ · 天台夜幕' },
+    { src: 'assets/images/anime/rem.webp', w: 896, caption: '蕾姆 · 晨光微漾', meta: 'Re:从零开始的异世界生活 · 花园' },
+    { src: 'assets/images/avatar.webp', w: 240, caption: '作者头像 · 楠屿', meta: '自留地' }
   ];
 
   // 历史/首版项目封面留底备份（按需随时恢复或做 Tab 切换）
@@ -60,7 +60,18 @@
     tile.dataset.i = String(i);
 
     const img = document.createElement('img');
-    img.src = item.src;
+    // 网格用 srcset 按 DPR 选图：366w（@1x）/ 732w（@2x）/ 原图（@3x 及以上）
+    // 灯箱（下方 IMG.src = it.src）仍用原图，缩略图只服务网格
+    if (item.w && item.w >= 732) {
+      const base = item.src.replace(/\.webp$/, '');
+      img.srcset = `${base}-366w.webp 366w, ${base}-732w.webp 732w, ${item.src} ${item.w}w`;
+      img.sizes = item.span === 'wide'
+        ? '(max-width: 639px) 356px, 750px'
+        : '(max-width: 639px) 356px, 366px';
+      img.src = `${base}-732w.webp`;
+    } else {
+      img.src = item.src;   // avatar 只有 240px，不生成缩略图（不放大）
+    }
     img.alt = item.caption || '';
     if (item.pos) img.style.objectPosition = item.pos;
     if (item.fit) img.style.objectFit = item.fit;
