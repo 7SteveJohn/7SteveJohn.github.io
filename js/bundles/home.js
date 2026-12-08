@@ -1,9 +1,9 @@
-// build-bundles: {"name":"home","version":"ec06e27262bd","sources":[{"path":"js/search.js","sha256":"0a6ebd1c951e7e46426ca2fa5497bd25e143f2c0fed8755a7d30f9d565319fc9"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"f18e0f33d44b4d739cdd9367c9122864d6a4a7b0ddbb6cdf2809e0b73a6dc718"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"8304737abfe2","sources":[{"path":"js/search.js","sha256":"192b0f620eea75840d98a425a16e3dec5fe5a9d650bc3ab195a5c6e3e54ba09b"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"f18e0f33d44b4d739cdd9367c9122864d6a4a7b0ddbb6cdf2809e0b73a6dc718"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
 
-// ---- js/search.js (0a6ebd1c951e) ----
+// ---- js/search.js (192b0f620eea) ----
 /**
  * ⌘K 站内搜索命令面板 (search.js)
  * ----------------------------------------------------
@@ -124,12 +124,15 @@
   function render(query) {
     filtered = search(query);
     selected = 0;
+    const live = document.getElementById('search-live');
+    const say = (msg) => { if (live) live.textContent = msg; };
     if (!query) {
       resultsEl.innerHTML = '<div class="search-empty">'
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
         + '<p class="t1">输入关键词搜索手记、小说、工具</p>'
         + '<p class="t2">或用 ↑ ↓ 选择区块</p>'
         + '</div>';
+      say('');
       return;
     }
     if (!filtered.length) {
@@ -138,6 +141,7 @@
         + '<p class="t1">没有找到相关内容</p>'
         + '<p class="t2">换个关键词试试</p>'
         + '</div>';
+      say('没有找到相关内容');
       return;
     }
     resultsEl.innerHTML = filtered
@@ -160,6 +164,7 @@
       </button>`;
       })
       .join('');
+    say(`找到 ${filtered.length} 条结果`);
     if (window.lucide) window.lucide.createIcons();
   }
 

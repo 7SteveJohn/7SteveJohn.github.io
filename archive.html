@@ -63,6 +63,9 @@
   <meta property="og:description" content="技术手记、创作、随笔与 AI 学习，全部按时间排在一条波动的线上。" />
   <meta property="og:url" content="https://7stevejohn.github.io/archive.html" />
   <meta property="og:image" content="https://7stevejohn.github.io/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="楠屿札记" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="shortcut icon" href="favicon.ico" />
@@ -77,6 +80,7 @@
   <link rel="stylesheet" href="css/archive.css?v=20261107_v245" />
 </head>
 <body class="bg-[#f8fafc] text-slate-800 dark:bg-[#060911] dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased">
+  <a href="#main-content" class="skip-link">跳到主要内容</a>
 
   <!-- 背景：壁纸层（js/wallpaper.js 门控）→ 暗角 → 光粒子。次级页不引 three，保持轻量 -->
   <div id="site-wallpaper" aria-hidden="true"></div>
@@ -127,12 +131,12 @@
     </div>
   </header>
 
-  <main class="page-wrap">
+  <main id="main-content" class="page-wrap">
     <div class="page-head reveal">
       <p class="page-eyebrow">// archive</p>
       <h1 class="page-title">归档 · 时间河</h1>
       <p class="page-sub">
-        写下的字句按时间顺序静静流淌在这里，共 <b id="archive-count">0</b> 篇。曲线上的每个节点对应一篇手记，点击即可展开阅读。想换种翻法，也可以去 <a href="cards.html" class="text-xs text-[#86868b] hover:text-black dark:hover:text-white transition whitespace-nowrap">札签卷宗</a> 抽签阅读 →
+        写下的字句按时间顺序静静流淌在这里，共 <b id="archive-count" aria-live="polite">0</b> 篇。曲线上的每个节点对应一篇手记，点击即可展开阅读。想换种翻法，也可以去 <a href="cards.html" class="text-xs text-[#86868b] hover:text-black dark:hover:text-white transition whitespace-nowrap">札签卷宗</a> 抽签阅读 →
       </p>
       <div id="archive-filters" class="chips" role="group" aria-label="按板块筛选"></div>
     </div>

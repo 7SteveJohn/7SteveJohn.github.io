@@ -1598,3 +1598,20 @@ html.dark .cards-scope .reader{background:#0d1220}
   .cards-scope .pack .pk-tag{font-size:9px}
   .cards-scope .pack .pk-stamp-inner{font-size:9px}
 }
+
+/* 键盘无障碍跳转链接（cards.html 不加载 style.css，这里补一份与之一致的样式） */
+.cards-page .skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #1d1d1f;
+  color: #ffffff;
+  font-size: 0.75rem;
+  transition: top 0.18s ease-out;
+}
+.cards-page .skip-link:focus {
+  top: 0.75rem;
+}

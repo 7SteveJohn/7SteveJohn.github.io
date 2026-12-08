@@ -717,6 +717,7 @@ ${safeJsonLd(jsonLd)}
   </style>
 </head>
 <body class="post-shell antialiased">
+  <a href="#main-content" class="skip-link">跳到主要内容</a>
   <header class="post-bar">
     <div class="post-bar-in">
       <a href="../index.html" class="post-brand">${escHtml(CFG.name || '楠屿札记')}</a>
@@ -733,7 +734,7 @@ ${safeJsonLd(jsonLd)}
     </div>
   </header>
 
-  <main class="post-main">
+  <main id="main-content" class="post-main">
     <article class="post-article">
       <header class="post-head">
         <div class="post-meta">

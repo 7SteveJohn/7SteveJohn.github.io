@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v320';   // 2026-12-08 札签阅读器标题 h1 → h2，页面保持单一 h1
+const CACHE = 'sevenjohn-v321';   // 2026-12-08 子页 skip link + aria-live 播报 + og:image 尺寸
 
 const CORE_ESSENTIAL = [
   './index.html',

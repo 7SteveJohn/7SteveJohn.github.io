@@ -118,12 +118,15 @@
   function render(query) {
     filtered = search(query);
     selected = 0;
+    const live = document.getElementById('search-live');
+    const say = (msg) => { if (live) live.textContent = msg; };
     if (!query) {
       resultsEl.innerHTML = '<div class="search-empty">'
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
         + '<p class="t1">输入关键词搜索手记、小说、工具</p>'
         + '<p class="t2">或用 ↑ ↓ 选择区块</p>'
         + '</div>';
+      say('');
       return;
     }
     if (!filtered.length) {
@@ -132,6 +135,7 @@
         + '<p class="t1">没有找到相关内容</p>'
         + '<p class="t2">换个关键词试试</p>'
         + '</div>';
+      say('没有找到相关内容');
       return;
     }
     resultsEl.innerHTML = filtered
@@ -154,6 +158,7 @@
       </button>`;
       })
       .join('');
+    say(`找到 ${filtered.length} 条结果`);
     if (window.lucide) window.lucide.createIcons();
   }
 
