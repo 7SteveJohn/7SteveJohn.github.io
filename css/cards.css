@@ -1382,7 +1382,7 @@ html.dark .cards-scope .reader{background:#0d1220}
 .cards-scope .reader-main{width:min(760px,92vw);margin:0 auto;padding:34px 0 90px}
 .cards-scope .reader-hero{border-radius:18px;overflow:hidden;box-shadow:0 16px 40px -12px rgba(15,23,42,.18);background:var(--wash)}
 .cards-scope .reader-hero img{width:100%;aspect-ratio:16/8.4;object-fit:cover;display:block}
-.cards-scope .reader-main h1{
+.cards-scope .reader-main h2{
   font-size:clamp(24px,4.4vw,36px);line-height:1.35;font-weight:650;margin:26px 0 10px;letter-spacing:-.01em;
 }
 .cards-scope .reader-main .meta{color:var(--ink-soft);font-size:13.5px;margin-bottom:8px;font-variant-numeric:tabular-nums}
@@ -1553,7 +1553,7 @@ html.dark .cards-scope .reader{background:#0d1220}
   .cards-scope .reader-bar .btn{padding:5px 10px;font-size:12px}
   .cards-scope .reader-main{width:92vw;padding:18px 0 max(60px,env(safe-area-inset-bottom))}
   .cards-scope .reader-hero{border-radius:12px}
-  .cards-scope .reader-main h1{font-size:22px;margin:18px 0 8px}
+  .cards-scope .reader-main h2{font-size:22px;margin:18px 0 8px}
   .cards-scope .reader-main .meta{font-size:12px}
   .cards-scope .reader-main .tags{gap:6px;margin:8px 0 20px}
   .cards-scope .reader-main .tags span{font-size:10.5px;padding:2px 8px}
