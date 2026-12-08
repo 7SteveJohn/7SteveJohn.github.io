@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v317';   // 2026-12-07 单篇标题去冗余定语，消除「翻/车」断词
+const CACHE = 'sevenjohn-v318';   // 2026-12-08 归档页时间河起始留白 padTop 40 → 12
 
 const CORE_ESSENTIAL = [
   './index.html',
@@ -47,7 +47,7 @@ const CORE_EXTRAS = [
   './js/markdown-loader.js?v=20261128a',
   './js/bundles/sub.js?v=20261128a',
   './js/cards.js?v=20261207a',
-  './js/archive.js?v=20261127a',
+  './js/archive.js?v=20261208a',
   './js/gallery.js?v=20261128a'
 ];
 

@@ -169,7 +169,7 @@
     const amp = Math.max(44, Math.min(96, W * 0.075));   // 振幅收一点，避免单段斜线横跨大半屏
     const lambda = 640;                       // 正弦波长（px）：拉长一点，段与段之间不那么斜
     const gap = 26;                           // 节点到卡片边缘留白
-    const padTop = 40;
+    const padTop = 12;
 
     // 先按最小间距排一版，量出最高卡片，再确定真实行距
     const maxTop = () => {
