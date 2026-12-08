@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v318';   // 2026-12-08 归档页时间河起始留白 padTop 40 → 12
+const CACHE = 'sevenjohn-v319';   // 2026-12-08 札签页补 og / twitter / canonical
 
 const CORE_ESSENTIAL = [
   './index.html',
