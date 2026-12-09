@@ -316,12 +316,22 @@
     });
   }
 
-  // 支持深链或次级页按 Ctrl+K 传参 ?search=1 唤起搜索
-  if (new URLSearchParams(location.search).get('search') === '1') {
-    setTimeout(open, 80);
+  // 支持深链或次级页按 Ctrl+K 传参 ?search=1 唤起搜索；
+  // ?q=xxx 直接带关键词搜索（WebSite SearchAction 的 urlTemplate 依赖它）
+  const sp = new URLSearchParams(location.search);
+  const qParam = sp.get('q');
+  if (sp.get('search') === '1' || qParam) {
+    setTimeout(() => {
+      open();
+      if (qParam) {
+        input.value = qParam;
+        render(qParam.trim());
+      }
+    }, 80);
     try {
       const u = new URL(location.href);
       u.searchParams.delete('search');
+      u.searchParams.delete('q');
       const qs = u.searchParams.toString();
       history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + (u.hash || ''));
     } catch (_) {}

@@ -329,6 +329,17 @@ function renderStaticPostHtml(art, allArts) {
     }
   };
 
+  // 面包屑：只标真实存在的层级（分类无法可靠映射到归档页的 #锚点，故不单列）
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: CFG.name || '楠屿札记', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: '归档', item: `${SITE_URL}/archive.html` },
+      { '@type': 'ListItem', position: 3, name: art.title, item: canonical }
+    ]
+  };
+
   const tagsHtml = (art.tags || []).length
     ? `<div class="post-tags">${art.tags.map((t) => `<span class="post-tag">#${escHtml(t)}</span>`).join('')}</div>`
     : '';
@@ -405,6 +416,9 @@ function renderStaticPostHtml(art, allArts) {
 
   <script type="application/ld+json">
 ${safeJsonLd(jsonLd)}
+  </script>
+  <script type="application/ld+json">
+${safeJsonLd(breadcrumbLd)}
   </script>
 
   <style>

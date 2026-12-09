@@ -1,9 +1,9 @@
-// build-bundles: {"name":"home","version":"8304737abfe2","sources":[{"path":"js/search.js","sha256":"192b0f620eea75840d98a425a16e3dec5fe5a9d650bc3ab195a5c6e3e54ba09b"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"f18e0f33d44b4d739cdd9367c9122864d6a4a7b0ddbb6cdf2809e0b73a6dc718"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"b6366d9d1bdf","sources":[{"path":"js/search.js","sha256":"d854e8c5b87a8f83a7ea32c716b36d28a4197dec2d542899176c0af8952c50d4"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"f18e0f33d44b4d739cdd9367c9122864d6a4a7b0ddbb6cdf2809e0b73a6dc718"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
 
-// ---- js/search.js (192b0f620eea) ----
+// ---- js/search.js (d854e8c5b87a) ----
 /**
  * ⌘K 站内搜索命令面板 (search.js)
  * ----------------------------------------------------
@@ -322,12 +322,22 @@
     });
   }
 
-  // 支持深链或次级页按 Ctrl+K 传参 ?search=1 唤起搜索
-  if (new URLSearchParams(location.search).get('search') === '1') {
-    setTimeout(open, 80);
+  // 支持深链或次级页按 Ctrl+K 传参 ?search=1 唤起搜索；
+  // ?q=xxx 直接带关键词搜索（WebSite SearchAction 的 urlTemplate 依赖它）
+  const sp = new URLSearchParams(location.search);
+  const qParam = sp.get('q');
+  if (sp.get('search') === '1' || qParam) {
+    setTimeout(() => {
+      open();
+      if (qParam) {
+        input.value = qParam;
+        render(qParam.trim());
+      }
+    }, 80);
     try {
       const u = new URL(location.href);
       u.searchParams.delete('search');
+      u.searchParams.delete('q');
       const qs = u.searchParams.toString();
       history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + (u.hash || ''));
     } catch (_) {}
