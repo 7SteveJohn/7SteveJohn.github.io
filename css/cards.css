@@ -53,7 +53,7 @@ html.dark .cards-scope{
 .cards-scope, .cards-scope *{box-sizing:border-box;margin:0;padding:0}
 .cards-scope [hidden]:not([hidden="until-found"]){display:none!important}
 
-body.cards-page, #cards-root{
+body.cards-page{
   background:
     radial-gradient(1100px 620px at 50% -8%, rgba(191,219,254,.09), transparent 62%),
     radial-gradient(900px 620px at 88% 110%, rgba(165,180,252,.04), transparent 58%),
@@ -64,7 +64,7 @@ body.cards-page, #cards-root{
 body.cards-page{overflow-x:hidden}
 
 /* 推理场点阵 + 纸感微噪点 */
-body.cards-page::before, #cards-root::before{
+body.cards-page::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.2;
   background-image:
     radial-gradient(var(--dot) 1px, transparent 1.4px),
@@ -1421,11 +1421,6 @@ html.dark .cards-scope .reader{background:#0d1220}
 
 
 /* ---------- 全屏 portal 遗留防呆壳 + 首页 #blog 内嵌模式 ---------- */
-#cards-root{
-  position:fixed;inset:0;z-index:55;
-  overflow:hidden;
-}
-.cards-scope #cards-root{position:absolute}
 
 .cards-scope--inline .hud{width:100%;padding:2px 0 12px}
 .cards-scope--inline .stage{min-height:auto;padding:6px 0 24px}

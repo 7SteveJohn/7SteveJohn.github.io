@@ -522,8 +522,7 @@ h1, h2, h3 {
 /* ============================================================
    Bento 卡片质感（Apple 极简高级纯净设计，无 3D 晃动与缓存负担）
    ============================================================ */
-.bento-card,
-.app-window-card {
+.bento-card {
   position: relative;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -534,16 +533,14 @@ h1, h2, h3 {
 
 /* 浅色模式：悬浮轻柔微抬 */
 html:not(.dark) .bento-card:hover,
-html:not(.dark) .bento-card.card-selected,
-html:not(.dark) .app-window-card:hover {
+html:not(.dark) .bento-card.card-selected {
   transform: translateY(-2px);
   border-color: rgba(37, 99, 235, 0.35);
   box-shadow: 0 16px 36px -10px rgba(37, 99, 235, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
 }
 
 /* 深色模式：暗夜星空半透液态玻璃 */
-.dark .bento-card,
-.dark .app-window-card {
+.dark .bento-card {
   background: rgba(16, 22, 34, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -553,8 +550,7 @@ html:not(.dark) .app-window-card:hover {
 
 /* 深色模式：悬浮轻柔微抬 */
 .dark .bento-card:hover,
-.dark .bento-card.card-selected,
-.dark .app-window-card:hover {
+.dark .bento-card.card-selected {
   transform: translateY(-2px);
   border-color: rgba(56, 189, 248, 0.45);
   box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.85), 0 0 24px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -628,12 +624,6 @@ html:not(.dark) .bento-card [data-card-desc] {
   scroll-margin-top: 72px;
 }
 
-/* 数字：等宽 + 常规字重（编辑风不做巨型描边数字） */
-.stat-number {
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  line-height: 1;
-}
 
 /* 弹窗：柔和弹簧进出场（无过冲，出比入快） */
 .modal-overlay {
@@ -691,7 +681,7 @@ html:not(.dark) .bento-card [data-card-desc] {
 .js .reveal.is-visible {
   opacity: 1;
 }
-.js .reveal.is-visible:not(.bento-card):not(.app-window-card) {
+.js .reveal.is-visible:not(.bento-card) {
   transform: none;
 }
 /* 封面图随卡片浮现做 1.02 → 1 微缩放 */
@@ -703,16 +693,6 @@ html:not(.dark) .bento-card [data-card-desc] {
   transform: scale(1);
 }
 
-/* 项目卡封面统一排版：五张卡同一比例（1298:667 实拍比例）、同一裁切，高度不再随图飘 */
-/* 小块包裹型：图不全高（限高 480），顶对齐裁切，嵌在卡片留白内的圆角盒里（见 .cover-box） */
-.cover-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 480px;
-  object-fit: cover;
-  object-position: top;
-}
 /* 卡片上的介绍视频（FileButler / NetOps / Fluxion）：16:9 完整可见，控制条不许被裁 */
 .cover-video {
   display: block;
@@ -1639,12 +1619,6 @@ html.dark header.site-header nav a.nav-active {
   height: 100%;
   overflow: clip;
 }
-html.vt-next::view-transition-old(modal-content) { animation: 0.18s var(--ease-exit) both vt-out-next; }
-html.vt-next::view-transition-new(modal-content) { animation: 0.32s var(--ease-swift) both vt-in-next; }
-html.vt-prev::view-transition-old(modal-content) { animation: 0.18s var(--ease-exit) both vt-out-prev; }
-html.vt-prev::view-transition-new(modal-content) { animation: 0.32s var(--ease-swift) both vt-in-prev; }
-html.vt-fade::view-transition-old(modal-content) { animation: 0.16s var(--ease-exit) both vt-out-fade; }
-html.vt-fade::view-transition-new(modal-content) { animation: 0.3s var(--ease-swift) both vt-in-fade; }
 @keyframes vt-out-next { to { opacity: 0; transform: translateX(-24px); } }
 @keyframes vt-in-next { from { opacity: 0; transform: translateX(28px); } }
 @keyframes vt-out-prev { to { opacity: 0; transform: translateX(24px); } }
@@ -1860,31 +1834,6 @@ html.vt-fade::view-transition-new(modal-content) { animation: 0.3s var(--ease-sw
   transform: translateY(0);
 }
 
-/* 阅读偏好小按钮 */
-.pref-btn {
-  padding: 0.15rem 0.55rem;
-  border-radius: 0.375rem;
-  font-size: 0.7rem;
-  color: #86868b;
-  background: transparent;
-  border: 1px solid var(--hairline);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.pref-btn:hover {
-  color: inherit;
-  border-color: var(--hairline-strong);
-}
-.pref-btn.is-active {
-  background: #1d1d1f;
-  color: #ffffff;
-  border-color: #1d1d1f;
-}
-.dark .pref-btn.is-active {
-  background: #f5f5f7;
-  color: #1d1d1f;
-  border-color: #f5f5f7;
-}
 
 /* 尊重减少动效 */
 @media (prefers-reduced-motion: reduce) {
@@ -2391,18 +2340,12 @@ html.dark #philosophy .grid > .reveal {
     0 0 0 1px rgba(56, 189, 248, 0.15),
     0 12px 40px -12px rgba(96, 150, 255, 0.18);
 }
-.cover-img { transition: filter 0.35s ease; }
-.cover-box:hover .cover-img {
-  filter: brightness(1.05) saturate(1.04);
-}
 
 /* 文章 / 随笔卡 hover：左缘冷蓝指示线 */
-#articles-list > article,
-#essays-list > article {
+#articles-list > article {
   position: relative;
 }
-#articles-list > article::before,
-#essays-list > article::before {
+#articles-list > article::before {
   content: "";
   position: absolute;
   left: -1px;
@@ -2416,8 +2359,7 @@ html.dark #philosophy .grid > .reveal {
   transition: opacity 0.25s ease, transform 0.25s var(--ease-swift);
   pointer-events: none;
 }
-#articles-list > article:hover::before,
-#essays-list > article:hover::before {
+#articles-list > article:hover::before {
   opacity: 0.9;
   transform: none;
 }
@@ -2606,10 +2548,8 @@ footer::before {
 @media (prefers-reduced-motion: reduce) {
   .hero-eyebrow::before { animation: none; }
   .cover-box,
-  .cover-img,
   #home a.inline-flex svg,
-  #articles-list > article::before,
-  #essays-list > article::before {
+  #articles-list > article::before {
     transition: none;
   }
 }
@@ -2909,32 +2849,6 @@ html.wallpaper-gradient.wp-fade #site-wallpaper { opacity: 0.20; }
   letter-spacing: 0.02em;
 }
 
-/* 空态（链接页的友链/收藏、连载页的书架共用） */
-.empty-state {
-  padding: 1.2rem 1rem;
-  border: 1px dashed rgba(15, 23, 42, 0.15);
-  border-radius: 12px;
-  color: #64748b;
-  font-size: 12.5px;
-  line-height: 1.8;
-  text-align: center;
-}
-.dark .empty-state {
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #86868b;
-}
-.empty-state[hidden] {
-  display: none;
-}
-.empty-state code {
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-  background: rgba(15, 23, 42, 0.06);
-  font-size: 0.95em;
-}
-.dark .empty-state code {
-  background: rgba(255, 255, 255, 0.07);
-}
 
 /* 筛选胶囊（归档页的分类筛选、链接页的收藏分组共用） */
 .chips {
@@ -4312,7 +4226,6 @@ html.dark #philosophy .phil-card:hover {
   /* 移动端简化大面积卡片的多层扩散阴影，降低 GPU 光栅化与合成压力 */
   .bento-card,
   .product-featurette,
-  .app-window-card,
   .phil-card,
   .start-here-item,
   .cover-box,
@@ -4321,7 +4234,6 @@ html.dark #philosophy .phil-card:hover {
   }
   .dark .bento-card,
   .dark .product-featurette,
-  .dark .app-window-card,
   .dark .phil-card,
   .dark .start-here-item,
   .dark .cover-box,
