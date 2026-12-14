@@ -41,7 +41,8 @@ const info = await p.evaluate(() => {
     about: [...document.querySelectorAll('#about p')].map((e) => e.textContent.trim()).join(' | '),
     ids,
     videoSrc: v?.getAttribute('src'),
-    poster: v?.getAttribute('poster'),
+    // poster 走延迟加载：未进入视口时还在 data-poster 里
+    poster: v?.getAttribute('poster') || v?.dataset.poster || null,
     dlHref: dl?.getAttribute('href'),
     pwdText: pwd?.textContent.trim(),
   };

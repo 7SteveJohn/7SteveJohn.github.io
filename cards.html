@@ -93,6 +93,9 @@
   border-top:1px solid var(--line);padding:44px 0 52px;text-align:center;
   font-size:12px;color:var(--ink-soft);letter-spacing:.04em;
 }
+/* 骨架由 js/cards.js 注入，初始为空；先占满一屏让页脚留在视口外，
+   否则注入后页脚被顶到页面底部会产生 CLS（实测 0.117） */
+#cards-main{min-height:100vh}
 </style>
 </head>
 <body class="cards-scope cards-page">
