@@ -674,12 +674,15 @@ html:not(.dark) .bento-card [data-card-desc] {
 /* 滚动浮现：朴素淡入上移（无模糊、无缩放） */
 .js .reveal {
   opacity: 0;
+  /* 未浮现时不可聚焦（键盘 Tab 不会落到透明元素上），也不进可访问树 */
+  visibility: hidden;
   transform: translateY(10px);
   transition: opacity 0.42s var(--ease-swift), transform 0.42s var(--ease-swift);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .js .reveal.is-visible {
   opacity: 1;
+  visibility: visible;
 }
 .js .reveal.is-visible:not(.bento-card) {
   transform: none;

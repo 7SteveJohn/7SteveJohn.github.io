@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v326';   // 2026-12-14 搜索框与 GitHub 链接 aria-label、视频封面延迟加载、文章标题层级、札签页 CLS
+const CACHE = 'sevenjohn-v327';   // 2026-12-14 .reveal 未浮现时加 visibility:hidden，键盘不再聚焦透明元素
 
 const CORE_ESSENTIAL = [
   './index.html',
