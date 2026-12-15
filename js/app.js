@@ -471,7 +471,7 @@ window.openProjectModal = function(id, opts = {}) {
       if (!body) return;
       body.innerHTML = ok
         ? sanitizeMarkdownHtml(window.marked.parse(project.details))
-        : `<p>${escapeHtml(project.details)}</p>`;
+        : markdownPlainFallback(project.details);
       addCopyButtons(modalContent);
       ensureHighlight(modalContent);
       if (projHlQuery) applyModalSearchHighlight(modal, modalContent, projHlQuery);
@@ -1272,7 +1272,7 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
       }
       body.innerHTML = (mdOk && window.marked && window.DOMPurify)
         ? sanitizeMarkdownHtml(window.marked.parse(raw))
-        : `<p>${escapeHtml(raw)}</p>`;
+        : markdownPlainFallback(raw);
       modalContent.querySelectorAll('.toc-box').forEach((el) => el.remove());
       ensureHighlight(modalContent);
       addCopyButtons(modalContent);
@@ -2177,6 +2177,33 @@ function sanitizeMarkdownHtml(html) {
     return window.DOMPurify.sanitize(html, { ADD_TAGS: ['details', 'summary'], ADD_ATTR: ['open'] });
   }
   return html;
+}
+
+// 渲染器彻底不可用时的纯文本兜底：剥掉 HTML 标签与 Markdown 标记，
+// 绝不把 <img …> / ### / ** 这类源码原样吐给读者
+function markdownPlainFallback(src) {
+  const text = String(src || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/?(?:p|div|h[1-6]|li|ul|ol|section|article|br|details|summary|figure|figcaption|blockquote|table|tr|td|th)[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/^[ \t]*#{1,6}[ \t]+/gm, '')
+    .replace(/^[ \t]*[-*+][ \t]+/gm, '· ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (!text) return '';
+  return text.split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
 
 /* 清理早期多背景切换遗留的 localStorage 键（现统一锁定 3D 声学谐振场） */

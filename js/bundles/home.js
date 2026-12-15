@@ -1,4 +1,4 @@
-// build-bundles: {"name":"home","version":"96e244728a72","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"b1d95cfef2e5e35fce59570d61240975a8d20b1a9eeeccd4b02612fe14807b69"},{"path":"js/app.js","sha256":"ac8f7300f0e630feede4cf3882832929f270789e95f576458587ab35ae36d81b"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"2a6c83890a78","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"b1d95cfef2e5e35fce59570d61240975a8d20b1a9eeeccd4b02612fe14807b69"},{"path":"js/app.js","sha256":"0daf60db8d4b758066920c29589b984ca7440e51ca86c0c9df166f60f5384d69"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
@@ -594,7 +594,7 @@
 
 ;
 
-// ---- js/app.js (ac8f7300f0e6) ----
+// ---- js/app.js (0daf60db8d4b) ----
 /**
  * 个人网站核心交互脚本 (app.js)
  * 极简、干脆、快速，无多余性能开销
@@ -1068,7 +1068,7 @@ window.openProjectModal = function(id, opts = {}) {
       if (!body) return;
       body.innerHTML = ok
         ? sanitizeMarkdownHtml(window.marked.parse(project.details))
-        : `<p>${escapeHtml(project.details)}</p>`;
+        : markdownPlainFallback(project.details);
       addCopyButtons(modalContent);
       ensureHighlight(modalContent);
       if (projHlQuery) applyModalSearchHighlight(modal, modalContent, projHlQuery);
@@ -1869,7 +1869,7 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
       }
       body.innerHTML = (mdOk && window.marked && window.DOMPurify)
         ? sanitizeMarkdownHtml(window.marked.parse(raw))
-        : `<p>${escapeHtml(raw)}</p>`;
+        : markdownPlainFallback(raw);
       modalContent.querySelectorAll('.toc-box').forEach((el) => el.remove());
       ensureHighlight(modalContent);
       addCopyButtons(modalContent);
@@ -2774,6 +2774,33 @@ function sanitizeMarkdownHtml(html) {
     return window.DOMPurify.sanitize(html, { ADD_TAGS: ['details', 'summary'], ADD_ATTR: ['open'] });
   }
   return html;
+}
+
+// 渲染器彻底不可用时的纯文本兜底：剥掉 HTML 标签与 Markdown 标记，
+// 绝不把 <img …> / ### / ** 这类源码原样吐给读者
+function markdownPlainFallback(src) {
+  const text = String(src || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/?(?:p|div|h[1-6]|li|ul|ol|section|article|br|details|summary|figure|figcaption|blockquote|table|tr|td|th)[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/^[ \t]*#{1,6}[ \t]+/gm, '')
+    .replace(/^[ \t]*[-*+][ \t]+/gm, '· ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (!text) return '';
+  return text.split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
 
 /* 清理早期多背景切换遗留的 localStorage 键（现统一锁定 3D 声学谐振场） */

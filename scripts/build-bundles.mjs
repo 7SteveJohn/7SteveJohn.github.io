@@ -32,9 +32,11 @@ const OUT_DIR = path.join(ROOT, 'js/bundles');
 const BUNDLES = [
   {
     name: 'core',
-    desc: '6 页共用：配置 → Markdown 按需加载器 → 壁纸 → 粒子',
+    desc: '6 页共用：配置 → Markdown 渲染器（marked/purify 内联，打开即渲染不现等请求） → 按需加载器 → 壁纸 → 粒子',
     sources: [
       'js/site-config.js',
+      'assets/vendor/marked.min.js',
+      'assets/vendor/purify.min.js',
       'js/markdown-loader.js',
       'js/wallpaper.js',
       'js/particles.js'

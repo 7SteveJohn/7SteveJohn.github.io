@@ -1,8 +1,8 @@
 /**
- * Markdown 渲染器按需加载（marked 39KB + purify 22KB）
+ * Markdown 渲染器兜底加载器（marked + purify 已内联进 core bundle，正常情况 ready() 直接为真）
  * ----------------------------------------------------
- * 为什么按需：只有打开文章弹窗、项目详情或连载章节时才需要渲染 Markdown；
- * 首屏带着它们等于白等两次往返（2026-10-17 加载优化：首页少 2 个请求 / 61KB）。
+ * 为什么还留动态加载：防止 core bundle 半新半旧（SWR 缓存更新中）或内联段异常时读不了文章；
+ * 只有 window.marked / DOMPurify 缺失时才按需补拉 vendor 文件。
  *
  * 用法：
  *   window.ensureMarkdown().then((ok) => { ... });
@@ -47,8 +47,8 @@
     if (ready()) return Promise.resolve(true);
     if (pending) return pending;
     pending = Promise.all([
-      window.marked ? Promise.resolve(true) : load('assets/vendor/marked.min.js', 6000),
-      window.DOMPurify ? Promise.resolve(true) : load('assets/vendor/purify.min.js', 6000)
+      window.marked ? Promise.resolve(true) : load('assets/vendor/marked.min.js', 12000),
+      window.DOMPurify ? Promise.resolve(true) : load('assets/vendor/purify.min.js', 12000)
     ]).then((r) => {
       const ok = !!(r[0] && r[1] && ready());
       if (!ok) pending = null;    // 允许重试（断网恢复后再次打开文章）
