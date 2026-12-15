@@ -11,10 +11,10 @@
 (function () {
   'use strict';
 
-  // 近屏元信息 + 悬停/触控/聚焦关键帧预热：
+  // 近屏元信息 + 悬停/触控/聚焦/视口停留关键帧预热：
   // 1. 首屏所有视频保持 preload=none（零首屏带宽消耗）
   // 2. 用户滚动进入卡片附近（rootMargin 600px）升级为 preload=metadata
-  // 3. 指针悬停 / 触控 / 聚焦卡片或 .cover-box 时立即升级 preload=auto 缓冲起播关键帧，
+  // 3. 指针悬停 / 触控 / 聚焦卡片，或卡片在视口停留 320ms 后立即升级 preload=auto 缓冲起播关键帧，
   //    canplay 后（或 8s 兜底）在仍暂停态回落到 metadata（保留已缓冲帧与解码器就绪，不再退回 none）
   // 2G / 省流量模式不执行 auto 预热。
   const canWarm = () => {
@@ -65,6 +65,29 @@
       });
     }, { rootMargin: '600px 0px' });
     document.querySelectorAll('#products .cover-box').forEach((box) => io.observe(box));
+  }
+
+  // 卡片在视口停留片刻即预热（不等指针悬停 / 点击，给弱网留出缓冲时间；快速划过不触发）
+  function scheduleVisibleWarm() {
+    if (!('IntersectionObserver' in window)) return;
+    const timers = new WeakMap();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const card = en.target;
+        if (en.isIntersecting) {
+          if (timers.has(card)) return;
+          timers.set(card, setTimeout(() => {
+            timers.delete(card);
+            io.unobserve(card);
+            warm(card.querySelector('video.cover-video'));
+          }, 320));
+        } else if (timers.has(card)) {
+          clearTimeout(timers.get(card));
+          timers.delete(card);
+        }
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll('#products article[data-project-id]').forEach((card) => io.observe(card));
   }
 
   function init() {
@@ -204,6 +227,8 @@
       card.addEventListener('touchstart', triggerWarm, { once: true, passive: true });
       card.addEventListener('focusin', triggerWarm, { once: true, passive: true });
     });
+
+    scheduleVisibleWarm();
 
     // 只在用户开始浏览（滚动）后再挂近屏 metadata 预加载：首屏零带宽消耗
     const arm = () => scheduleMetadata();

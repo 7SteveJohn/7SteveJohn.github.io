@@ -1,4 +1,4 @@
-// build-bundles: {"name":"home","version":"97633246a890","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"ac8f7300f0e630feede4cf3882832929f270789e95f576458587ab35ae36d81b"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"96e244728a72","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"b1d95cfef2e5e35fce59570d61240975a8d20b1a9eeeccd4b02612fe14807b69"},{"path":"js/app.js","sha256":"ac8f7300f0e630feede4cf3882832929f270789e95f576458587ab35ae36d81b"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
@@ -350,7 +350,7 @@
 
 ;
 
-// ---- js/video-gate.js (31c5a72caf1e) ----
+// ---- js/video-gate.js (b1d95cfef2e5) ----
 /**
  * 介绍视频「海报 + 播放键」体验（2026-09-30，C1；同日修不显示 bug）
  * ----------------------------------------------------
@@ -364,10 +364,10 @@
 (function () {
   'use strict';
 
-  // 近屏元信息 + 悬停/触控/聚焦关键帧预热：
+  // 近屏元信息 + 悬停/触控/聚焦/视口停留关键帧预热：
   // 1. 首屏所有视频保持 preload=none（零首屏带宽消耗）
   // 2. 用户滚动进入卡片附近（rootMargin 600px）升级为 preload=metadata
-  // 3. 指针悬停 / 触控 / 聚焦卡片或 .cover-box 时立即升级 preload=auto 缓冲起播关键帧，
+  // 3. 指针悬停 / 触控 / 聚焦卡片，或卡片在视口停留 320ms 后立即升级 preload=auto 缓冲起播关键帧，
   //    canplay 后（或 8s 兜底）在仍暂停态回落到 metadata（保留已缓冲帧与解码器就绪，不再退回 none）
   // 2G / 省流量模式不执行 auto 预热。
   const canWarm = () => {
@@ -418,6 +418,29 @@
       });
     }, { rootMargin: '600px 0px' });
     document.querySelectorAll('#products .cover-box').forEach((box) => io.observe(box));
+  }
+
+  // 卡片在视口停留片刻即预热（不等指针悬停 / 点击，给弱网留出缓冲时间；快速划过不触发）
+  function scheduleVisibleWarm() {
+    if (!('IntersectionObserver' in window)) return;
+    const timers = new WeakMap();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const card = en.target;
+        if (en.isIntersecting) {
+          if (timers.has(card)) return;
+          timers.set(card, setTimeout(() => {
+            timers.delete(card);
+            io.unobserve(card);
+            warm(card.querySelector('video.cover-video'));
+          }, 320));
+        } else if (timers.has(card)) {
+          clearTimeout(timers.get(card));
+          timers.delete(card);
+        }
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll('#products article[data-project-id]').forEach((card) => io.observe(card));
   }
 
   function init() {
@@ -557,6 +580,8 @@
       card.addEventListener('touchstart', triggerWarm, { once: true, passive: true });
       card.addEventListener('focusin', triggerWarm, { once: true, passive: true });
     });
+
+    scheduleVisibleWarm();
 
     // 只在用户开始浏览（滚动）后再挂近屏 metadata 预加载：首屏零带宽消耗
     const arm = () => scheduleMetadata();

@@ -3849,21 +3849,6 @@ html:not(.dark) #page-next:hover {
   color: rgba(148, 163, 184, 0.78);
   user-select: none;
 }
-.studio-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.studio-dots i {
-  display: block;
-  width: 6.5px;
-  height: 6.5px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.28);
-}
-.bento-card:hover .studio-dots i:nth-child(1) { background: #fb7185; }
-.bento-card:hover .studio-dots i:nth-child(2) { background: #fbbf24; }
-.bento-card:hover .studio-dots i:nth-child(3) { background: #34d399; }
 .studio-res {
   padding: 0.05rem 0.35rem;
   border-radius: 4px;

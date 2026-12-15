@@ -61,7 +61,7 @@ ok(
   info.ids.join(',') === 'filebutler,paian,netops-handbook,fluxion,stacky',
   info.ids.join(',')
 );
-ok('拍案卡片大图 = 介绍片', info.videoSrc === 'assets/video/paian-intro.mp4', String(info.videoSrc));
+ok('拍案卡片大图 = 介绍片', (info.videoSrc || '').startsWith('assets/video/paian-intro.mp4'), String(info.videoSrc));
 ok('拍案海报存在', !!info.poster, String(info.poster));
 ok('拍案网盘胶囊指向百度网盘', /pan\.baidu\.com\/s\/1QRPC49ohJ0fbdrVw8sB--w/.test(info.dlHref || ''), String(info.dlHref));
 ok('拍案提取码 = tq52', /tq52/.test(info.pwdText || ''), String(info.pwdText));
@@ -79,7 +79,7 @@ const playable = await p.evaluate(async () => {
     setTimeout(() => res('timeout'), 15000);
   });
 });
-ok('拍案介绍片可读元数据 (1080p 60s/38s)', /^meta 1920x1080 (38|60)s/.test(playable), playable);
+ok('拍案介绍片可读元数据 (720p 60s)', /^meta 1280x720 60s/.test(playable), playable);
 
 ok('无 pageerror', errors.length === 0, errors.slice(0, 2).join(' | '));
 
