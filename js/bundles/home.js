@@ -1,9 +1,9 @@
-// build-bundles: {"name":"home","version":"b6366d9d1bdf","sources":[{"path":"js/search.js","sha256":"d854e8c5b87a8f83a7ea32c716b36d28a4197dec2d542899176c0af8952c50d4"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"f18e0f33d44b4d739cdd9367c9122864d6a4a7b0ddbb6cdf2809e0b73a6dc718"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"97633246a890","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"31c5a72caf1e34746746063d51e8c686a5924467e08c09cfc569cee5208e61b7"},{"path":"js/app.js","sha256":"ac8f7300f0e630feede4cf3882832929f270789e95f576458587ab35ae36d81b"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
 
-// ---- js/search.js (d854e8c5b87a) ----
+// ---- js/search.js (d0cbb238a0f9) ----
 /**
  * ⌘K 站内搜索命令面板 (search.js)
  * ----------------------------------------------------
@@ -211,7 +211,7 @@
         }
       });
     }
-    lastFocus = document.activeElement;
+    lastFocus = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : openBtn;
     if (palette._closeTimer) { clearTimeout(palette._closeTimer); palette._closeTimer = null; }
     palette.classList.remove('hidden', 'is-closing');
     document.body.style.overflow = 'hidden';
@@ -231,7 +231,11 @@
       (articleModal && !articleModal.classList.contains('hidden') && !articleModal.classList.contains('is-closing')) ||
       (projectModal && !projectModal.classList.contains('hidden') && !projectModal.classList.contains('is-closing'));
     if (!hasOpenModal) document.body.style.overflow = '';
-    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    // 归还焦点：优先打开面板前的元素（Ctrl+K/“/”/深链唤起无触发点时退到顶栏搜索按钮）
+    const target = (lastFocus && lastFocus.isConnected && lastFocus.getClientRects().length)
+      ? lastFocus
+      : openBtn;
+    if (target && target.focus) target.focus({ preventScroll: true });
     // 收起淡出（与弹窗同款退场节奏），动画结束后再隐藏
     palette.classList.add('is-closing');
     if (palette._closeTimer) clearTimeout(palette._closeTimer);
@@ -565,7 +569,7 @@
 
 ;
 
-// ---- js/app.js (f18e0f33d44b) ----
+// ---- js/app.js (ac8f7300f0e6) ----
 /**
  * 个人网站核心交互脚本 (app.js)
  * 极简、干脆、快速，无多余性能开销
@@ -905,8 +909,13 @@ window.openProjectModal = function(id, opts = {}) {
   const modalContent = document.getElementById('project-modal-content');
   if (!modal || !modalContent) return;
   if (modal._closeTimer) { clearTimeout(modal._closeTimer); modal._closeTimer = null; }
+  const wasOpen = !modal.classList.contains('hidden') && !modal.classList.contains('is-closing');
   modal.classList.remove('is-closing');
-  modal._lastFocus = document.activeElement;
+  if (!wasOpen) {
+    const ae = document.activeElement;
+    modal._lastFocus = (ae && ae !== document.body && typeof ae.focus === 'function') ? ae : null;
+    modal._focusTargetId = project.id;
+  }
 
   const wantChangelog = Boolean(opts && opts.openChangelog) || modalContent.dataset.openChangelog === '1';
   if (wantChangelog) modalContent.dataset.openChangelog = '1';
@@ -1716,11 +1725,15 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
   const modalContent = document.getElementById('article-modal-content');
   if (!modal || !modalContent) return;
   if (modal._closeTimer) { clearTimeout(modal._closeTimer); modal._closeTimer = null; }
-  modal.classList.remove('is-closing');
-  modal._lastFocus = document.activeElement;
-  resetArticleModalScroll();
-  // 记录切换前的状态：弹窗已打开时切篇走方向性交叉过渡
+  // 记录切换前的状态：弹窗已打开时切篇走方向性交叉过渡（触发元素沿用首开时的）
   const wasOpen = !modal.classList.contains('hidden') && !modal.classList.contains('is-closing');
+  modal.classList.remove('is-closing');
+  if (!wasOpen) {
+    const ae = document.activeElement;
+    modal._lastFocus = (ae && ae !== document.body && typeof ae.focus === 'function') ? ae : null;
+    modal._focusTargetId = article.id;
+  }
+  resetArticleModalScroll();
   const prevActiveArticle = activeArticle;
   activeArticle = article;
   const reqId = (modalContent._articleReqId || 0) + 1;
@@ -2675,11 +2688,36 @@ function trapModalFocus(modal, e) {
   }
 }
 
+// 关闭弹窗后焦点归还：触发元素 → 同 id 的页面触发器 → 栏目视图切换 → 顶栏搜索按钮，
+// 逐个尝试并确认 activeElement 真的落上（兼容 hidden="until-found" 视图、快捷键/深链无触发点）
+function restoreModalFocus(modal) {
+  const list = [];
+  const push = (el) => {
+    if (!el || el === document.body || !el.isConnected || modal.contains(el) || list.includes(el)) return;
+    if (typeof el.focus === 'function') list.push(el);
+  };
+  push(modal._lastFocus);
+  if (modal._focusTargetId) {
+    const id = window.CSS && CSS.escape ? CSS.escape(modal._focusTargetId) : modal._focusTargetId;
+    const sel = modal.id === 'article-modal'
+      ? `[data-open-article="${id}"]`
+      : `#products [data-open-project="${id}"]`;
+    document.querySelectorAll(sel).forEach(push);
+  }
+  if (modal.id === 'article-modal') {
+    document.querySelectorAll('#blog-view-list.is-active, #blog-view-deck.is-active').forEach(push);
+  }
+  push(document.getElementById('search-open'));
+  for (const el of list) {
+    el.focus({ preventScroll: true });
+    if (document.activeElement === el) return;
+  }
+}
+
 // 弹窗关闭动画（加速退出），重开时取消未完成的关闭定时器
 function animateModalClose(modal) {
   if (!modal || modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
   document.body.style.overflow = '';
-  if (modal._lastFocus && modal._lastFocus.focus) modal._lastFocus.focus({ preventScroll: true });
   modal.classList.add('is-closing');
   modal._closeTimer = setTimeout(() => {
     modal.classList.add('hidden');
@@ -2688,6 +2726,7 @@ function animateModalClose(modal) {
     modal.scrollTop = 0;
     const inner = modal.querySelector('#article-modal-content, #project-modal-content');
     if (inner) inner.scrollTop = 0;
+    restoreModalFocus(modal);
   }, 240);
 }
 

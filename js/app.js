@@ -337,8 +337,13 @@ window.openProjectModal = function(id, opts = {}) {
   const modalContent = document.getElementById('project-modal-content');
   if (!modal || !modalContent) return;
   if (modal._closeTimer) { clearTimeout(modal._closeTimer); modal._closeTimer = null; }
+  const wasOpen = !modal.classList.contains('hidden') && !modal.classList.contains('is-closing');
   modal.classList.remove('is-closing');
-  modal._lastFocus = document.activeElement;
+  if (!wasOpen) {
+    const ae = document.activeElement;
+    modal._lastFocus = (ae && ae !== document.body && typeof ae.focus === 'function') ? ae : null;
+    modal._focusTargetId = project.id;
+  }
 
   const wantChangelog = Boolean(opts && opts.openChangelog) || modalContent.dataset.openChangelog === '1';
   if (wantChangelog) modalContent.dataset.openChangelog = '1';
@@ -1148,11 +1153,15 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
   const modalContent = document.getElementById('article-modal-content');
   if (!modal || !modalContent) return;
   if (modal._closeTimer) { clearTimeout(modal._closeTimer); modal._closeTimer = null; }
-  modal.classList.remove('is-closing');
-  modal._lastFocus = document.activeElement;
-  resetArticleModalScroll();
-  // 记录切换前的状态：弹窗已打开时切篇走方向性交叉过渡
+  // 记录切换前的状态：弹窗已打开时切篇走方向性交叉过渡（触发元素沿用首开时的）
   const wasOpen = !modal.classList.contains('hidden') && !modal.classList.contains('is-closing');
+  modal.classList.remove('is-closing');
+  if (!wasOpen) {
+    const ae = document.activeElement;
+    modal._lastFocus = (ae && ae !== document.body && typeof ae.focus === 'function') ? ae : null;
+    modal._focusTargetId = article.id;
+  }
+  resetArticleModalScroll();
   const prevActiveArticle = activeArticle;
   activeArticle = article;
   const reqId = (modalContent._articleReqId || 0) + 1;
@@ -2107,11 +2116,36 @@ function trapModalFocus(modal, e) {
   }
 }
 
+// 关闭弹窗后焦点归还：触发元素 → 同 id 的页面触发器 → 栏目视图切换 → 顶栏搜索按钮，
+// 逐个尝试并确认 activeElement 真的落上（兼容 hidden="until-found" 视图、快捷键/深链无触发点）
+function restoreModalFocus(modal) {
+  const list = [];
+  const push = (el) => {
+    if (!el || el === document.body || !el.isConnected || modal.contains(el) || list.includes(el)) return;
+    if (typeof el.focus === 'function') list.push(el);
+  };
+  push(modal._lastFocus);
+  if (modal._focusTargetId) {
+    const id = window.CSS && CSS.escape ? CSS.escape(modal._focusTargetId) : modal._focusTargetId;
+    const sel = modal.id === 'article-modal'
+      ? `[data-open-article="${id}"]`
+      : `#products [data-open-project="${id}"]`;
+    document.querySelectorAll(sel).forEach(push);
+  }
+  if (modal.id === 'article-modal') {
+    document.querySelectorAll('#blog-view-list.is-active, #blog-view-deck.is-active').forEach(push);
+  }
+  push(document.getElementById('search-open'));
+  for (const el of list) {
+    el.focus({ preventScroll: true });
+    if (document.activeElement === el) return;
+  }
+}
+
 // 弹窗关闭动画（加速退出），重开时取消未完成的关闭定时器
 function animateModalClose(modal) {
   if (!modal || modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
   document.body.style.overflow = '';
-  if (modal._lastFocus && modal._lastFocus.focus) modal._lastFocus.focus({ preventScroll: true });
   modal.classList.add('is-closing');
   modal._closeTimer = setTimeout(() => {
     modal.classList.add('hidden');
@@ -2120,6 +2154,7 @@ function animateModalClose(modal) {
     modal.scrollTop = 0;
     const inner = modal.querySelector('#article-modal-content, #project-modal-content');
     if (inner) inner.scrollTop = 0;
+    restoreModalFocus(modal);
   }, 240);
 }
 

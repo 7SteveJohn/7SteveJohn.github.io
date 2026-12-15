@@ -103,6 +103,52 @@ const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrom
   await p.close();
 }
 
+// ---------- 2.5 关闭弹窗/搜索后焦点归还（不落 BODY；快捷键/深链无触发点时退到可见控件） ----------
+{
+  const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  await p.goto(BASE, { waitUntil: 'load' });
+  await p.waitForTimeout(1600);
+
+  // Ctrl+K 唤起（焦点在 body）→ Esc：回顶栏搜索按钮
+  await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  await p.keyboard.press('Control+k');
+  await p.waitForTimeout(300);
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(400);
+  const a = await p.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+  ok('搜索面板 Ctrl+K 关闭后焦点回搜索按钮', a === 'search-open', `active=${a}`);
+
+  // 列表卡开文章 → 弹窗内翻下一篇 → 关闭：回到最初触发卡（不是被重建掉的翻页按钮）
+  await p.evaluate(() => document.getElementById('blog').scrollIntoView());
+  await p.waitForTimeout(600);
+  await p.click('#blog-view-list');
+  await p.waitForTimeout(500);
+  const card = p.locator('#articles-list [data-open-article]').first();
+  await card.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(300);
+  const cardId = await card.getAttribute('data-open-article');
+  await card.click();
+  await p.waitForTimeout(500);
+  await p.click('#article-modal [data-pager="next"]');
+  await p.waitForTimeout(600);
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(450);
+  const bst = await p.evaluate(() => ({
+    tag: document.activeElement?.tagName,
+    id: document.activeElement?.dataset?.openArticle || null,
+  }));
+  ok('文章翻篇后关闭弹窗焦点回原触发卡', bst.tag === 'ARTICLE' && bst.id === cardId, `active=${bst.tag}/${bst.id} expect=${cardId}`);
+
+  // ?post= 深链打开（页面加载即弹窗，无触发点）→ Esc：不落 BODY
+  await p.goto(`${BASE}?post=${encodeURIComponent(cardId)}`, { waitUntil: 'load' });
+  await p.waitForTimeout(1000);
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(450);
+  const c = await p.evaluate(() => ({ tag: document.activeElement?.tagName, id: document.activeElement?.id || '' }));
+  ok('深链文章关闭后焦点不落 BODY', c.tag !== 'BODY' && c.tag !== 'HTML', `active=${c.tag}#${c.id}`);
+  await p.close();
+}
+
 // ---------- 3. 手机：抽屉菜单开合 ----------
 {
   const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

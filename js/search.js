@@ -205,7 +205,7 @@
         }
       });
     }
-    lastFocus = document.activeElement;
+    lastFocus = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : openBtn;
     if (palette._closeTimer) { clearTimeout(palette._closeTimer); palette._closeTimer = null; }
     palette.classList.remove('hidden', 'is-closing');
     document.body.style.overflow = 'hidden';
@@ -225,7 +225,11 @@
       (articleModal && !articleModal.classList.contains('hidden') && !articleModal.classList.contains('is-closing')) ||
       (projectModal && !projectModal.classList.contains('hidden') && !projectModal.classList.contains('is-closing'));
     if (!hasOpenModal) document.body.style.overflow = '';
-    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    // 归还焦点：优先打开面板前的元素（Ctrl+K/“/”/深链唤起无触发点时退到顶栏搜索按钮）
+    const target = (lastFocus && lastFocus.isConnected && lastFocus.getClientRects().length)
+      ? lastFocus
+      : openBtn;
+    if (target && target.focus) target.focus({ preventScroll: true });
     // 收起淡出（与弹窗同款退场节奏），动画结束后再隐藏
     palette.classList.add('is-closing');
     if (palette._closeTimer) clearTimeout(palette._closeTimer);
