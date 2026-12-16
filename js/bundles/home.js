@@ -1,4 +1,4 @@
-// build-bundles: {"name":"home","version":"2a6c83890a78","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"b1d95cfef2e5e35fce59570d61240975a8d20b1a9eeeccd4b02612fe14807b69"},{"path":"js/app.js","sha256":"0daf60db8d4b758066920c29589b984ca7440e51ca86c0c9df166f60f5384d69"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
+// build-bundles: {"name":"home","version":"21e70d38df2f","sources":[{"path":"js/search.js","sha256":"d0cbb238a0f97795e6b53833605f084fdc2e11e828b5acd0e5a7b8d4ac74766d"},{"path":"js/video-gate.js","sha256":"b1d95cfef2e5e35fce59570d61240975a8d20b1a9eeeccd4b02612fe14807b69"},{"path":"js/app.js","sha256":"c0eab874027947aa29d5f223b107331496be9b56d6d0e73510791d0e5305fb83"},{"path":"js/nav-indicator.js","sha256":"6af08d84d883f9627327d7bd421a2d2d2c513df369552cdc36fecb424dbdfbd5"},{"path":"js/player.js","sha256":"8ca8a374c56f02e0f669c18f081e2b0fc3067786ab770c3ac9e5aeecec04eb33"}]}
 /* 仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器
    ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。
    源文件顺序：js/search.js → js/video-gate.js → js/app.js → js/nav-indicator.js → js/player.js */
@@ -594,7 +594,7 @@
 
 ;
 
-// ---- js/app.js (0daf60db8d4b) ----
+// ---- js/app.js (c0eab8740279) ----
 /**
  * 个人网站核心交互脚本 (app.js)
  * 极简、干脆、快速，无多余性能开销
@@ -641,6 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavScrollState();
   // 2026-10-17：滚轮阻尼滚动已撤（见 smoothScrollTo 处注释），滚动交回浏览器原生
   initSmoothAnchors();
+  initHashLanding();
   initScrollSpy();
   initPageNext();
   initProjectSnap();   // 产品区滚动吸附（snap-products 只在这一段挂）
@@ -855,10 +856,14 @@ function hydrateProductLinks() {
       facts.hidden = false;
     }
 
+    const subscribeUrl = project.githubUrl && project.githubUrl !== '#'
+      ? project.githubUrl.replace(/\/+$/, '') + '/releases.atom'
+      : '';
     const linkMap = {
       download: project.downloadUrl,
       releases: project.demoUrl,
-      github: project.githubUrl
+      github: project.githubUrl,
+      subscribe: subscribeUrl
     };
     Object.entries(linkMap).forEach(([role, url]) => {
       const anchor = card.querySelector(`[data-link="${role}"]`);
@@ -1029,6 +1034,13 @@ window.openProjectModal = function(id, opts = {}) {
              class="btn-secondary px-4 py-2 text-xs bg-slate-100 dark:bg-white/10 text-[#1d1d1f] dark:text-white flex items-center gap-1.5 border border-black/10 dark:border-white/10">
             <span>GitHub Releases</span>
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        ` : ''}
+        ${project.githubUrl && project.githubUrl !== '#' ? `
+          <a href="${escapeHtml(project.githubUrl.replace(/\/+$/, ''))}/releases.atom" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-2 text-xs text-[#64748b] dark:text-[#94a3b8] hover:text-black dark:hover:text-white underline underline-offset-2 whitespace-nowrap"
+             title="RSS 订阅版本更新；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知">
+            订阅更新 (RSS)
           </a>
         ` : ''}
       </div>
@@ -1265,6 +1277,10 @@ function injectArticleJsonLd(article) {
 }
 
 let activeArticle = null;
+const BASE_DOCUMENT_TITLE = document.title;
+function syncArticleDocumentTitle(article) {
+  document.title = article ? `${article.title} | 楠屿札记` : BASE_DOCUMENT_TITLE;
+}
 
 /* ============================================================
    全局辅助件：toast / 时段问候
@@ -1333,12 +1349,13 @@ function initHeroIndex() {
     productCards.forEach(c => c.classList.remove('card-selected'));
     card.classList.add('card-selected');
 
-    // 3. 平滑居中入屏
+    // 3. 平滑落位：标题停到吸顶导航下方（block:center 在长卡片上会被导航盖住标题）
     if (smoothScroll) {
       const root = document.documentElement;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const top = Math.max(0, card.getBoundingClientRect().top + window.scrollY - anchorOffset());
       root.classList.add('no-snap');
-      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
       setTimeout(() => root.classList.remove('no-snap'), 900);
     }
   }
@@ -1402,7 +1419,8 @@ function initHeroUpdated() {
     const card = document.querySelector(`#products article[data-project-id="${latest.id}"]`);
     if (card) {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      const top = Math.max(0, card.getBoundingClientRect().top + window.scrollY - anchorOffset());
+      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
     }
   });
 }
@@ -1522,7 +1540,14 @@ function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder
   navLinks.forEach(link => link.style.display = '');
   // 栏目头右侧计数（blog-count）
   const countEl = document.getElementById(`${sectionId}-count`);
-  if (countEl) countEl.textContent = items.length === 1 ? '共 1 篇' : `共 ${items.length} 篇`;
+  if (countEl) {
+    let countText = items.length === 1 ? '共 1 篇' : `共 ${items.length} 篇`;
+    if (sectionId === 'blog') {
+      const latestDate = items.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
+      if (latestDate) countText += ` · 最近更新 ${latestDate}`;
+    }
+    countEl.textContent = countText;
+  }
   if (listContainer) {
     listContainer.innerHTML = items.map(articleCardHtml).join('');
     if (window.lucide) window.lucide.createIcons();
@@ -1761,6 +1786,7 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
   resetArticleModalScroll();
   const prevActiveArticle = activeArticle;
   activeArticle = article;
+  syncArticleDocumentTitle(article);
   const reqId = (modalContent._articleReqId || 0) + 1;
   modalContent._articleReqId = reqId;
 
@@ -1822,8 +1848,14 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
           <span>${escapeHtml(article.date)}</span>
           <span>·</span>
           <span>${escapeHtml(getReadTime(article))}</span>
+          <span>·</span>
+          <span>SevenJohn</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1d1d1f] dark:text-white tracking-tight">${escapeHtml(article.title)}</h1>
+        ${(article.tags || []).length ? `
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          ${article.tags.map((t) => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[#64748b] dark:text-[#94a3b8] font-mono">${escapeHtml(t)}</span>`).join('')}
+        </div>` : ''}
       </div>
       ${article.cover ? `
       <div class="w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 aspect-[16/9] max-h-72">
@@ -1833,6 +1865,9 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
         ${parsedMarkdown}
       </div>
       ${pagerHtml}${relatedHtml}
+      <p class="pt-4 text-xs text-[#86868b] text-center">
+        不设评论区。有问题欢迎 <a href="mailto:sevenksq@163.com" class="underline underline-offset-2 hover:text-black dark:hover:text-white">邮件</a> 或到 <a href="https://github.com/7SteveJohn" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-black dark:hover:text-white">GitHub</a> 交流。
+      </p>
     </div>
   `;
 
@@ -1930,6 +1965,7 @@ window.closeArticleModal = function(skipUrlSync) {
     }
   }
   activeArticle = null;
+  syncArticleDocumentTitle(null);
   clearModalSearchHighlight(modal);
   const wasOpen = modal && !modal.classList.contains('hidden') && !modal.classList.contains('is-closing');
   resetArticleModalScroll();
@@ -1978,8 +2014,9 @@ function initBlogCards() {
   const btnList = document.getElementById('blog-view-list');
   if (!sec || !wrap || !list || !btnDeck || !btnList) return;
 
-  let view = 'deck';
-  try { if (localStorage.getItem('sj.blogView') === 'list') view = 'list'; } catch (_) {}
+  // 默认文章列表（轻、直出、首屏后零额外脚本）；札签卷宗作为第二视图，只有主动点开才加载卡片模块
+  let view = 'list';
+  try { if (localStorage.getItem('sj.blogView') === 'deck') view = 'deck'; } catch (_) {}
   const supportsUntilFound = 'onbeforematch' in HTMLElement.prototype;
 
   function setView(v) {
@@ -2575,20 +2612,45 @@ let smoothScrollTo = function (targetY) {
 // 暴露给 search.js 等模块复用
 window.smoothScrollTo = function (y) { smoothScrollTo(y); };
 
+function anchorTarget(href) {
+  if (href === '#tools') return document.getElementById('products');
+  try { return document.querySelector(href); } catch (_) { return null; }
+}
+function anchorOffset() {
+  const header = document.querySelector('.site-header');
+  return (header ? header.getBoundingClientRect().height : 64) + 16;
+}
+function scrollToAnchor(href, smooth) {
+  const target = anchorTarget(href);
+  if (!target) return false;
+  const y = href === '#home' ? 0 : target.getBoundingClientRect().top + window.scrollY - anchorOffset();
+  if (smooth) smoothScrollTo(Math.max(0, y));
+  else window.scrollTo(0, Math.max(0, y));
+  return true;
+}
+
 function initSmoothAnchors() {
   document.addEventListener('click', (e) => {
     const anchor = e.target.closest('a[href^="#"]');
     if (!anchor) return;
     const href = anchor.getAttribute('href');
     if (!href || href === '#') return;
-    const target = document.querySelector(href);
-    if (!target) return;
+    if (!anchorTarget(href)) return;
     e.preventDefault();
-    const y = href === '#home' ? 0 : target.getBoundingClientRect().top + window.scrollY - 64;
-    // 产品页式切换：缓动滑到目标区块，区块内容由 reveal 级联浮现
-    smoothScrollTo(Math.max(0, y));
+    scrollToAnchor(href, true);
     history.pushState(null, '', href);
   });
+}
+
+// 带 hash 直接打开（含外链 /#tools）：等字体与首屏布局落定后再按吸顶导航高度校正一次
+function initHashLanding() {
+  if (!location.hash) return;
+  const jump = () => {
+    if (!location.hash) return;
+    scrollToAnchor(location.hash, false);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(jump));
+  window.addEventListener('load', () => setTimeout(jump, 80), { once: true });
 }
 
 // 文章弹窗阅读进度条：随弹窗内滚动更新宽度（内容不满一屏时保持 0）

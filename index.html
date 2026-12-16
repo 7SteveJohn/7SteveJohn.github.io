@@ -295,6 +295,9 @@
           <a href="#products" class="btn-primary px-6 py-2.5 text-sm">
             浏览项目
           </a>
+          <a href="#blog" class="inline-flex items-center gap-1.5 px-5 text-sm font-medium">
+            读最新文章
+          </a>
           <a
             href="https://github.com/7SteveJohn"
             target="_blank"
@@ -437,6 +440,14 @@
             <button data-open-project="filebutler" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
               了解更多 &gt;
             </button>
+            <a
+              href="https://github.com/7SteveJohn/FileButler/releases.atom"
+              data-link="subscribe"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full text-[11px] cursor-pointer font-medium text-[#86868b] hover:text-black dark:hover:text-white transition"
+              title="RSS 订阅项目版本更新（GitHub Releases）；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知"
+            >订阅版本更新 · RSS</a>
           </div>
         </div>
 
@@ -528,6 +539,14 @@
             <button data-open-project="paian" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
               了解更多 &gt;
             </button>
+            <a
+              href="https://github.com/7SteveJohn/PaiAn/releases.atom"
+              data-link="subscribe"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full text-[11px] cursor-pointer font-medium text-[#86868b] hover:text-black dark:hover:text-white transition"
+              title="RSS 订阅项目版本更新（GitHub Releases）；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知"
+            >订阅版本更新 · RSS</a>
           </div>
         </div>
 
@@ -619,6 +638,14 @@
             <button data-open-project="netops-handbook" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
               了解更多 &gt;
             </button>
+            <a
+              href="https://github.com/7SteveJohn/netops-handbook/releases.atom"
+              data-link="subscribe"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full text-[11px] cursor-pointer font-medium text-[#86868b] hover:text-black dark:hover:text-white transition"
+              title="RSS 订阅项目版本更新（GitHub Releases）；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知"
+            >订阅版本更新 · RSS</a>
           </div>
         </div>
 
@@ -710,6 +737,14 @@
             <button data-open-project="fluxion" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
               全部功能明细 &gt;
             </button>
+            <a
+              href="https://github.com/7SteveJohn/Fluxion/releases.atom"
+              data-link="subscribe"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full text-[11px] cursor-pointer font-medium text-[#86868b] hover:text-black dark:hover:text-white transition"
+              title="RSS 订阅项目版本更新（GitHub Releases）；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知"
+            >订阅版本更新 · RSS</a>
           </div>
         </div>
 
@@ -801,6 +836,14 @@
             <button data-open-project="stacky" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
               全部功能明细 &gt;
             </button>
+            <a
+              href="https://github.com/7SteveJohn/Stacky/releases.atom"
+              data-link="subscribe"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full text-[11px] cursor-pointer font-medium text-[#86868b] hover:text-black dark:hover:text-white transition"
+              title="RSS 订阅项目版本更新（GitHub Releases）；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知"
+            >订阅版本更新 · RSS</a>
           </div>
         </div>
 
@@ -864,8 +907,8 @@
         <div class="flex items-center gap-3 pb-0.5">
           <p id="blog-count" class="text-xs font-mono text-[#86868b] whitespace-nowrap"></p>
           <div class="blog-seg-ctrl" role="group" aria-label="文章视图切换">
-            <button id="blog-view-deck" type="button" class="blog-seg-btn is-active cursor-pointer">札签卷宗</button>
-            <button id="blog-view-list" type="button" class="blog-seg-btn cursor-pointer">文章列表</button>
+            <button id="blog-view-deck" type="button" class="blog-seg-btn cursor-pointer">札签卷宗</button>
+            <button id="blog-view-list" type="button" class="blog-seg-btn is-active cursor-pointer">文章列表</button>
           </div>
           <a href="archive.html" class="blog-archive-link text-xs text-[#64748b] dark:text-[#94a3b8] hover:text-black dark:hover:text-white transition whitespace-nowrap">全部文章 → 归档</a>
         </div>
@@ -890,7 +933,7 @@
         </div>
       </div>
 
-      <!-- 卷宗视图（默认原地拆封抽卡） -->
+      <!-- 卷宗视图（第二视图，点「札签卷宗」才加载卡片模块） -->
       <div id="blog-cards" class="cards-scope cards-scope--inline" hidden></div>
 
       <!-- 列表视图 -->
@@ -1020,7 +1063,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]/80 border-t border-[#d2d2d7]/30 dark:border-white/5 pt-4">
         <p>© <span id="footer-year">2026</span> 楠屿札记. 慢慢写，慢慢看。</p>
-        <p class="font-mono text-[10.5px] opacity-75">LOCAL-FIRST · ZERO TRACKERS · PRESS ⌘K TO SEARCH</p>
+        <p class="font-mono text-[10.5px] opacity-75">LOCAL-FIRST · ZERO TRACKERS · PRESS CTRL+K TO SEARCH</p>
       </div>
     </div>
   </footer>

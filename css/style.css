@@ -4361,3 +4361,44 @@ html.dark #philosophy .phil-card:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* 6) 页脚底部留出浮动按钮（音乐/回顶/翻页）的落点，避免压住 PRESS CTRL+K 与版权行 */
+.site-footer {
+  padding-bottom: 5.5rem;
+}
+
+/* 7) 深色首屏主标题：金属渐变末端提亮，小屏/深底仍保持足够对比 */
+.dark #home h1 {
+  background: linear-gradient(180deg, #ffffff 12%, #e2e8f0 96%);
+}
+
+/* 8) 深色首屏主标题：用 background-image 并显式声明 text clip，避免 background 简写把 clip 重置成白块 */
+.dark #home h1 {
+  background-image: linear-gradient(180deg, #ffffff 12%, #e2e8f0 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 9) 移动端抽屉：去掉 6% 半透明让下层文字透上来，改为实色面板（无模糊开销） */
+@media (max-width: 767px) {
+  #mobile-menu {
+    background-color: #f8fafc !important;
+  }
+  .dark #mobile-menu {
+    background-color: #0a0e18 !important;
+  }
+}
+
+/* 10) 桌面「关于」落点：区块给足高度并垂直居中，锚点跳转后能真正停在导航下方 */
+@media (min-width: 768px) {
+  #about {
+    min-height: calc(100svh - 240px);
+    display: flex;
+    align-items: center;
+  }
+  #about > .about-dossier {
+    width: 100%;
+  }
+}
