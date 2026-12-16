@@ -84,13 +84,8 @@
   <!-- 首屏关键资源预载 -->
   <link rel="preload" as="image" href="assets/images/avatar.webp" type="image/webp" fetchpriority="high" />
   <link rel="preload" href="assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/fonts/inter.css" />
 
   <!-- Tailwind CSS 3.4.17（本地静态构建） -->
-  <link rel="stylesheet" href="assets/vendor/tailwind.css" />
-
-  <!-- Lucide Icons（自托管精简包） -->
-  <script src="assets/vendor/lucide.min.js" defer></script>
 
   <!-- 结构化数据 -->
   <script type="application/ld+json">
@@ -117,7 +112,8 @@
   </script>
 
   <!-- 定制样式 -->
-  <link rel="stylesheet" href="css/style.css?v=20261128a" />
+  <link rel="stylesheet" href="assets/vendor/tailwind.css" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261217a" />
   <link rel="stylesheet" href="css/cosmos.css?v=20261118c2" />
 </head>
 <body class="bg-[#f8fafc] dark:bg-[#060911] text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased">
@@ -1221,10 +1217,6 @@
     })();
   </script>
 
-  <script src="js/projects.js?v=20261208" defer></script>
-  <script src="js/articles-meta.js?v=20261128a" defer></script>
-  <script src="js/bundles/core.js?v=20261128a" defer></script>
-  <script src="js/bundles/home.js?v=20261128a" defer></script>
   <script type="importmap">
   {
     "imports": {
@@ -1232,9 +1224,59 @@
     }
   }
   </script>
+  <script>
+    // 首屏优先（2026-12-17）：首帧绘制前不下载/执行业务脚本，只让 HTML/CSS/字体/头像先把首屏画出来；
+    // FCP 一发生立即按序注入（async=false 保序），弱网下不再和首屏样式抢带宽。FCP 不可用时回退 load。
+    (function () {
+      var srcs = [
+        'assets/vendor/lucide.min.js',
+        'js/projects.js?v=20261208',
+        'js/articles-meta.js?v=20261128a',
+        'js/bundles/core.js?v=20261128a',
+        'js/bundles/home.js?v=20261128a'
+      ];
+      var started = false;
+      function load() {
+        if (started) return;
+        started = true;
+        for (var i = 0; i < srcs.length; i++) {
+          var s = document.createElement('script');
+          s.src = srcs[i];
+          s.async = false;
+          if (i === srcs.length - 1) {
+            var done = function () {
+              window.__homeBooted = true;
+              window.dispatchEvent(new Event('sj-home-booted'));
+            };
+            s.onload = done;
+            s.onerror = done;
+          }
+          document.body.appendChild(s);
+        }
+      }
+      try {
+        new PerformanceObserver(function (list, obs) {
+          if (list.getEntries().length) { obs.disconnect(); load(); }
+        }).observe({ type: 'paint', buffered: true });
+      } catch (_) {}
+      window.addEventListener('load', function () {
+        // load 早于首帧：让出两帧给首屏先画出来，再注入脚本（避免本地/缓存场景脚本抢在首帧前执行）
+        requestAnimationFrame(function () { requestAnimationFrame(load); });
+      }, { once: true });
+    })();
+  </script>
   <script type="module">
+    // 3D 场景排在业务脚本之后的空闲片：不与首屏、初始化、首帧抢主线程与带宽
     const bootCosmos = () => import('./js/cosmos/main.js').catch(() => {});
-    requestAnimationFrame(() => setTimeout(bootCosmos, 0));
+    const startCosmos = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(bootCosmos, { timeout: 900 });
+      } else {
+        setTimeout(bootCosmos, 180);
+      }
+    };
+    if (window.__homeBooted) startCosmos();
+    else window.addEventListener('sj-home-booted', startCosmos, { once: true });
   </script>
 </body>
 </html>

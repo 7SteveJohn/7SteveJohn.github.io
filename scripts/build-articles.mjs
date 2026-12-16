@@ -26,7 +26,7 @@ import { parseFrontMatter } from './lib/front-matter.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const POSTS = path.join(ROOT, 'posts');
 const POST_PAGES_DIR = path.join(ROOT, 'p');
-const STYLE_VERSION = '20261128a';
+const STYLE_VERSION = '20261217a';
 const require = createRequire(import.meta.url);
 
 require('../js/site-config.js');
@@ -410,9 +410,8 @@ function renderStaticPostHtml(art, allArts) {
   <link rel="manifest" href="../manifest.json" />
 
   <link rel="preload" href="../assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../assets/fonts/inter.css" />
   <link rel="stylesheet" href="../assets/vendor/tailwind.css" />
-  <link rel="stylesheet" href="../css/style.css?v=${STYLE_VERSION}" />
+  <link rel="stylesheet" href="../css/style.min.css?v=${STYLE_VERSION}" />
 
   <script type="application/ld+json">
 ${safeJsonLd(jsonLd)}

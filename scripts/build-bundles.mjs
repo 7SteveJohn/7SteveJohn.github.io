@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { devRequire } from './_dev-require.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT_DIR = path.join(ROOT, 'js/bundles');
@@ -79,15 +80,33 @@ function buildOne(bundle) {
   const header = `// build-bundles: ${JSON.stringify({
     name: bundle.name,
     version,
+    minify: true,
     sources: sources.map((s) => ({ path: s.path, sha256: s.sha256 }))
   })}\n`;
-  const banner = `/* ${bundle.desc}\n   ❗生成物：由 node scripts/build-bundles.mjs 从下列源文件拼接，请改源文件后重建。\n   源文件顺序：${bundle.sources.join(' → ')} */\n`;
   const body = sources
     .map((s) => `\n// ---- ${s.path} (${s.sha256.slice(0, 12)}) ----\n${s.text.replace(/\n+$/, '')}\n`)
     .join('\n;\n');                              // 分号单独一行：防 ASI 拼接风险
-  return { content: `${header}${banner}${body}\n`, version, sources };
+  // 首屏体积优化（2026-12-17）：esbuild 压缩（UTF-8 直出、保留 license 注释），产物仍是单文件；
+  // 头部 JSON 不参与压缩，--check 与源哈希校验照旧。
+  const minified = getEsbuild().transformSync(body, {
+    minify: true,
+    charset: 'utf8',
+    legalComments: 'eof',
+    loader: 'js'
+  }).code.trim();
+  return { content: `${header}${minified}\n`, version, sources };
 }
-
+let _esbuild = null;
+function getEsbuild() {
+  if (_esbuild) return _esbuild;
+  try {
+    _esbuild = devRequire('esbuild');
+    return _esbuild;
+  } catch (e) {
+    console.error('✗ build-bundles 需要本机可解析的 esbuild（WorkBuddy 工作区或项目 node_modules）');
+    process.exit(1);
+  }
+}
 function checkOne(bundle) {
   const out = path.join(OUT_DIR, `${bundle.name}.js`);
   if (!fs.existsSync(out)) {
@@ -152,5 +171,5 @@ targets.forEach((b) => {
   total += out.content.length;
   console.log(`✓ js/bundles/${b.name}.js  ${kb}KB  ← ${b.sources.length} 个源文件  v${out.version}`);
 });
-console.log(`\n共 ${targets.length} 个 bundle，合计 ${(total / 1024).toFixed(1)}KB（未压缩；GitHub Pages 会 gzip）`);
+console.log(`\n共 ${targets.length} 个 bundle，合计 ${(total / 1024).toFixed(1)}KB（已压缩；GitHub Pages 仍会 gzip）`);
 console.log('提示：改过 js/ 下的源文件后要重跑本脚本，否则页面用的是旧包（--check 会报出来）。');

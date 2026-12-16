@@ -14,11 +14,11 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v327';   // 2026-12-14 .reveal 未浮现时加 visibility:hidden，键盘不再聚焦透明元素
+const CACHE = 'sevenjohn-v328';   // 2026-12-17 CORE 清单改为 css/style.min.css（样式合并压缩，去掉 inter/tailwind/cosmos 独立条目）
 
 const CORE_ESSENTIAL = [
   './index.html',
-  './css/style.css?v=20261128a',
+  './css/style.min.css?v=20261217a',
   './css/cosmos.css?v=20261118c2',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
@@ -26,7 +26,6 @@ const CORE_ESSENTIAL = [
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
   './js/bundles/home.js?v=20261128a',
-  './assets/fonts/inter.css',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',

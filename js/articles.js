@@ -526,6 +526,7 @@ def search_files(cursor: sqlite3.Cursor, query: str, limit: int = 20) -> list[di
     cover: "assets/images/covers/cover-shihai-mechanism.svg",
     tags: ["识海", "记忆系统", "智能体", "端侧AI", "架构设计"],
     content: `
+
 ## 痛点：金鱼记忆与病历式记忆的两极困局
 
 桌面语音助手的长程记忆普遍容易滑向两个极端：

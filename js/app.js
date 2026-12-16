@@ -26,7 +26,7 @@ function ensureHighlight(root) {
   document.head.appendChild(js);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initSite() {
   // 1. 初始化主题（暗色/亮色）
   initTheme();
 
@@ -99,8 +99,13 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   if (document.readyState === 'complete') scheduleIdleArticles();
   else window.addEventListener('load', scheduleIdleArticles, { once: true });
+}
 
-});
+// 首屏优先：脚本在首帧绘制后才注入（index.html 异步加载器），此时 DOMContentLoaded 可能已经过去，
+// 因此 readyState 非 loading 时直接启动；用微任务等整包（含本文件后部的 const 与后续模块）求值完毕再跑
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSite, { once: true });
+else if (typeof queueMicrotask === 'function') queueMicrotask(initSite);
+else setTimeout(initSite, 0);
 
 /* ============================================================
    1. 主题管理 (Dark / Light Mode)
