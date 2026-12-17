@@ -4547,3 +4547,33 @@ html.dark #philosophy .phil-card:hover {
   border-color: rgba(255, 255, 255, 0.1);
   color: #cbd5e1;
 }
+
+/* 16) 首屏「最近更新」胶囊：上次访问后有新版本时高亮，点击查看后恢复普通态 */
+#home .hero-telemetry-pill.is-new {
+  color: #075985 !important;
+  background: rgba(2, 132, 199, 0.16);
+  border-color: rgba(2, 132, 199, 0.6);
+  font-weight: 600;
+}
+#home .hero-telemetry-pill.is-new::before {
+  width: 6px;
+  height: 6px;
+  background: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+  animation: telemetry-pulse 1.6s ease-in-out infinite;
+}
+@keyframes telemetry-pulse {
+  50% { opacity: 0.35; }
+}
+.dark #home .hero-telemetry-pill.is-new {
+  color: #bae6fd !important;
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+.dark #home .hero-telemetry-pill.is-new::before {
+  background: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  #home .hero-telemetry-pill.is-new::before { animation: none; }
+}

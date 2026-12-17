@@ -678,6 +678,14 @@ const BASE_DOCUMENT_TITLE = document.title;
 function syncArticleDocumentTitle(article) {
   document.title = article ? `${article.title} | 楠屿札记` : BASE_DOCUMENT_TITLE;
 }
+// 文章规范地址：/p/<id>.html（独立静态页真实存在；弹窗内只改地址栏，刷新/新标签打开即为该静态页）
+function articleIdFromLocation() {
+  const m = /^\/p\/([^/]+)\.html$/.exec(location.pathname);
+  if (m) {
+    try { return decodeURIComponent(m[1]); } catch (_) { return m[1]; }
+  }
+  return new URLSearchParams(location.search).get('post');
+}
 
 /* ============================================================
    全局辅助件：toast / 时段问候
@@ -809,10 +817,33 @@ function initHeroUpdated() {
   const latest = list.filter(p => p.updated && !p.archived).sort((a, b) => b.updated.localeCompare(a.updated))[0];
   if (!latest) return;
   const short = String(latest.title).split(' · ')[0];
-  el.textContent = `最近更新 ${latest.updated} · ${short}${latest.version ? ' ' + latest.version : ''} →`;
-  el.title = `点击跳到 ${short} 卡片`;
+  const ver = latest.version ? ' ' + latest.version : '';
+  const normalText = `最近更新 ${latest.updated} · ${short}${ver} →`;
+  const newText = `有新更新 · ${short}${ver} →`;
+  // 仅对「再次访问的同一浏览器」做本地感知：首次只记基线不高亮；发版后（id/version/updated 变化）高亮，点击查看即记已读
+  const SEEN_KEY = 'sj.seenUpdate';
+  const fingerprint = `${latest.id}@${latest.version || ''}@${latest.updated || ''}`;
+  let seen = null;
+  try { seen = localStorage.getItem(SEEN_KEY); } catch (_) {}
+  let isNew = false;
+  if (!seen) {
+    try { localStorage.setItem(SEEN_KEY, fingerprint); } catch (_) {}
+  } else if (seen !== fingerprint) {
+    isNew = true;
+  }
+  const paint = () => {
+    el.classList.toggle('is-new', isNew);
+    el.textContent = isNew ? newText : normalText;
+    el.title = isNew ? `上次访问后有新版本：点击跳到 ${short} 卡片` : `点击跳到 ${short} 卡片`;
+  };
+  paint();
   el.hidden = false;
   el.addEventListener('click', () => {
+    if (isNew) {
+      isNew = false;
+      try { localStorage.setItem(SEEN_KEY, fingerprint); } catch (_) {}
+      paint();
+    }
     const card = document.querySelector(`#products article[data-project-id="${latest.id}"]`);
     if (card) {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1368,7 +1399,8 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
   });
   if (!skipUrlSync) {
     const url = new URL(location.href);
-    url.searchParams.set('post', id);
+    url.pathname = `/p/${encodeURIComponent(id)}.html`;
+    url.searchParams.delete('post');
     history.pushState(null, '', url);
     modal._urlPushed = true; // 该历史条目由打开动作压入，关闭时应回退而不是再压一条
   }
@@ -1396,17 +1428,18 @@ window.closeArticleModal = function(skipUrlSync) {
       modal._urlPushed = false;
       history.back(); // 回退掉打开时压入的条目，返回键不会重新弹开文章
     } else {
-      // 直接带 ?post= 打开的场景没有可回退的条目，就地替换即可
+      // 直接带 ?post= / p/ 地址打开的场景没有可回退的条目，就地替换回首页路径
       const url = new URL(location.href);
       url.searchParams.delete('post');
+      if (/^\/p\/[^/]+\.html$/.test(url.pathname)) url.pathname = '/';
       history.replaceState(null, '', url);
     }
   }
 };
 
-// 浏览器前进/后退时同步文章弹窗状态（深链可分享、返回键可关闭）
+// 浏览器前进/后退时同步文章弹窗状态（深链可分享、返回键可关闭；兼容 /p/<id>.html 与 ?post=）
 window.addEventListener('popstate', () => {
-  const id = new URLSearchParams(location.search).get('post');
+  const id = articleIdFromLocation();
   const modal = document.getElementById('article-modal');
   const isOpen = modal && !modal.classList.contains('hidden');
 
