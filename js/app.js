@@ -264,14 +264,10 @@ function hydrateProductLinks() {
       facts.hidden = false;
     }
 
-    const subscribeUrl = project.githubUrl && project.githubUrl !== '#'
-      ? project.githubUrl.replace(/\/+$/, '') + '/releases.atom'
-      : '';
     const linkMap = {
       download: project.downloadUrl,
       releases: project.demoUrl,
-      github: project.githubUrl,
-      subscribe: subscribeUrl
+      github: project.githubUrl
     };
     Object.entries(linkMap).forEach(([role, url]) => {
       const anchor = card.querySelector(`[data-link="${role}"]`);
@@ -442,13 +438,6 @@ window.openProjectModal = function(id, opts = {}) {
              class="btn-secondary px-4 py-2 text-xs bg-slate-100 dark:bg-white/10 text-[#1d1d1f] dark:text-white flex items-center gap-1.5 border border-black/10 dark:border-white/10">
             <span>GitHub Releases</span>
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-          </a>
-        ` : ''}
-        ${project.githubUrl && project.githubUrl !== '#' ? `
-          <a href="${escapeHtml(project.githubUrl.replace(/\/+$/, ''))}/releases.atom" target="_blank" rel="noopener noreferrer"
-             class="px-3 py-2 text-xs text-[#64748b] dark:text-[#94a3b8] hover:text-black dark:hover:text-white underline underline-offset-2 whitespace-nowrap"
-             title="RSS 订阅版本更新；有 GitHub 账号可在仓库页 Watch → Custom → 只勾 Releases 接收通知">
-            订阅更新 (RSS)
           </a>
         ` : ''}
       </div>

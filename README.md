@@ -16,7 +16,7 @@
    - **文章内容（当前 21 篇）**：全部写作入口在 `posts/*.md`（YAML front matter + Markdown 正文）。运行 `node scripts/build-articles.mjs` 自动产出：
      - `js/articles.js`（完整正文数据，按需懒加载）与 `js/articles-meta.js`（首屏轻量化列表元数据）；
      - 21 篇独立静态 SEO / 社交分享页 `p/<id>.html`（含独立 `<title>`、`canonical`、Open Graph / Twitter Card、`BlogPosting` JSON-LD 与预渲染正文）；
-     - `sitemap.xml`（文章 RSS 已按用户要求下线，项目更新订阅走 GitHub Releases atom）。
+     - `sitemap.xml`（文章与项目 RSS 订阅均已下线，仅保留更新列表与 sitemap）。
 3. **站内不断歌弹窗阅读 + 独立分享页双轨体验**：
    - 站内（首页列表、札签卷宗、归档页、⌘K 搜索）点击文章统一在首页弹窗打开，背景音乐不中断，支持阅读进度条、`← →` 同板块翻章、自动目录与当前节高亮、代码块一键复制、⌘K 搜索词正文高亮跳转（CSS Custom Highlight API）；
    - 文章弹窗顶栏内置「复制分享链接」按钮，一键复制规范地址 `https://7stevejohn.github.io/p/<id>.html`；访客打开 `/p/<id>.html` 可直接阅读完整静态排版，也可一键跳回 `index.html?post=<id>` 享受首页弹窗与 BGM 伴读（旧 `?post=<id>` 深链 100% 兼容）。
@@ -67,7 +67,7 @@ date: 2026-11-28
 readTime: 6 分钟
 category: 架构设计
 section:            # 留空=技术手记；可选 creation / essay / ai
-summary: 一句话摘要（用于列表、SEO 描述、分享卡片与 RSS）
+summary: 一句话摘要（用于列表、SEO 描述与分享卡片）
 tags: [架构, 端侧AI]
 cover: assets/images/covers/cover-example.svg
 ---
