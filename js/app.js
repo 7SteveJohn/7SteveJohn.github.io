@@ -919,18 +919,18 @@ function getTitleOrder(title) {
   return Infinity;
 }
 
-function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder = false }) {
+function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder = false, skip = 0, totalCount = null }) {
   const sectionEl = document.getElementById(sectionId);
   if (!sectionEl) return;
 
   const navLinks = document.querySelectorAll(`a[href="${navHref}"]`);
   const listContainer = document.getElementById(listId);
   const source = useArrayOrder ? (window.ARTICLES_DATA || []) : getSortedArticles();
-  let items = source.filter(match);
+  let matched = source.filter(match);
 
   if (useArrayOrder) {
     // 系列文章：若包含标题序号（如 一、二、三...），按标题序号严格升序，确保展示与章节标题对齐
-    items = items.slice().sort((a, b) => {
+    matched = matched.slice().sort((a, b) => {
       const oa = getTitleOrder(a.title);
       const ob = getTitleOrder(b.title);
       if (oa !== ob) return oa - ob;
@@ -938,20 +938,24 @@ function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder
     });
   }
 
-  if (items.length === 0) {
+  if (matched.length === 0) {
     sectionEl.style.display = 'none';
     navLinks.forEach(link => link.style.display = 'none');
     return;
   }
+
+  // skip：首页「最新 3 篇」已单独置顶时，列表只排其余文章，避免重复（计数仍按全量）
+  const items = skip ? matched.slice(skip) : matched;
 
   sectionEl.style.display = '';
   navLinks.forEach(link => link.style.display = '');
   // 栏目头右侧计数（blog-count）
   const countEl = document.getElementById(`${sectionId}-count`);
   if (countEl) {
-    let countText = items.length === 1 ? '共 1 篇' : `共 ${items.length} 篇`;
+    const countNum = totalCount == null ? items.length : totalCount;
+    let countText = countNum === 1 ? '共 1 篇' : `共 ${countNum} 篇`;
     if (sectionId === 'blog') {
-      const latestDate = items.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
+      const latestDate = matched.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
       if (latestDate) countText += ` · 最近更新 ${latestDate}`;
     }
     countEl.textContent = countText;
@@ -963,13 +967,33 @@ function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder
   }
 }
 
+// 首页置顶「最新 3 篇」紧凑卡片：日期 + 分类 + 标题 + 摘要
+function latestNoteCardHtml(art) {
+  return `
+    <button type="button" class="latest-note reveal" data-open-article="${escapeHtml(art.id)}" aria-label="阅读最新手记：${escapeHtml(art.title)}">
+      <span class="ln-meta font-mono">${escapeHtml(art.date)} · ${escapeHtml(art.category || '技术手记')}</span>
+      <span class="ln-title">${escapeHtml(art.title)}</span>
+      <span class="ln-sum">${escapeHtml(art.summary || '')}</span>
+    </button>
+  `;
+}
+
 // 文章区唯一渲染入口：列表视图 = 全库（与卷宗架同口径）
 function initArticles() {
+  const all = getSortedArticles();
+  const latestBox = document.getElementById('blog-latest');
+  const hasLatest = !!(latestBox && all.length > 3);
+  if (latestBox) {
+    latestBox.hidden = !hasLatest;
+    if (hasLatest) latestBox.innerHTML = all.slice(0, 3).map(latestNoteCardHtml).join('');
+  }
   renderArticleSection({
     match: () => true,
     sectionId: 'blog',
     navHref: '#blog',
-    listId: 'articles-list'
+    listId: 'articles-list',
+    skip: hasLatest ? 3 : 0,
+    totalCount: all.length
   });
 }
 
@@ -1559,7 +1583,7 @@ function initBlogCards() {
     const summary = document.createElement('summary');
     summary.style.cssText = 'list-style:none;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;'
       + 'font-size:12px;color:var(--accent);letter-spacing:.06em;';
-    summary.textContent = '// 目录 · ' + cats.length + ' 卷 ' + data.length + ' 篇 · 点开看全部文章标题';
+    summary.textContent = '// 目录 · ' + cats.length + ' 个分类 ' + data.length + ' 篇 · 点开看全部文章标题';
     details.appendChild(summary);
     const grid = document.createElement('div');
     grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 44px;margin-top:16px;';

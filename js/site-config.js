@@ -74,7 +74,7 @@
       // 2026-10-17 下线「产品」：产品索引/详情与首页 #products + 项目弹窗重复，
       // 六款工具的介绍只在 js/projects.js 维护一份，入口收回首页「工具」区。
       { href: 'archive.html', label: '归档' },
-      { href: 'gallery.html', label: '照片墙' },
+      { href: 'gallery.html', label: '收藏图集' },
       // 2026-10-17 下线、2026-11-26 彻底删除：花园 / 友链 / 连载（页面、样式、脚本、示例章节均已移除）。
     ],
 
@@ -90,7 +90,7 @@
     pages: [
       { href: 'index.html', label: '首页', title: '楠屿札记 · 本地 AI 应用与桌面工具', sitemap: true, priority: '1.0', changefreq: 'weekly' },
       { href: 'archive.html', label: '归档', title: '归档 · 时间河', sitemap: true, priority: '0.8', changefreq: 'weekly' },
-      { href: 'gallery.html', label: '照片墙', title: '照片墙', sitemap: true, priority: '0.7', changefreq: 'monthly' },
+      { href: 'gallery.html', label: '收藏图集', title: '收藏图集', sitemap: true, priority: '0.7', changefreq: 'monthly' },
       { href: 'cards.html', label: '札签', sitemap: false, chrome: false },
       { href: '404.html', label: '404', sitemap: false, chrome: false },
     ]

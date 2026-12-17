@@ -13,19 +13,21 @@
 (function () {
   'use strict';
 
+  // 曲目作者取自本地 mp3 的 ID3 标签（未知作者留空，UI 回落为「个人收藏歌单」）
   const SONGS = [
-    { src: 'music/attention.mp3',          title: 'Attention' },
-    { src: 'music/call-of-silence.mp3',    title: 'Call of Silence' },
-    { src: 'music/dark-aria.mp3',          title: 'DARK ARIA' },
-    { src: 'music/episode-33.mp3',         title: 'Episode 33' },
-    { src: 'music/letting-go.mp3',         title: 'LETTING GO' },
-    { src: 'music/sakura.mp3',             title: 'SAKURA' },
-    { src: 'music/take-me-hand.mp3',       title: 'Take Me Hand' },
-    { src: 'music/tek-it.mp3',             title: 'Tek It' },
-    { src: 'music/time-machine.mp3',       title: 'time machine (feat. aren park)' },
-    { src: 'music/hoshi-to-bokura-to.mp3', title: '星と僕らと' },
-    { src: 'music/kami-no-manimani.mp3',   title: '神のまにまに' }
+    { src: 'music/attention.mp3',          title: 'Attention',                        artist: 'Charlie Puth' },
+    { src: 'music/call-of-silence.mp3',    title: 'Call of Silence',                  artist: 'Eternal Raijin' },
+    { src: 'music/dark-aria.mp3',          title: 'DARK ARIA',                        artist: '澤野弘之 / SennaRin' },
+    { src: 'music/episode-33.mp3',         title: 'Episode 33',                       artist: '' },
+    { src: 'music/letting-go.mp3',         title: 'LETTING GO',                       artist: '蔡健雅' },
+    { src: 'music/sakura.mp3',             title: 'SAKURA',                           artist: 'いきものがかり' },
+    { src: 'music/take-me-hand.mp3',       title: 'Take Me Hand',                     artist: 'DAISHI DANCE / Cecile Corbel' },
+    { src: 'music/tek-it.mp3',             title: 'Tek It',                           artist: 'Cafuné' },
+    { src: 'music/time-machine.mp3',       title: 'time machine (feat. aren park)',   artist: 'mj apanay' },
+    { src: 'music/hoshi-to-bokura-to.mp3', title: '星と僕らと',                         artist: '目黒将司' },
+    { src: 'music/kami-no-manimani.mp3',   title: '神のまにまに',                       artist: '初音ミク' }
   ];
+  const songArtist = (song) => (song && song.artist) || '个人收藏歌单';
 
   // 全站访客本地数据统一 sj. 前缀；旧版「续听」键在这里主动清除（零播放记录）
   const LS_RESUME = 'sj.music-resume';
@@ -37,6 +39,8 @@
   const fab = document.getElementById('music-fab');
   const panel = document.getElementById('music-panel');
   const titleEl = document.getElementById('music-title');
+  const artistEl = document.getElementById('music-artist');
+  const countEl = document.getElementById('music-count');
   const listEl = document.getElementById('music-list');
   const seekEl = document.getElementById('music-seek');
   const curEl = document.getElementById('music-cur');
@@ -272,14 +276,21 @@
   }
 
   // —— 渲染 ——
+  function updateTrackLabel() {
+    const song = SONGS[current] || {};
+    if (titleEl) titleEl.textContent = song.title || '背景音乐';
+    if (artistEl) artistEl.textContent = songArtist(song);
+  }
+
   function renderList() {
+    if (countEl) countEl.textContent = String(SONGS.length);
     listEl.replaceChildren();
     SONGS.forEach((song, i) => {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = (i + 1) + '. ' + song.title;
-      btn.setAttribute('aria-label', '播放 ' + song.title);
+      btn.textContent = (i + 1) + '. ' + song.title + ' · ' + songArtist(song);
+      btn.setAttribute('aria-label', '播放 ' + song.title + '，' + songArtist(song));
       if (i === current) btn.classList.add('is-current');
       btn.addEventListener('click', () => { startBeat(); load(i, true); });
       li.appendChild(btn);
@@ -310,7 +321,7 @@
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: SONGS[current].title,
-      artist: '楠屿札记 · 博客 BGM'
+      artist: songArtist(SONGS[current])
     });
   }
 
@@ -340,7 +351,7 @@
       try { audio.preload = 'auto'; } catch (e) {}
     }
     audio.src = SONGS[current].src;
-    titleEl.textContent = SONGS[current].title;
+    updateTrackLabel();
     renderList();
     renderMediaSession();
     emitMusicState();
@@ -400,7 +411,7 @@
     clearResume();          // 零播放记录：老访客的续听键一并清掉
     applyOrder();
     try { mode = (localStorage.getItem(LS_MODE) || legacy(LS_MODE)) === 'one' ? 'one' : 'list'; } catch (e) {}
-    titleEl.textContent = SONGS[current].title;
+    updateTrackLabel();
     applyMode();
     renderList();
     renderMediaSession();

@@ -21,13 +21,9 @@
   const COUNT = document.getElementById('archive-count');
   if (!WAVE || !LIST) return;
 
-  const SECTIONS = [
-    { key: 'all', label: '全部', match: () => true },
-    { key: 'tech', label: '技术手记', match: (a) => !a.section },
-    { key: 'creation', label: '创作', match: (a) => a.section === 'creation' },
-    { key: 'essay', label: '随笔', match: (a) => a.section === 'essay' },
-    { key: 'ai', label: 'AI 学习', match: (a) => a.section === 'ai' }
-  ];
+  // 动态从 ARTICLES_DATA 分类生成（`catalog.js`），按数据中首次出现顺序：
+  // 统一全站分类口径 = article.category，与首页列表/札签卷宗同一套，不再维护第二套板块名。
+  const CATEGORIES = Array.from(new Set((window.ARTICLES_DATA || []).map((a) => a.category || '技术手记')));
 
   const wide = window.matchMedia('(min-width: 900px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,9 +32,14 @@
     .slice()
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-  const sectionName = (a) => {
-    const s = SECTIONS.find((x) => x.key !== 'all' && x.match(a));
-    return (s && s.label) || a.category || '手记';
+  const SECTIONS = [
+    { key: 'all', label: '全部', match: () => true },
+    ...CATEGORIES.map((c) => ({ key: c, label: c, match: (a) => (a.category || '技术手记') === c }))
+  ];
+  const sectionName = (a) => a.category || '技术手记';
+  const hashKey = () => {
+    const raw = (location.hash || '').replace(/^#/, '');
+    try { return decodeURIComponent(raw) || 'all'; } catch (_) { return raw || 'all'; }
   };
 
   // ---- 建卡片 ----
@@ -270,8 +271,8 @@
       b.textContent = s.label;
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
-        if (location.hash === '#' + s.key) applyFilter(s.key);
-        else location.hash = '#' + s.key;      // hashchange 里统一收口
+        if (hashKey() === s.key) applyFilter(s.key);
+        else location.hash = '#' + encodeURIComponent(s.key);      // hashchange 里统一收口
       });
       FILTERS.appendChild(b);
     });
@@ -311,7 +312,7 @@
 
   // ---- 启动 ----
   chips();
-  applyFilter((location.hash || '').replace('#', '') || 'all');
+  applyFilter(hashKey());
   reveal();
 
   let raf = 0;
@@ -326,5 +327,5 @@
     rz = setTimeout(() => { progressLen = 0; layout(); }, 160);
   });
   if (wide.addEventListener) wide.addEventListener('change', () => { progressLen = 0; layout(); });
-  window.addEventListener('hashchange', () => applyFilter((location.hash || '').replace('#', '') || 'all'));
+  window.addEventListener('hashchange', () => applyFilter(hashKey()));
 })();

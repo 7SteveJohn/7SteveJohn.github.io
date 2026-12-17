@@ -38,7 +38,7 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   // 4. 通用浮现（.reveal → .is-visible，与首页同一套 CSS）
-  //    JS 动态生成的元素（照片墙瓷砖）由页面脚本创建后自己调 window.pageReveal()
+  //    JS 动态生成的元素（收藏图集瓷砖）由页面脚本创建后自己调 window.pageReveal()
   let io = null;
   function ensureIO() {
     if (io || !('IntersectionObserver' in window)) return io;
