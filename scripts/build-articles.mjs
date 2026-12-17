@@ -1,9 +1,9 @@
 /**
  * 内容生成：posts/*.md → js/articles.js（正文数据）+ js/articles-meta.js（列表元数据）
- *                     + p/<id>.html（单篇静态 SEO/分享页）+ rss.xml（全文）/ sitemap.xml
+ *                     + p/<id>.html（单篇静态 SEO/分享页）+ sitemap.xml
  * ----------------------------------------------------
  * 用法：
- *   node scripts/build-articles.mjs                  # 生成 articles.js + articles-meta.js + p/<id>.html + rss/sitemap
+ *   node scripts/build-articles.mjs                  # 生成 articles.js + articles-meta.js + p/<id>.html + sitemap
  *   node scripts/build-articles.mjs --check          # 只校验，不写文件（写作台保存前用）
  *   node scripts/build-articles.mjs --compare a.js   # 生成后把结果与 a.js 逐字段比对（迁移验收用）
  *
@@ -128,7 +128,7 @@ function loadArticles() {
     if (seen.has(data.id)) return warn(`${rel}：id 与前面的文章重复（${data.id}）`);
     seen.add(data.id);
     if (!data.title) warn(`${rel}：缺 title`);
-    if (!data.summary) warn(`${rel}：缺 summary（列表与 RSS 都要用）`);
+    if (!data.summary) warn(`${rel}：缺 summary（列表摘要要用）`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date || ''))) warn(`${rel}：date 需为 YYYY-MM-DD`);
     if (data.section !== undefined && !SECTION_OK.includes(data.section)) warn(`${rel}：section 只能是 ${SECTION_OK.join('/')} 或留空`);
     if (data.section === 'creation' && data.category && !CATEGORY_FOR_CREATION.includes(data.category)) {
@@ -404,7 +404,6 @@ function renderStaticPostHtml(art, allArts) {
   <meta name="twitter:description" content="${escHtml(art.summary)}" />
   <meta name="twitter:image" content="${escHtml(ogImage)}" />
 
-  <link rel="alternate" type="application/rss+xml" title="${escHtml(CFG.rssTitle || '楠屿札记 · 手记与创作')}" href="../rss.xml" />
   <link rel="shortcut icon" href="../favicon.ico" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="manifest" href="../manifest.json" />
@@ -775,7 +774,6 @@ ${bodyWithIds}
         <a href="../index.html">首页</a>
         <a href="../archive.html">归档</a>
         <a href="../gallery.html">收藏图集</a>
-        <a href="../rss.xml">RSS</a>
       </div>
     </div>
   </footer>
@@ -875,7 +873,7 @@ fs.writeFileSync(path.join(ROOT, 'js/articles.js'), renderArticles(arts));
 fs.writeFileSync(path.join(ROOT, 'js/articles-meta.js'), renderArticlesMeta(arts));
 const pageStats = buildStaticPostPages(arts);
 
-// RSS / sitemap 跟着一起刷新（gen-rss 读 js/articles.js 与 site-config.js）
+// sitemap 跟着一起刷新（gen-rss 读 js/articles.js 与 site-config.js；文章 RSS 已按用户要求下线）
 const rss = spawnSync(process.execPath, [path.join(ROOT, 'scripts/gen-rss.js')], { cwd: ROOT, stdio: 'inherit' });
 
 console.log(

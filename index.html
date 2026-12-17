@@ -36,7 +36,7 @@
       "where": {
         "and": [
           { "href_matches": "/*" },
-          { "not": { "href_matches": ["/assets/*", "/music/*", "/rss.xml"] } },
+          { "not": { "href_matches": ["/assets/*", "/music/*"] } },
           { "not": { "selector_matches": "[target=_blank], [download], [data-link], [href^='#']" } }
         ]
       },
@@ -72,9 +72,6 @@
   <meta name="twitter:title" content="楠屿札记" />
   <meta name="twitter:description" content="本地 AI 应用与桌面工具，Python / C# / Android：本地文件管家、离线网络手册、游戏性能工具，附开发手记。" />
   <meta name="twitter:image" content="https://7stevejohn.github.io/og-image.png" />
-
-  <!-- RSS 订阅 -->
-  <link rel="alternate" type="application/rss+xml" title="楠屿札记 · 手记与创作" href="rss.xml" />
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ctext x='32' y='43' font-family='Inter,-apple-system,sans-serif' font-size='34' font-weight='700' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -907,7 +904,6 @@
             <button id="blog-view-list" type="button" class="blog-seg-btn is-active cursor-pointer">文章列表</button>
           </div>
           <a href="archive.html" class="blog-archive-link text-xs text-[#64748b] dark:text-[#94a3b8] hover:text-black dark:hover:text-white transition whitespace-nowrap">全部文章 → 归档</a>
-          <a href="rss.xml" class="blog-rss-link text-xs text-[#64748b] dark:text-[#94a3b8] hover:text-black dark:hover:text-white transition whitespace-nowrap" title="订阅博客文章更新（RSS，全文）">RSS 订阅</a>
         </div>
       </div>
 
@@ -1057,7 +1053,6 @@
           <a href="#home" class="hover:text-black dark:hover:text-white transition">回到顶部 ↑</a>
           <a href="archive.html" class="hover:text-black dark:hover:text-white transition">归档</a>
           <a href="gallery.html" class="hover:text-black dark:hover:text-white transition">收藏图集</a>
-          <a href="rss.xml" class="hover:text-black dark:hover:text-white transition" title="订阅博客文章更新（RSS，全文）">RSS</a>
           <a href="mailto:sevenksq@163.com" class="hover:text-black dark:hover:text-white transition">sevenksq@163.com</a>
           <a href="https://github.com/7SteveJohn" target="_blank" rel="noopener noreferrer" class="hover:text-black dark:hover:text-white transition">@7SteveJohn</a>
         </div>

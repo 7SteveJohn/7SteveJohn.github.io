@@ -33,10 +33,6 @@
     email: 'sevenksq@163.com',
     github: 'https://github.com/7SteveJohn',
 
-    // ---- RSS ----
-    rssTitle: '楠屿札记 · 手记与创作',
-    rssDescription: '本地 AI、架构设计、系统调优、刷机与创作手记，想到什么写什么。',
-
     // ---- 背景壁纸（进站随机选一张；全部失败时退回 themeColors 渐变）----
     // 后两张由 scripts/make-wallpapers.mjs 程序化生成（可 --force 重做，也可直接换图）
     wallpapers: [

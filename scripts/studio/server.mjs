@@ -211,8 +211,8 @@ const server = http.createServer(async (req, res) => {
       steps.push('$ node scripts/build-articles.mjs\n' + build.out.trim());
       if (!build.ok) return json(res, 200, { ok: false, error: '生成失败，未提交', log: steps.join('\n\n') });
 
-      git(['add', 'posts', 'js/articles.js', 'js/articles-meta.js', 'rss.xml', 'sitemap.xml']);
-      steps.push('$ git add posts js/articles.js js/articles-meta.js rss.xml sitemap.xml\n' + git(['status', '--short']).out.trim());
+      git(['add', 'posts', 'js/articles.js', 'js/articles-meta.js', 'sitemap.xml']);
+      steps.push('$ git add posts js/articles.js js/articles-meta.js sitemap.xml\n' + git(['status', '--short']).out.trim());
 
       if (dryRun) return json(res, 200, { ok: true, dryRun: true, log: steps.join('\n\n') + '\n\n（dry-run：未提交、未推送）' });
 

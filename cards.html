@@ -43,7 +43,7 @@
     "where": {
       "and": [
         { "href_matches": "/*" },
-        { "not": { "href_matches": ["/assets/*", "/music/*", "/rss.xml"] } },
+        { "not": { "href_matches": ["/assets/*", "/music/*"] } },
         { "not": { "selector_matches": "[target=_blank], [download], [data-link], [href^='#']" } }
       ]
     },

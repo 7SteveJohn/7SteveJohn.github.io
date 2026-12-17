@@ -16,7 +16,7 @@
    - **文章内容（当前 21 篇）**：全部写作入口在 `posts/*.md`（YAML front matter + Markdown 正文）。运行 `node scripts/build-articles.mjs` 自动产出：
      - `js/articles.js`（完整正文数据，按需懒加载）与 `js/articles-meta.js`（首屏轻量化列表元数据）；
      - 21 篇独立静态 SEO / 社交分享页 `p/<id>.html`（含独立 `<title>`、`canonical`、Open Graph / Twitter Card、`BlogPosting` JSON-LD 与预渲染正文）；
-     - `rss.xml`（含 `xmlns:content` 与 `<content:encoded>` 全文 HTML）及 `sitemap.xml`。
+     - `sitemap.xml`（文章 RSS 已按用户要求下线，项目更新订阅走 GitHub Releases atom）。
 3. **站内不断歌弹窗阅读 + 独立分享页双轨体验**：
    - 站内（首页列表、札签卷宗、归档页、⌘K 搜索）点击文章统一在首页弹窗打开，背景音乐不中断，支持阅读进度条、`← →` 同板块翻章、自动目录与当前节高亮、代码块一键复制、⌘K 搜索词正文高亮跳转（CSS Custom Highlight API）；
    - 文章弹窗顶栏内置「复制分享链接」按钮，一键复制规范地址 `https://7stevejohn.github.io/p/<id>.html`；访客打开 `/p/<id>.html` 可直接阅读完整静态排版，也可一键跳回 `index.html?post=<id>` 享受首页弹窗与 BGM 伴读（旧 `?post=<id>` 深链 100% 兼容）。
@@ -87,7 +87,7 @@ node scripts/build-articles.mjs
 posts/*.md ──▶ node scripts/build-articles.mjs ──▶ js/articles.js
                                                 ├── js/articles-meta.js
                                                 ├── p/<id>.html（静态 SEO/分享页，自动清理过期页）
-                                                └── scripts/gen-rss.js ──▶ rss.xml（全文）+ sitemap.xml
+                                                └── scripts/gen-rss.js ──▶ sitemap.xml（文章 RSS 已下线）
 ```
 
 也可启动本地可视化写作台（仅监听 `127.0.0.1:8329`，请勿暴露公网）：
@@ -132,7 +132,7 @@ node scripts/build-bundles.mjs --check
 | `css/style.css` / `css/cards.css` / `css/archive.css` / `css/gallery.css` / `css/cosmos.css` | 站点与各模块样式（明暗双主题与 WCAG AA 对比度适配） |
 | `assets/fonts/` & `assets/vendor/` | 自托管 Inter 可变字体、静态 Tailwind CSS 及第三方运行时库 |
 | `sw.js` | Service Worker（`sevenjohn-v302`：分层抗 503 预缓存、SWR、`/p/*.html` 独立缓存、音频 Range 切片） |
-| `rss.xml` / `sitemap.xml` / `robots.txt` / `manifest.json` / `.nojekyll` | 全文 RSS、站点地图、抓取规则、PWA 清单与禁用 Jekyll 标记 |
+| `sitemap.xml` / `robots.txt` / `manifest.json` / `.nojekyll` | 站点地图、抓取规则、PWA 清单与禁用 Jekyll 标记 |
 
 ---
 
