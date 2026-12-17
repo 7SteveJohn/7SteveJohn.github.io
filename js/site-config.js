@@ -24,7 +24,7 @@
     name: '楠屿札记',
     tagline: '一隅存工码，亦叙尘世星文',
     description: '楠屿札记：本地 AI 应用与桌面工具，Python / C# / Android。包括本地文件管家、离线网络手册、游戏性能工具，AI 全部在本机运行。',
-    url: 'https://7stevejohn.github.io',
+    url: 'https://7stevejohn.loc.cc',
     ogImage: 'og-image.png',
 
     // ---- 作者与联系 ----
@@ -84,7 +84,7 @@
     // chrome:true = 必须带完整导航与页脚（sync-chrome 校验）
     // sitemap:true = 写进 sitemap.xml
     pages: [
-      { href: 'index.html', label: '首页', title: '楠屿札记 · 本地 AI 应用与桌面工具', sitemap: true, priority: '1.0', changefreq: 'weekly' },
+      { href: 'index.html', label: '首页', title: '楠屿札记', sitemap: true, priority: '1.0', changefreq: 'weekly' },
       { href: 'archive.html', label: '归档', title: '归档 · 时间河', sitemap: true, priority: '0.8', changefreq: 'weekly' },
       { href: 'gallery.html', label: '收藏图集', title: '收藏图集', sitemap: true, priority: '0.7', changefreq: 'monthly' },
       { href: 'cards.html', label: '札签', sitemap: false, chrome: false },

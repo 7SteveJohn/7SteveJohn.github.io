@@ -15,8 +15,8 @@ async function main() {
     errors.push(err);
   });
 
-  console.log('Navigating to live site https://7stevejohn.github.io/ ...');
-  await page.goto('https://7stevejohn.github.io/', { waitUntil: 'networkidle' });
+  console.log('Navigating to live site https://7stevejohn.loc.cc/ ...');
+  await page.goto('https://7stevejohn.loc.cc/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1000);
 
   const card = await page.$('article[data-project-id="filebutler"]');

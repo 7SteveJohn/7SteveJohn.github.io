@@ -9,9 +9,12 @@
  * 用法：node scripts/gen-archive-ld.mjs [--check]
  */
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const SITE = 'https://7stevejohn.github.io';
+const require = createRequire(import.meta.url);
+require('../js/site-config.js');
+const SITE = String((globalThis.SITE_CONFIG && globalThis.SITE_CONFIG.url) || 'https://7stevejohn.loc.cc').replace(/\/+$/, '');
 const PAGE = `${SITE}/archive.html`;
 
 // 读文章元数据（生成物，勿手改）

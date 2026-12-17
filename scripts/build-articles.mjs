@@ -32,13 +32,13 @@ const require = createRequire(import.meta.url);
 require('../js/site-config.js');
 const CFG = globalThis.SITE_CONFIG || {
   name: '楠屿札记',
-  url: 'https://7stevejohn.github.io',
+  url: 'https://7stevejohn.loc.cc',
   author: 'SevenJohn',
   ogImage: 'og-image.png',
   email: 'sevenksq@163.com',
   github: 'https://github.com/7SteveJohn'
 };
-const SITE_URL = String(CFG.url || 'https://7stevejohn.github.io').replace(/\/+$/, '');
+const SITE_URL = String(CFG.url || 'https://7stevejohn.loc.cc').replace(/\/+$/, '');
 
 // 加载本地自托管 assets/vendor/marked.min.js（优先 CommonJS，必要时回退 vm 沙箱）
 function loadLocalMarked() {
@@ -404,7 +404,8 @@ function renderStaticPostHtml(art, allArts) {
   <meta name="twitter:description" content="${escHtml(art.summary)}" />
   <meta name="twitter:image" content="${escHtml(ogImage)}" />
 
-  <link rel="shortcut icon" href="../favicon.ico" />
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Cpath d='M14 2H44L62 20V50A12 12 0 0 1 50 62H14A12 12 0 0 1 2 50V14A12 12 0 0 1 14 2Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='64' height='64' fill='%23131824'/%3E%3Cpath d='M44 2V14A6 6 0 0 0 50 20H62Z' fill='%2338bdf8'/%3E%3C/g%3E%3Cpath d='M14 2H44L62 20V50A12 12 0 0 1 50 62H14A12 12 0 0 1 2 50V14A12 12 0 0 1 14 2Z' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='2'/%3E%3Cpath d='M40.5 21H26C21.5 21 18.8 23.6 18.8 27C18.8 30.5 21.6 32.3 26 33.1L34 34.5C38.5 35.3 41.2 37.3 41.2 41C41.2 44.6 38.2 47.2 33.2 47.2H19.5' fill='none' stroke='%23f8fafc' stroke-width='6.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="manifest" href="../manifest.json" />
 

@@ -659,6 +659,7 @@ function injectArticleJsonLd(article) {
     el.id = 'json-ld-article';
     document.head.appendChild(el);
   }
+  const siteBase = (window.SITE_CONFIG && window.SITE_CONFIG.url || 'https://7stevejohn.loc.cc').replace(/\/+$/, '');
   el.textContent = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -668,8 +669,8 @@ function injectArticleJsonLd(article) {
     articleSection: article.category || '技术手记',
     keywords: (article.tags || []).join(', '),
     inLanguage: 'zh-CN',
-    author: { '@type': 'Person', name: 'SevenJohn', url: 'https://7stevejohn.github.io/' },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://7stevejohn.github.io/p/${encodeURIComponent(article.id)}.html` }
+    author: { '@type': 'Person', name: 'SevenJohn', url: `${siteBase}/` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `${siteBase}/p/${encodeURIComponent(article.id)}.html` }
   });
 }
 
@@ -1762,7 +1763,7 @@ function initNavigation() {
       if (!activeArticle || !activeArticle.id) return;
       const base = (location.protocol === 'http:' || location.protocol === 'https:')
         ? location.origin
-        : 'https://7stevejohn.github.io';
+        : (window.SITE_CONFIG && window.SITE_CONFIG.url || 'https://7stevejohn.loc.cc').replace(/\/+$/, '');
       const shareUrl = `${base}/p/${encodeURIComponent(activeArticle.id)}.html`;
       const fallbackCopy = () => {
         try {
