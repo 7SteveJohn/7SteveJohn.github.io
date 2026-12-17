@@ -1535,9 +1535,12 @@ function initBlogCards() {
         addedCss = true;
       }
       const s = document.createElement('script');
-      s.src = 'js/cards.js?v=20261128a';
-      s.onload = () => {
-        const ok = !!window.CardsCore;
+      s.src = 'js/cards.js?v=20261208a';
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         if (!ok) {
           if (s.parentNode) s.parentNode.removeChild(s);
           if (addedCss && css.parentNode) css.parentNode.removeChild(css);
@@ -1545,12 +1548,9 @@ function initBlogCards() {
         }
         resolve(ok);
       };
-      s.onerror = () => {
-        if (s.parentNode) s.parentNode.removeChild(s);
-        if (addedCss && css.parentNode) css.parentNode.removeChild(css);
-        loading = null;
-        resolve(false);
-      };
+      const timer = setTimeout(() => finish(false), 10000);
+      s.onload = () => finish(!!window.CardsCore);
+      s.onerror = () => finish(false);
       document.head.appendChild(s);
     });
     return loading;
@@ -1564,8 +1564,11 @@ function initBlogCards() {
 
   let inlineInst = null;
   function mountShelf() {
+    if (!window.CardsCore && !wrap.dataset.cardsMounted && !wrap.children.length) {
+      wrap.innerHTML = '<p class="text-xs font-mono text-[#86868b] py-10 text-center">正在展开札签卷宗…</p>';
+    }
     return ensureCards().then((ok) => {
-      if (!ok) { fallbackToList('cards.js 加载失败'); return null; }
+      if (!ok) { wrap.innerHTML = ''; fallbackToList('cards.js 加载失败'); return null; }
       if (!wrap.dataset.cardsMounted) {
         inlineInst = window.CardsCore.mount(wrap, {
           mode: 'inline',

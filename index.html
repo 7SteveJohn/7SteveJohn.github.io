@@ -82,6 +82,11 @@
   <!-- 首屏关键资源预载 -->
   <link rel="preload" as="image" href="assets/images/avatar.webp" type="image/webp" fetchpriority="high" />
   <link rel="preload" href="assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="script" href="assets/vendor/lucide.min.js" />
+  <link rel="preload" as="script" href="js/projects.js?v=20261208" />
+  <link rel="preload" as="script" href="js/articles-meta.js?v=20261128a" />
+  <link rel="preload" as="script" href="js/bundles/core.js?v=20261128a" />
+  <link rel="preload" as="script" href="js/bundles/home.js?v=20261128a" />
 
   <!-- Tailwind CSS 3.4.17（本地静态构建） -->
 
@@ -1234,11 +1239,13 @@
     // 3D 场景排在业务脚本之后的空闲片：不与首屏、初始化、首帧抢主线程与带宽
     const bootCosmos = () => import('./js/cosmos/main.js').catch(() => {});
     const startCosmos = () => {
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(bootCosmos, { timeout: 900 });
-      } else {
-        setTimeout(bootCosmos, 180);
-      }
+      setTimeout(() => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(bootCosmos, { timeout: 2200 });
+        } else {
+          setTimeout(bootCosmos, 300);
+        }
+      }, 600);
     };
     if (window.__homeBooted) startCosmos();
     else window.addEventListener('sj-home-booted', startCosmos, { once: true });
