@@ -1065,6 +1065,26 @@ function settleAfterRead(a, srcOverride){
 }
 
 /* ---------- 阅读页（full 模式） ---------- */
+// 卡包架/翻面只需要元数据（articles-meta.js）；进阅读器才按需拉完整正文（articles.js）
+function loadFullArticle(id, cb){
+  const finish = () => {
+    const full = (window.ARTICLES_DATA || []).find(x => x.id === id);
+    cb(full && typeof full.content === 'string' ? full.content : '');
+  };
+  if (typeof window.ensureArticles === 'function') {
+    window.ensureArticles().then(ok => { if (ok) finish(); else cb(''); });
+  } else finish();
+}
+function renderReaderContent(a){
+  const body = $('readerBody');
+  if (!body) return;
+  if (typeof a.content === 'string') { renderBody(a.content, body); return; }
+  body.innerHTML = '<p>正在展开正文…</p>';
+  loadFullArticle(a.id, (src) => {
+    if (reader && reader.dataset.id === a.id) renderBody(src, body);
+  });
+}
+
 function openReader(a, src = 'other'){
   if (view === 'reader') return;
   const prevView = src === 'catalog' ? 'catalog' : view;
@@ -1079,8 +1099,8 @@ function openReader(a, src = 'other'){
   $('readerMeta').textContent = `${a.date} · ${a.readTime}`;
   $('readerTags').innerHTML = (a.tags || []).map(t => `<span>${esc(t)}</span>`).join('');
   $('readerMore').href = './?post=' + encodeURIComponent(a.id);
-  renderBody(a.content || '', $('readerBody'));
   renderReaderNav(a);
+  renderReaderContent(a);
   reader.dataset.id = a.id;
   reader.dataset.src = src;
   reader.dataset.return = prevView;
@@ -1169,8 +1189,8 @@ if (reader){
       $('readerMeta').textContent = `${targetA.date} · ${targetA.readTime}`;
       $('readerTags').innerHTML = (targetA.tags || []).map(t => `<span>${esc(t)}</span>`).join('');
       $('readerMore').href = './?post=' + encodeURIComponent(targetA.id);
-      renderBody(targetA.content || '', $('readerBody'));
       renderReaderNav(targetA);
+      renderReaderContent(targetA);
       reader.scrollTop = 0;
       if (currentPack === targetA.category) renderHUD();
       updatePackBadges();
@@ -1405,6 +1425,14 @@ build();
 if (opts.mode === 'full'){
   addEventListener('popstate', onPop);
   addEventListener('keydown', onKey);
+  // 空闲后预取完整正文（articles.js 约 92KB gz）：首屏只拉元数据，点开阅读器不再干等；省流量/2G 跳过
+  const warmArticles = () => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+    if (typeof window.ensureArticles === 'function') window.ensureArticles();
+  };
+  if (document.readyState === 'complete') setTimeout(warmArticles, 1200);
+  else window.addEventListener('load', () => setTimeout(warmArticles, 1200), { once: true });
 } else if (opts.mode === 'inline'){
   addEventListener('keydown', onInlineKey);
 }
