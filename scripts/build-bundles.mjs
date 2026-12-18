@@ -45,12 +45,18 @@ const BUNDLES = [
   },
   {
     name: 'home',
-    desc: '仅首页：搜索 → 视频门控 → 主应用 → 导航胶囊 → 播放器',
+    desc: '仅首页首屏：主应用 → 导航胶囊（搜索 / 视频门控 / 音乐拆到 extras，首屏后空闲或按需加载）',
+    sources: [
+      'js/app.js',
+      'js/nav-indicator.js'
+    ]
+  },
+  {
+    name: 'extras',
+    desc: '首页交互增强（懒加载）：搜索 → 视频门控 → 音乐',
     sources: [
       'js/search.js',
       'js/video-gate.js',
-      'js/app.js',
-      'js/nav-indicator.js',
       'js/player.js'
     ]
   },

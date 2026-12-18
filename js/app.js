@@ -26,6 +26,81 @@ function ensureHighlight(root) {
   document.head.appendChild(js);
 }
 
+/* ============================================================
+   0.5 交互增强按需加载（UX-4）
+   搜索 / 视频门控 / 音乐从首屏 home 包拆到 extras.js：
+   首屏只保导航、文章列表、卷宗入口可用；滚动、点击前先按需拉 extras，
+   空闲时再预载（省流量/2G 跳过），首次点击/快捷键不落空。
+   ============================================================ */
+const EXTRAS_SRC = 'js/bundles/extras.js?v=20261218a';
+let extrasPromise = null;
+let extrasReady = false;
+let extrasClickPending = false;
+let extrasKeyPending = false;
+function loadExtras() {
+  if (extrasPromise) return extrasPromise;
+  extrasPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = EXTRAS_SRC;
+    s.async = true;
+    s.onload = () => { extrasReady = true; resolve(true); };
+    s.onerror = () => { extrasPromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return extrasPromise;
+}
+function initExtrasLoader() {
+  const ensure = () => (extrasReady ? Promise.resolve(true) : loadExtras());
+  // 目标入口未就绪：拦下这次点击，extras 加载完重放一次（避免首次点击无反应）
+  document.addEventListener('click', (e) => {
+    if (extrasReady || extrasClickPending) return;
+    const el = e.target.closest && e.target.closest('#search-open, #music-fab, #cosmos-enter');
+    if (!el) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    extrasClickPending = true;
+    ensure().then((ok) => {
+      extrasClickPending = false;
+      if (ok) el.click();
+    });
+  }, true);
+  // 搜索快捷键：Ctrl/⌘+K 或 "/"（输入框内不拦）→ 先拉 extras 再重放按键
+  document.addEventListener('keydown', (e) => {
+    if (extrasReady || extrasKeyPending) return;
+    const k = String(e.key || '').toLowerCase();
+    const isSearchKey = ((e.metaKey || e.ctrlKey) && (k === 'k' || e.code === 'KeyK'))
+      || (e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA)$/.test((document.activeElement && document.activeElement.tagName) || ''));
+    if (!isSearchKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    extrasKeyPending = true;
+    ensure().then((ok) => {
+      extrasKeyPending = false;
+      if (!ok) return;
+      document.dispatchEvent(new KeyboardEvent('keydown', {
+        key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, bubbles: true, cancelable: true
+      }));
+    });
+  }, true);
+  // 开始滚动 / 摸到产品区：提前拉起 video-gate + player，到卡前已就绪
+  const trigger = () => { ensure(); };
+  window.addEventListener('wheel', trigger, { once: true, passive: true });
+  window.addEventListener('touchmove', trigger, { once: true, passive: true });
+  window.addEventListener('scroll', () => { if (window.scrollY > 40) trigger(); }, { once: true, passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('#products')) trigger();
+  }, { once: true, capture: true, passive: true });
+  // 空闲预加载：正常网络首屏后尽快就绪；省流量/2G 仅交互触发
+  const c = navigator.connection;
+  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+  const idle = () => {
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => ensure(), { timeout: 2000 });
+    else setTimeout(ensure, 500);
+  };
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle, { once: true });
+}
+
 function initSite() {
   // 1. 初始化主题（暗色/亮色）
   initTheme();
@@ -63,6 +138,7 @@ function initSite() {
   initHeroIndex();
   initHeroUpdated();
   initGlassSpec();
+  initExtrasLoader();
 
   // 7. 支持 ?post=文章id 深链（分享单篇内容链接）
   const postId = new URLSearchParams(location.search).get('post');
