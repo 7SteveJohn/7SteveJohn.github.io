@@ -2697,8 +2697,8 @@ footer::before {
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  /* --wp-image 由 js/wallpaper.js 按轮换结果写；没跑 JS 时退回单张默认壁纸 */
-  background-image: var(--wp-image, url("../assets/images/wallpaper.webp"));
+  /* --wp-image 由 js/wallpaper.js 按轮换结果写；不设 CSS 兜底图，避免深色切换时先白拉一张默认壁纸 */
+  background-image: var(--wp-image);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

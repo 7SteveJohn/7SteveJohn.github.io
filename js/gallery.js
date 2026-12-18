@@ -64,11 +64,11 @@
     // 灯箱（下方 IMG.src = it.src）仍用原图，缩略图只服务网格
     if (item.w && item.w >= 732) {
       const base = item.src.replace(/\.webp$/, '');
-      img.srcset = `${base}-366w.webp 366w, ${base}-732w.webp 732w, ${item.src} ${item.w}w`;
-      // 手机上限走 732w：高 DPR 屏原本会选 1280 原图（150~273KB/张），356px 的格子用 732w 足够清晰
+      img.srcset = `${base}-366w.webp 366w, ${base}-540w.webp 540w, ${base}-732w.webp 732w, ${item.src} ${item.w}w`;
+      // 手机上限走 540w：高 DPR 屏原本会选 1280 原图（150~273KB/张）；356px 格子用 540w（~1.5x）足够清晰且省一半流量
       img.sizes = item.span === 'wide'
-        ? '(max-width: 639px) 260px, 750px'
-        : '(max-width: 639px) 260px, 366px';
+        ? '(max-width: 639px) 180px, 750px'
+        : '(max-width: 639px) 180px, 366px';
       img.src = `${base}-732w.webp`;
     } else {
       img.src = item.src;   // avatar 只有 240px，不生成缩略图（不放大）
@@ -102,7 +102,7 @@
 
   // ---- 灯箱 ----
   const lightSrc = (it) => (window.matchMedia('(max-width: 639px)').matches && it.w && it.w >= 732)
-    ? it.src.replace(/\.webp$/, '-732w.webp')
+    ? it.src.replace(/\.webp$/, '-540w.webp')
     : it.src;
 
   function preload(i) {

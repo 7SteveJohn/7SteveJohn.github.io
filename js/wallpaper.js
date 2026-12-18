@@ -131,7 +131,21 @@
     else publish('full');                              // 图都没有就别再测帧率了
   }
 
-  tryLoad(start);
+  // 浅色主题下 #site-wallpaper 被 CSS 隐藏（display:none），先不下载壁纸；切到深色再加载。
+  // 省掉默认浅色访客的一次整图请求（wallpaper.webp 十几 KB），弱网不再和首屏/封面抢带宽。
+  function startWallpaper() {
+    tryLoad(start);
+  }
+  if (root.classList.contains('dark')) {
+    startWallpaper();
+  } else {
+    const watchDark = new MutationObserver(() => {
+      if (!root.classList.contains('dark')) return;
+      watchDark.disconnect();
+      startWallpaper();
+    });
+    watchDark.observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
 
   // 软件渲染判定：拿 WebGL 的 unmasked renderer 字符串
   function isSoftwareRenderer() {
