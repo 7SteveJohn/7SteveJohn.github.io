@@ -63,7 +63,7 @@
       return Promise.resolve(true);
     }
     if (articlesPending) return articlesPending;
-    articlesPending = load(ARTICLES_SRC, 10000).then((ok) => {
+    articlesPending = load(ARTICLES_SRC, 30000).then((ok) => {
       const readyNow = !!(ok && articlesReady());
       if (readyNow) {
         window.__ARTICLES_FULL_LOADED = true;

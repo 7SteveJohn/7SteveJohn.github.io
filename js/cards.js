@@ -1081,7 +1081,9 @@ function renderReaderContent(a){
   if (typeof a.content === 'string') { renderBody(a.content, body); return; }
   body.innerHTML = '<p>正在展开正文…</p>';
   loadFullArticle(a.id, (src) => {
-    if (reader && reader.dataset.id === a.id) renderBody(src, body);
+    if (!reader || reader.dataset.id !== a.id) return;
+    if (src) renderBody(src, body);
+    else body.innerHTML = `<p>正文暂时没加载出来，可稍后重试，或 <a href="./?post=${encodeURIComponent(a.id)}">在博客中阅读</a>。</p>`;
   });
 }
 
@@ -1431,8 +1433,7 @@ if (opts.mode === 'full'){
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
     if (typeof window.ensureArticles === 'function') window.ensureArticles();
   };
-  if (document.readyState === 'complete') setTimeout(warmArticles, 1200);
-  else window.addEventListener('load', () => setTimeout(warmArticles, 1200), { once: true });
+  setTimeout(warmArticles, 1800);
 } else if (opts.mode === 'inline'){
   addEventListener('keydown', onInlineKey);
 }
