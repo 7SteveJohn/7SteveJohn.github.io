@@ -282,6 +282,8 @@ function resolveOgImage(article) {
 function resolveRelativeAsset(src) {
   const clean = String(src || '').trim();
   if (!clean) return '';
+  // 文章封面 SVG 直接内联成 data URI：静态文章页不再单独发 1 张封面请求（慢网单次要等数秒）
+  if (/^\.?\/?assets\/images\/covers\/[^?#]+\.svg$/i.test(clean)) return inlineCover(clean.replace(/^\.?\//, ''));
   if (/^(https?:|data:|\/)/i.test(clean)) return clean;
   return '../' + clean.replace(/^\.\//, '');
 }
