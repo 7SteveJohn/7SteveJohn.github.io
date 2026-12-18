@@ -1524,7 +1524,7 @@ function initBlogCards() {
     if (window.CardsCore) return Promise.resolve(true);
     if (loading) return loading;
     loading = new Promise((resolve) => {
-      const cssHref = 'css/cards.css?v=20261128a';
+      const cssHref = 'css/cards.css?v=20261218a';
       let css = document.querySelector(`link[href="${cssHref}"]`);
       let addedCss = false;
       if (!css) {
@@ -1535,7 +1535,7 @@ function initBlogCards() {
         addedCss = true;
       }
       const s = document.createElement('script');
-      s.src = 'js/cards.js?v=20261218d';
+      s.src = 'js/cards.js?v=20261218e';
       let settled = false;
       const finish = (ok) => {
         if (settled) return;

@@ -511,6 +511,7 @@ function buildDeck(cat, origin){
     deck.appendChild(el);
   });
   updateDeckHint();
+  if (opts.mode === 'full' && ordered[0]) warmArticle(ordered[0].id);   // 牌阵首张预热正文
   dealIn(origin);
 }
 
@@ -617,6 +618,7 @@ function flipCardReveal(cardEl, delay = 0, batchMode = false){
   cardEl.style.zIndex = '30';
 
   const id = cardEl.dataset.id;
+  if (opts.mode === 'full') warmArticle(id);   // 翻牌即预取正文：点「拆阅全文」不再现等
   const a = DATA.find(x => x.id === id);
   if (a){
     const isFoil = isFoilArticle(a);
@@ -963,6 +965,11 @@ function ensureCard(a){
   });
 
   cardEls.set(a.id, el);
+  if (opts.mode === 'full'){
+    ['pointerenter', 'touchstart', 'focus'].forEach((ev) => {
+      el.addEventListener(ev, () => warmArticle(a.id), { once: true, passive: true });
+    });
+  }
   return el;
 }
 
@@ -1067,25 +1074,43 @@ function settleAfterRead(a, srcOverride){
 /* ---------- 阅读页（full 模式） ---------- */
 // 卡包架/翻面只需要元数据（articles-meta.js）；进阅读器才按 id 取单篇 Markdown（posts/<id>.md，~几 KB），
 // 不再预载含 21 篇正文的 articles.js（约 92KB gz）
+const mdCache = new Map();   // id -> Promise<markdown>（翻牌/悬停/牌阵预热共用，不重复请求）
+function canPrefetchMedia(){
+  const c = navigator.connection;
+  return !(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+}
+function fetchArticleMd(id){
+  if (!id) return Promise.resolve('');
+  if (mdCache.has(id)) return mdCache.get(id);
+  const p = new Promise((resolve) => {
+    let done = false;
+    const finish = (src) => { if (done) return; done = true; clearTimeout(timer); if (!src) mdCache.delete(id); resolve(src); };
+    const timer = setTimeout(() => finish(''), 20000);
+    fetch('posts/' + encodeURIComponent(id) + '.md', { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(text => {
+        if (!text) return finish('');
+        const m = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(text);
+        finish((m ? text.slice(m[0].length) : text).replace(/^\s+/, ''));
+      })
+      .catch(() => finish(''));
+  });
+  mdCache.set(id, p);
+  return p;
+}
+function warmArticle(id){
+  if (!id || mdCache.has(id) || !canPrefetchMedia()) return;
+  ensureMdLoader();
+  fetchArticleMd(id);
+}
 function loadFullArticle(id, cb){
-  let done = false;
-  const finish = (src) => { if (done) return; done = true; cb(src); };
-  const timer = setTimeout(() => finish(''), 20000);
-  fetch('posts/' + encodeURIComponent(id) + '.md', { credentials: 'same-origin' })
-    .then(r => (r.ok ? r.text() : ''))
-    .then(text => {
-      clearTimeout(timer);
-      if (!text) return finish('');
-      const m = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(text);
-      finish((m ? text.slice(m[0].length) : text).replace(/^\s+/, ''));
-    })
-    .catch(() => { clearTimeout(timer); finish(''); });
+  fetchArticleMd(id).then(cb);
 }
 function renderReaderContent(a){
   const body = $('readerBody');
   if (!body) return;
   if (typeof a.content === 'string') { renderBody(a.content, body); return; }
-  body.innerHTML = '<p>正在展开正文…</p>';
+  body.innerHTML = '<div class="reader-skeleton" role="status" aria-label="正在展开正文"><i></i><i></i><i></i><i></i></div>';
   ensureMdLoader();   // 与正文并行拉渲染器
   loadFullArticle(a.id, (src) => {
     if (!reader || reader.dataset.id !== a.id) return;
@@ -1434,6 +1459,8 @@ build();
 if (opts.mode === 'full'){
   addEventListener('popstate', onPop);
   addEventListener('keydown', onKey);
+  // 空闲预载 markdown 渲染器（约 21KB gz），首次拆阅不再等 vendor
+  setTimeout(() => { if (canPrefetchMedia()) ensureMdLoader(); }, 1500);
 } else if (opts.mode === 'inline'){
   addEventListener('keydown', onInlineKey);
 }

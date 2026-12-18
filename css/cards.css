@@ -1610,3 +1610,32 @@ html.dark .cards-scope .reader{background:#0d1220}
 .cards-page .skip-link:focus {
   top: 0.75rem;
 }
+
+/* 阅读器正文加载骨架（动态拉单篇 Markdown 时占位，避免空白等待） */
+.reader-skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 6px 0;
+}
+.reader-skeleton i {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.16), rgba(148, 163, 184, 0.32), rgba(148, 163, 184, 0.16));
+  background-size: 200% 100%;
+  animation: reader-skel 1.2s ease-in-out infinite;
+}
+.reader-skeleton i:nth-child(2) { width: 92%; }
+.reader-skeleton i:nth-child(3) { width: 96%; }
+.reader-skeleton i:nth-child(4) { width: 70%; }
+.dark .reader-skeleton i {
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.12), rgba(148, 163, 184, 0.26), rgba(148, 163, 184, 0.12));
+  background-size: 200% 100%;
+}
+@keyframes reader-skel {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-skeleton i { animation: none; }
+}
