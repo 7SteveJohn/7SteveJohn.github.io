@@ -107,6 +107,7 @@ function initSite() {
 
   // 2. 将 projects.js 中的下载/仓库链接水合到产品卡片（单一数据源）
   hydrateProductLinks();
+  initProjectDetailsWarm();
 
   // 3. 渲染四个文字模块：技术手记 / 创作（小说·游戏创作）/ 随笔 / AI 学习（无内容自动隐藏）
   initArticles();
@@ -163,6 +164,7 @@ function initSite() {
     const warmArticles = () => {
       const conn = navigator.connection;
       if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+      if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();   // 渲染器 md 包（约 20KB gz）
       if (typeof window.ensureArticles === 'function') window.ensureArticles();
     };
     setTimeout(() => {
@@ -396,6 +398,44 @@ function pauseActiveProductVideos() {
   });
 }
 
+/* 项目详情正文拆分（2026-12-19）：首屏 projects.js 只留卡片元数据，正文在悬停/进产品区/打开弹窗时懒加载 */
+let projectDetailsPromise = null;
+function projectDetailsOf(id) {
+  return (window.PROJECT_DETAILS && typeof window.PROJECT_DETAILS[id] === 'string')
+    ? window.PROJECT_DETAILS[id]
+    : null;
+}
+function ensureProjectDetails() {
+  if (window.PROJECT_DETAILS) return Promise.resolve(true);
+  if (projectDetailsPromise) return projectDetailsPromise;
+  projectDetailsPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'js/project-details.js?v=20261219a';
+    s.async = true;
+    s.onload = () => resolve(!!window.PROJECT_DETAILS);
+    s.onerror = () => { projectDetailsPromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return projectDetailsPromise;
+}
+window.ensureProjectDetails = ensureProjectDetails;
+
+function initProjectDetailsWarm() {
+  const trigger = () => { ensureProjectDetails(); };
+  document.querySelectorAll('#products article[data-project-id]').forEach((card) => {
+    ['pointerenter', 'touchstart', 'focusin'].forEach((ev) => {
+      card.addEventListener(ev, trigger, { once: true, passive: true });
+    });
+  });
+  const products = document.getElementById('products');
+  if (products && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) { io.disconnect(); trigger(); }
+    }, { rootMargin: '0px 0px -25% 0px' });   // 滚到约四分之三屏（接近产品区）再预热，不在首屏白拉
+    io.observe(products);
+  }
+}
+
 // 打开项目详情弹窗
 window.openProjectModal = function(id, opts = {}) {
   const project = (window.PROJECTS_DATA || []).find(p => p.id === id);
@@ -435,13 +475,19 @@ window.openProjectModal = function(id, opts = {}) {
   const barCategory = document.getElementById('project-bar-category');
   if (barCategory) barCategory.textContent = project.categoryName || project.category || '项目详情';
 
-  // Markdown 渲染器按需加载（2026-10-17）：先出骨架，正文等渲染器就绪后补写
+  // 正文数据（project-details.js）与 Markdown 渲染器均按需加载：先出骨架，就绪后补写
+  let details = projectDetailsOf(project.id);
+  if (details === null && typeof project.details === 'string') details = project.details;   // 兼容旧缓存对象
+  const detailsPending = details === null;
+  if (detailsPending) ensureProjectDetails();
   const needMd = !(window.marked && window.DOMPurify);
-  const detailsHtml = project.details
-    ? (needMd
-      ? '<p class="md-pending">正在准备阅读器…</p>'
-      : sanitizeMarkdownHtml(window.marked.parse(project.details)))
-    : `<p class="text-[#86868b]">暂无更多详细说明。</p>`;
+  const detailsHtml = detailsPending
+    ? '<p class="md-pending">正在展开详情…</p>'
+    : details
+      ? (needMd
+        ? '<p class="md-pending">正在准备阅读器…</p>'
+        : sanitizeMarkdownHtml(window.marked.parse(details)))
+      : `<p class="text-[#86868b]">暂无更多详细说明。</p>`;
 
   const factsHtml = buildProjectFacts(project);
 
@@ -481,7 +527,7 @@ window.openProjectModal = function(id, opts = {}) {
       ` : ''}
       ${buildChangelog(project)}
 
-      ${(project.image && !project.details?.includes('<img')) ? `
+      ${(project.image && details !== null && !details.includes('<img')) ? `
       <!-- 项目封面横幅（回退保障） -->
       <div class="w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 aspect-[16/9] max-h-72">
         <img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)}" class="w-full h-full object-cover">
@@ -544,16 +590,32 @@ window.openProjectModal = function(id, opts = {}) {
     }
   };
 
+  // 详情数据尚在加载：到达后若仍未切走/关闭，用现成详情原地重绘弹窗（保持已打开状态）
+  if (detailsPending) {
+    const token = project.id;
+    if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();   // 并行预热渲染器
+    ensureProjectDetails().then((ok) => {
+      if (modalContent._projectToken !== token || modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
+      const loaded = projectDetailsOf(project.id);
+      if (ok && loaded !== null) {
+        openProjectModal(project.id, opts);
+      } else {
+        const body = modalContent.querySelector('.markdown-body');
+        if (body) body.innerHTML = '<p>详情暂时没加载出来，请稍后重试。</p>';
+      }
+    });
+  }
+
   // 渲染器就绪后补写正文（期间又点了别的项目或已关闭弹窗就放弃，避免覆盖错内容/泄漏高亮）
-  if (needMd && project.details) {
+  if (needMd && details !== null) {
     const token = project.id;
     window.ensureMarkdown().then((ok) => {
       if (modalContent._projectToken !== token || modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
       const body = modalContent.querySelector('.markdown-body');
       if (!body) return;
       body.innerHTML = ok
-        ? sanitizeMarkdownHtml(window.marked.parse(project.details))
-        : markdownPlainFallback(project.details);
+        ? sanitizeMarkdownHtml(window.marked.parse(details))
+        : markdownPlainFallback(details);
       addCopyButtons(modalContent);
       ensureHighlight(modalContent);
       if (projHlQuery) applyModalSearchHighlight(modal, modalContent, projHlQuery);
@@ -570,7 +632,7 @@ window.openProjectModal = function(id, opts = {}) {
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   if (wantChangelog) {
-    if (!needMd || !project.details) focusChangelog();
+    if (!detailsPending && (!needMd || !details)) focusChangelog();
   } else {
     modal.scrollTop = 0;
     modalContent.scrollTop = 0;

@@ -33,14 +33,20 @@ const OUT_DIR = path.join(ROOT, 'js/bundles');
 const BUNDLES = [
   {
     name: 'core',
-    desc: '6 页共用：配置 → Markdown 渲染器（marked/purify 内联，打开即渲染不现等请求） → 按需加载器 → 壁纸 → 粒子',
+    desc: '6 页共用壳：配置 → Markdown 加载器 → 壁纸 → 粒子（marked/purify 拆到 md 懒加载包）',
     sources: [
       'js/site-config.js',
-      'assets/vendor/marked.min.js',
-      'assets/vendor/purify.min.js',
       'js/markdown-loader.js',
       'js/wallpaper.js',
       'js/particles.js'
+    ]
+  },
+  {
+    name: 'md',
+    desc: 'Markdown 渲染器懒加载包：marked + DOMPurify（打开文章/项目弹窗或搜索时按需加载）',
+    sources: [
+      'assets/vendor/marked.min.js',
+      'assets/vendor/purify.min.js'
     ]
   },
   {

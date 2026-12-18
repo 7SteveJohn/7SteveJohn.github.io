@@ -18,6 +18,7 @@
   'use strict';
 
   const ARTICLES_SRC = 'js/articles.js?v=20261128a';
+  const MD_BUNDLE = 'js/bundles/md.js?v=20261219a';   // marked + purify 懒加载包（首屏 core 不再内联）
   let pending = null;
   let articlesPending = null;
   const ready = () => !!(window.marked && window.DOMPurify);
@@ -46,14 +47,18 @@
   window.ensureMarkdown = function ensureMarkdown() {
     if (ready()) return Promise.resolve(true);
     if (pending) return pending;
-    pending = Promise.all([
-      window.marked ? Promise.resolve(true) : load('assets/vendor/marked.min.js', 12000),
-      window.DOMPurify ? Promise.resolve(true) : load('assets/vendor/purify.min.js', 12000)
-    ]).then((r) => {
+    pending = (async () => {
+      // 优先单个 md 包；失败再回退两个 vendor 文件（防包缺失/半新半旧）
+      const bundleOk = await load(MD_BUNDLE, 12000);
+      if (bundleOk && ready()) return true;
+      const r = await Promise.all([
+        window.marked ? Promise.resolve(true) : load('assets/vendor/marked.min.js', 12000),
+        window.DOMPurify ? Promise.resolve(true) : load('assets/vendor/purify.min.js', 12000)
+      ]);
       const ok = !!(r[0] && r[1] && ready());
       if (!ok) pending = null;    // 允许重试（断网恢复后再次打开文章）
       return ok;
-    });
+    })();
     return pending;
   };
 

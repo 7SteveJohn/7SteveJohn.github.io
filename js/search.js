@@ -43,7 +43,7 @@
         summary: p.description || '',
         meta: p.categoryName || p.category || '',
         keywords: [p.categoryName || '', ...(p.tags || []), p.description || ''],
-        body: p.details || '',
+        body: (window.PROJECT_DETAILS && window.PROJECT_DETAILS[p.id]) || p.details || '',
         run: (q) => window.openProjectModal(p.id, { highlightQuery: q })
       });
     });
@@ -197,6 +197,17 @@
     buildIndex();
     if (!hadFull && typeof window.ensureArticles === 'function') {
       window.ensureArticles().then((ok) => {
+        if (!ok) return;
+        buildIndex();
+        const q = input.value.trim();
+        if (q && !palette.classList.contains('hidden') && !palette.classList.contains('is-closing')) {
+          render(q);
+        }
+      });
+    }
+    // 项目详情已拆到 project-details.js：搜索打开时按需补拉并重建索引（正文可检索）
+    if (!window.PROJECT_DETAILS && typeof window.ensureProjectDetails === 'function') {
+      window.ensureProjectDetails().then((ok) => {
         if (!ok) return;
         buildIndex();
         const q = input.value.trim();
