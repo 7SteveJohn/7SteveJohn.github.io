@@ -4578,3 +4578,9 @@ html.dark #philosophy .phil-card:hover {
 @media (prefers-reduced-motion: reduce) {
   #home .hero-telemetry-pill.is-new::before { animation: none; }
 }
+
+/* 静态直出卡锚点（JS 到达前可直接点/跳文章页，无下划线；JS 接管后重渲染为按钮/ article） */
+a.latest-note,
+a.bento-card {
+  text-decoration: none;
+}

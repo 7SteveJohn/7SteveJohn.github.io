@@ -892,6 +892,9 @@ if (CHECK_ONLY) {
 fs.writeFileSync(path.join(ROOT, 'js/articles.js'), renderArticles(arts));
 fs.writeFileSync(path.join(ROOT, 'js/articles-meta.js'), renderArticlesMeta(arts));
 const pageStats = buildStaticPostPages(arts);
+// 同步把首页列表 / 归档 / 图集的静态直出内容写回 HTML（慢网无 JS 时也有内容）
+const staticPages = spawnSync(process.execPath, [path.join(ROOT, 'scripts/build-static-pages.mjs')], { cwd: ROOT, stdio: 'inherit' });
+if (staticPages.status !== 0) { console.error('✗ build-static-pages 失败'); process.exit(1); }
 
 // sitemap 跟着一起刷新（gen-rss 读 js/articles.js 与 site-config.js；文章 RSS 已按用户要求下线）
 const rss = spawnSync(process.execPath, [path.join(ROOT, 'scripts/gen-rss.js')], { cwd: ROOT, stdio: 'inherit' });

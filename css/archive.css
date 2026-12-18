@@ -239,11 +239,25 @@
   color: #86868b;
 }
 
-/* ---------- 桌面：卡片变成曲线两侧的绝对定位块 ---------- */
+/* ---------- 桌面：卡片变成曲线两侧的绝对定位块（JS 接管后加 html.archive-ready） ---------- */
 @media (min-width: 900px) {
-  .arc-item {
+  /* JS 未到达时：静态直出按单列文档流展示，避免绝对定位重叠 */
+  html:not(.archive-ready) #archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  html.archive-ready .arc-item {
     position: absolute;
   }
+}
+/* 曲线节点/年份在 JS 接管前先隐藏 */
+html:not(.archive-ready) #archive-svg,
+html:not(.archive-ready) .wave-node,
+html:not(.archive-ready) .wave-year {
+  display: none;
 }
 
 /* ---------- 窄屏：单列 + 左侧竖线，全部交给文档流 ---------- */

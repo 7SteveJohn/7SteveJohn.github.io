@@ -42,10 +42,11 @@
     try { return decodeURIComponent(raw) || 'all'; } catch (_) { return raw || 'all'; }
   };
 
-  // ---- 建卡片 ----
-  const items = articles.map((art) => {
+  // ---- 建卡片：静态直出节点（build-static-pages.mjs）优先接管；数量/结构不符再整批重建 ----
+  function buildItem(art) {
     const wrap = document.createElement('article');
     wrap.className = 'arc-item reveal';
+    wrap.dataset.articleId = art.id;
 
     const card = document.createElement('a');
     card.className = 'arc-card bento-card glass-spec';
@@ -104,7 +105,30 @@
 
     LIST.append(wrap, node, year);
     return { art, wrap, card, node, year, side: 'left', x: 0, y: 0 };
-  });
+  }
+
+  function adoptStatic() {
+    const wraps = [...LIST.querySelectorAll(':scope > .arc-item')];
+    if (!wraps.length || wraps.length !== articles.length) return null;
+    const out = [];
+    for (const wrap of wraps) {
+      const art = articles.find((a) => a.id === wrap.dataset.articleId);
+      const card = wrap.querySelector('.arc-card');
+      const next = wrap.nextElementSibling;
+      const node = next && next.classList.contains('wave-node') ? next : null;
+      const year = node && node.nextElementSibling && node.nextElementSibling.classList.contains('wave-year') ? node.nextElementSibling : null;
+      if (!art || !card || !node || !year) return null;
+      out.push({ art, wrap, card, node, year, side: 'left', x: 0, y: 0 });
+    }
+    return out;
+  }
+
+  let items = adoptStatic();
+  if (!items) {
+    LIST.querySelectorAll(':scope > .arc-item, :scope > .wave-node, :scope > .wave-year, :scope > .arc-empty')
+      .forEach((el) => el.remove());
+    items = articles.map(buildItem);
+  }
 
 
 
@@ -311,6 +335,8 @@
   }
 
   // ---- 启动 ----
+  // 静态直出先按普通文档流显示；JS 接管（items 就绪）后再切换为波浪绝对定位，避免首帧跳动
+  document.documentElement.classList.add('archive-ready');
   chips();
   applyFilter(hashKey());
   reveal();

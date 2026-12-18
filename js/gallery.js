@@ -51,8 +51,8 @@
 
   const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- 瓷砖 ----
-  data.forEach((item, i) => {
+  // ---- 瓷砖：静态直出节点（build-static-pages.mjs）优先接管；数量/序号不符再重建 ----
+  function makeTile(item, i) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'gal-tile reveal' + (item.span === 'wide' ? ' gal-wide' : item.span === 'tall' ? ' gal-tall' : '');
@@ -60,8 +60,7 @@
     tile.dataset.i = String(i);
 
     const img = document.createElement('img');
-    // 网格用 srcset 按 DPR 选图：366w（@1x）/ 732w（@2x）/ 原图（@3x 及以上）
-    // 灯箱（下方 IMG.src = it.src）仍用原图，缩略图只服务网格
+    // 网格用 srcset 按 DPR 选图：366w（@1x）/ 540w（手机）/ 732w / 原图
     if (item.w && item.w >= 732) {
       const base = item.src.replace(/\.webp$/, '');
       img.srcset = `${base}-366w.webp 366w, ${base}-540w.webp 540w, ${base}-732w.webp 732w, ${item.src} ${item.w}w`;
@@ -78,7 +77,6 @@
     if (item.fit) img.style.objectFit = item.fit;
     img.loading = i < 3 ? 'eager' : 'lazy';
     img.decoding = 'async';
-    img.addEventListener('error', () => { tile.remove(); });   // 图没了就别留破框
     tile.appendChild(img);
 
     const cap = document.createElement('span');
@@ -89,13 +87,29 @@
     m.textContent = item.meta || '';
     cap.append(b, m);
     tile.appendChild(cap);
+    return tile;
+  }
 
+  function bindTile(tile, i) {
+    const img = tile.querySelector('img');
+    if (img) img.addEventListener('error', () => { tile.remove(); });   // 图没了就别留破框
     tile.addEventListener('click', () => open(i));
-    GRID.appendChild(tile);
-  });
+  }
+
+  const staticTiles = [...GRID.querySelectorAll(':scope > .gal-tile')];
+  if (staticTiles.length === data.length && staticTiles.every((t, i) => t.dataset.i === String(i))) {
+    staticTiles.forEach((tile, i) => bindTile(tile, i));
+  } else {
+    GRID.replaceChildren();
+    data.forEach((item, i) => {
+      const tile = makeTile(item, i);
+      bindTile(tile, i);
+      GRID.appendChild(tile);
+    });
+  }
 
   if (COUNT) COUNT.textContent = String(data.length);
-  // 瓷砖是这里才生成的，subpage.js 的自动浮现扫不到它们，主动交过去
+  // 静态直出 / 重建后的瓷砖都交给 subpage.js 的浮现系统
   if (window.pageReveal) window.pageReveal([...GRID.children]);
 
 
