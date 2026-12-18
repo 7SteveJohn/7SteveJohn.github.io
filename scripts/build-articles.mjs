@@ -169,6 +169,23 @@ function loadArticles() {
   return [...normal, ...ai];
 }
 
+// 封面 SVG 内联为 data URI：站点走 HTTP/1.1 代理，单张封面要等 1~5 秒且并发被卡；
+// 内联进同样要加载的数据文件里，卡面/列表图零请求即时显示（gzip 增量约 7~10KB）
+const coverCache = new Map();
+function inlineCover(cover) {
+  const c = String(cover || '');
+  if (!/^assets\/images\/covers\/[^?#]+\.svg$/i.test(c)) return c;
+  if (!coverCache.has(c)) {
+    let out = c;
+    try {
+      const svg = fs.readFileSync(path.join(ROOT, c), 'utf8').trim();
+      out = 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27').replace(/%20/g, ' ');
+    } catch (e) {}
+    coverCache.set(c, out);
+  }
+  return coverCache.get(c);
+}
+
 function renderArticles(arts) {
   const items = arts.map((a) => {
     const lines = [
@@ -180,7 +197,7 @@ function renderArticles(arts) {
     ];
     if (a.section) lines.push(`    section: ${JSON.stringify(a.section)},`);
     lines.push(`    summary: ${JSON.stringify(a.summary)},`);
-    if (a.cover) lines.push(`    cover: ${JSON.stringify(a.cover)},`);
+    if (a.cover) lines.push(`    cover: ${JSON.stringify(inlineCover(a.cover))},`);
     lines.push(`    tags: [${a.tags.map((t) => JSON.stringify(t)).join(', ')}],`);
     // 与手写时代的排版保持一致：开引号后换行、正文、缩进四格后再收引号
     // （这样运行时 content 的首尾是 "\n" 与 "\n    "，与历史值逐字节相同）
@@ -213,7 +230,7 @@ function renderArticlesMeta(arts) {
     category: a.category,
     ...(a.section ? { section: a.section } : {}),
     summary: a.summary,
-    ...(a.cover ? { cover: a.cover } : {}),
+    ...(a.cover ? { cover: inlineCover(a.cover) } : {}),
     tags: a.tags
   }));
   return `/**
