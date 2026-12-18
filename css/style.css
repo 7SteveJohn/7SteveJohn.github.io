@@ -671,8 +671,9 @@ html:not(.dark) .bento-card [data-card-desc] {
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 
-/* 滚动浮现：朴素淡入上移（无模糊、无缩放） */
-.js .reveal {
+/* 滚动浮现：朴素淡入上移（无模糊、无缩放）
+   隐藏态只在 JS 挂上 reveal-ready 后生效（静态内容先可见，脚本慢/失败也不会留白） */
+html.reveal-ready .reveal {
   opacity: 0;
   /* 未浮现时不可聚焦（键盘 Tab 不会落到透明元素上），也不进可访问树 */
   visibility: hidden;
@@ -680,19 +681,19 @@ html:not(.dark) .bento-card [data-card-desc] {
   transition: opacity 0.42s var(--ease-swift), transform 0.42s var(--ease-swift);
   transition-delay: var(--reveal-delay, 0ms);
 }
-.js .reveal.is-visible {
+html.reveal-ready .reveal.is-visible {
   opacity: 1;
   visibility: visible;
 }
-.js .reveal.is-visible:not(.bento-card) {
+html.reveal-ready .reveal.is-visible:not(.bento-card) {
   transform: none;
 }
 /* 封面图随卡片浮现做 1.02 → 1 微缩放 */
-.js .reveal .reveal-img {
+html.reveal-ready .reveal .reveal-img {
   transform: scale(1.02);
   transition: transform 0.55s var(--ease-swift);
 }
-.js .reveal.is-visible .reveal-img {
+html.reveal-ready .reveal.is-visible .reveal-img {
   transform: scale(1);
 }
 
@@ -1853,12 +1854,12 @@ html.dark header.site-header nav a.nav-active {
   .hero-anim {
     animation: none !important;
   }
-  .js .reveal {
+  html.reveal-ready .reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  .js .reveal .reveal-img {
+  html.reveal-ready .reveal .reveal-img {
     transform: none !important;
     transition: none !important;
   }

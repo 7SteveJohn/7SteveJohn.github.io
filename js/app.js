@@ -1857,14 +1857,21 @@ const revealObserver = ('IntersectionObserver' in window)
   : null;
 
 // 幂等：动态列表重渲染后再次调用即可观察新节点
+// 隐藏态由 html.reveal-ready 驱动：挂类之前先把视口内元素标成已浮现，脚本慢/失败时内容保持可见
 function observeReveals() {
-  document.querySelectorAll('.reveal:not(.is-visible)').forEach(el => {
-    if (revealObserver) {
-      revealObserver.observe(el);
-    } else {
-      el.classList.add('is-visible');
-    }
+  const root = document.documentElement;
+  const pending = document.querySelectorAll('.reveal:not(.is-visible)');
+  if (!revealObserver) {
+    pending.forEach(el => el.classList.add('is-visible'));
+    return;
+  }
+  const vh = window.innerHeight || root.clientHeight;
+  pending.forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < vh) el.classList.add('is-visible');
+    else revealObserver.observe(el);
   });
+  root.classList.add('reveal-ready');
 }
 
 // 导航：顶部无边框，下滑后浮现边框与模糊；同时经 rAF 合成驱动滚动进度光丝与回到顶部按钮

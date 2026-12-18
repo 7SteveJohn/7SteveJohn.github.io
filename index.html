@@ -1233,6 +1233,8 @@
         // load 早于首帧：让出两帧给首屏先画出来，再注入脚本（避免本地/缓存场景脚本抢在首帧前执行）
         requestAnimationFrame(function () { requestAnimationFrame(load); });
       }, { once: true });
+      // 兜底：首帧观察不可用、且 load 被慢资源拖住时，1.2s 后照常注入
+      setTimeout(load, 1200);
     })();
   </script>
   <script type="module">

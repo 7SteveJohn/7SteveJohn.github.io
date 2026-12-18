@@ -474,32 +474,13 @@
     if (open) prime();          // 打开面板 = 有听歌意图，这时才开始加载音轨
   });
 
-  // 悬停/触控/聚焦播放入口即刻预热首帧；首次交互与首屏空闲后也轻度预热（省流/2G 跳过非主动预热）
+  // 悬停/触控/聚焦播放入口时预热首帧（省流/2G 跳过）；不在空闲或任意点击/滚动时预加载整曲，避免抢手机流量
   [enterBtn, fab].forEach((el) => {
     if (!el) return;
     ['pointerenter', 'touchstart', 'focus'].forEach((ev) => {
       el.addEventListener(ev, prime, { once: true, passive: true });
     });
   });
-  const primeOnInteract = () => {
-    if (!isSaveNet()) prime();
-  };
-  ['pointerdown', 'keydown', 'wheel'].forEach((ev) => {
-    window.addEventListener(ev, primeOnInteract, { once: true, passive: true });
-  });
-  const scheduleIdlePrime = () => {
-    if (isSaveNet()) return;
-    setTimeout(() => {
-      if (isSaveNet()) return;
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(prime, { timeout: 1000 });
-      } else {
-        setTimeout(prime, 600);
-      }
-    }, 1200);
-  };
-  if (document.readyState === 'complete') scheduleIdlePrime();
-  else window.addEventListener('load', scheduleIdlePrime, { once: true });
   closeBtn.addEventListener('click', () => {
     panel.classList.remove('music-open');
     fab.setAttribute('aria-expanded', 'false');

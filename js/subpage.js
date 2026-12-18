@@ -53,6 +53,7 @@
   }
 
   window.pageReveal = function (list) {
+    const root = document.documentElement;
     const items = [...(list || document.querySelectorAll('.reveal:not(.is-visible)'))];
     if (!items.length) return;
     const obs = ensureIO();
@@ -60,12 +61,17 @@
       items.forEach((el) => el.classList.add('is-visible'));
       return;
     }
+    const vh = window.innerHeight || root.clientHeight;
     items.forEach((el, i) => {
       if (el.parentElement && el.parentElement.hasAttribute('data-reveal-stagger')) {
         el.style.setProperty('--reveal-delay', Math.min(i * 90, 360) + 'ms');
       }
-      obs.observe(el);
+      const r = el.getBoundingClientRect();
+      // 已在视口内的直接显示；隐藏态由 html.reveal-ready 开启，脚本慢/失败时内容保持可见
+      if (r.bottom > 0 && r.top < vh) el.classList.add('is-visible');
+      else obs.observe(el);
     });
+    root.classList.add('reveal-ready');
   };
 
   window.pageReveal();
