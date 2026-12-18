@@ -806,7 +806,7 @@ function ensureCard(a){
               <span class="cf-no">${isFoil ? '✦ FOIL · ' : ''}NO.${serial}</span>
             </header>
             <div class="cf-art">
-              <img src="${esc(a.cover || '')}" alt="" loading="lazy">
+              <img src="${esc(a.cover || '')}" alt="" decoding="async">
               <i class="cf-art-foil" aria-hidden="true"></i>
             </div>
             <div class="cf-typebar">

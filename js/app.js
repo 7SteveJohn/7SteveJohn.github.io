@@ -1535,7 +1535,7 @@ function initBlogCards() {
         addedCss = true;
       }
       const s = document.createElement('script');
-      s.src = 'js/cards.js?v=20261208a';
+      s.src = 'js/cards.js?v=20261218a';
       let settled = false;
       const finish = (ok) => {
         if (settled) return;
