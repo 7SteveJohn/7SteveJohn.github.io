@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v328';   // 2026-12-17 CORE 清单改为 css/style.min.css（样式合并压缩，去掉 inter/tailwind/cosmos 独立条目）
+const CACHE = 'sevenjohn-v329';   // 2026-12-18 清单瘦身：去 articles.js/marked/purify 与过期 URL，预缓存请求改 no-cache 协商
 
 const CORE_ESSENTIAL = [
   './index.html',
@@ -40,22 +40,20 @@ const CORE_EXTRAS = [
   './css/cards.css?v=20261128a',
   './css/archive.css?v=20261107_v245',
   './css/gallery.css?v=20261107_v245',
-  './assets/vendor/marked.min.js',
-  './assets/vendor/purify.min.js',
-  './js/articles.js?v=20261128a',
   './js/markdown-loader.js?v=20261128a',
   './js/bundles/sub.js?v=20261128a',
-  './js/cards.js?v=20261208a',
+  './js/cards.js?v=20261218d',
   './js/archive.js?v=20261208a',
-  './js/gallery.js?v=20261208a'
+  './js/gallery.js?v=20261218b'
 ];
 
 // 单文件预缓存（瞬态 503、204 空响应或网络抖动时延迟 250ms 重试一次；204 绝不入库也不静默视为成功）
+// 用 no-cache 走 ETag 协商（未变更 304），不再用 reload 强制整包重下
 async function cacheWithRetry(cache, url, retries = 1) {
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const req = new Request(url, { cache: 'reload' });
+      const req = new Request(url, { cache: 'no-cache' });
       const res = await fetch(req);
       if (res && res.ok && res.status !== 204) {
         await cache.put(url, res);
