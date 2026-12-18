@@ -1405,6 +1405,18 @@ build();
 if (opts.mode === 'full'){
   addEventListener('popstate', onPop);
   addEventListener('keydown', onKey);
+  // 卡面封面预热：21 张 SVG 合计约 60KB，空闲时一次拉完，开包/翻牌不再等图
+  const warmCovers = () => {
+    const seen = new Set();
+    [...packs.values()].forEach(p => p.deck.forEach(a => {
+      if (!a.cover || seen.has(a.cover)) return;
+      seen.add(a.cover);
+      const im = new Image();
+      im.src = a.cover;
+    }));
+  };
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmCovers, { timeout: 2500 });
+  else setTimeout(warmCovers, 1200);
 } else if (opts.mode === 'inline'){
   addEventListener('keydown', onInlineKey);
 }
