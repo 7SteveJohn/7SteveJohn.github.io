@@ -1065,21 +1065,28 @@ function settleAfterRead(a, srcOverride){
 }
 
 /* ---------- 阅读页（full 模式） ---------- */
-// 卡包架/翻面只需要元数据（articles-meta.js）；进阅读器才按需拉完整正文（articles.js）
+// 卡包架/翻面只需要元数据（articles-meta.js）；进阅读器才按 id 取单篇 Markdown（posts/<id>.md，~几 KB），
+// 不再预载含 21 篇正文的 articles.js（约 92KB gz）
 function loadFullArticle(id, cb){
-  const finish = () => {
-    const full = (window.ARTICLES_DATA || []).find(x => x.id === id);
-    cb(full && typeof full.content === 'string' ? full.content : '');
-  };
-  if (typeof window.ensureArticles === 'function') {
-    window.ensureArticles().then(ok => { if (ok) finish(); else cb(''); });
-  } else finish();
+  let done = false;
+  const finish = (src) => { if (done) return; done = true; cb(src); };
+  const timer = setTimeout(() => finish(''), 20000);
+  fetch('posts/' + encodeURIComponent(id) + '.md', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.text() : ''))
+    .then(text => {
+      clearTimeout(timer);
+      if (!text) return finish('');
+      const m = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(text);
+      finish((m ? text.slice(m[0].length) : text).replace(/^\s+/, ''));
+    })
+    .catch(() => { clearTimeout(timer); finish(''); });
 }
 function renderReaderContent(a){
   const body = $('readerBody');
   if (!body) return;
   if (typeof a.content === 'string') { renderBody(a.content, body); return; }
   body.innerHTML = '<p>正在展开正文…</p>';
+  ensureMdLoader();   // 与正文并行拉渲染器
   loadFullArticle(a.id, (src) => {
     if (!reader || reader.dataset.id !== a.id) return;
     if (src) renderBody(src, body);
@@ -1427,13 +1434,6 @@ build();
 if (opts.mode === 'full'){
   addEventListener('popstate', onPop);
   addEventListener('keydown', onKey);
-  // 空闲后预取完整正文（articles.js 约 92KB gz）：首屏只拉元数据，点开阅读器不再干等；省流量/2G 跳过
-  const warmArticles = () => {
-    const c = navigator.connection;
-    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
-    if (typeof window.ensureArticles === 'function') window.ensureArticles();
-  };
-  setTimeout(warmArticles, 1800);
 } else if (opts.mode === 'inline'){
   addEventListener('keydown', onInlineKey);
 }
