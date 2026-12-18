@@ -20,6 +20,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = path.join(ROOT, 'css/style.css');
 const FONT = path.join(ROOT, 'assets/fonts/inter.css');
 const OUT = path.join(ROOT, 'css/style.min.css');
+const POST_SRC = path.join(ROOT, 'css/post.css');
+const POST_OUT = path.join(ROOT, 'css/post.min.css');
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 const sha = (text) => createHash('sha256').update(text).digest('hex');
@@ -46,15 +48,34 @@ function build() {
   return { meta, content: `/* build-css: ${JSON.stringify(meta)} */\n${css}\n` };
 }
 
+function buildPost() {
+  const post = read(POST_SRC);
+  const meta = { source: 'css/post.css', sha256: sha(post) };
+  const css = devRequire('esbuild').transformSync(post, {
+    loader: 'css',
+    minify: true,
+    charset: 'utf8',
+    legalComments: 'eof'
+  }).code.trim();
+  return { meta, content: `/* build-css: ${JSON.stringify(meta)} */\n${css}\n` };
+}
+
 const want = build();
+const wantPost = buildPost();
 if (process.argv.includes('--check')) {
-  const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';
-  if (have === want.content) {
-    console.log('PASS  css/style.min.css 与源文件一致');
-    process.exit(0);
+  let ok = true;
+  for (const [out, w, name] of [[OUT, want, 'css/style.min.css'], [POST_OUT, wantPost, 'css/post.min.css']]) {
+    const have = fs.existsSync(out) ? fs.readFileSync(out, 'utf8').replace(/\r\n/g, '\n') : '';
+    if (have === w.content) {
+      console.log(`PASS  ${name} 与源文件一致`);
+    } else {
+      ok = false;
+      console.log(`FAIL  ${name} 过期 —— 跑 node scripts/build-css.mjs 重建`);
+    }
   }
-  console.log('FAIL  css/style.min.css 过期 —— 跑 node scripts/build-css.mjs 重建');
-  process.exit(1);
+  process.exit(ok ? 0 : 1);
 }
 fs.writeFileSync(OUT, want.content);
+fs.writeFileSync(POST_OUT, wantPost.content);
 console.log(`✓ css/style.min.css  ${(Buffer.byteLength(want.content) / 1024).toFixed(1)}KB  ← css/style.css + assets/fonts/inter.css`);
+console.log(`✓ css/post.min.css   ${(Buffer.byteLength(wantPost.content) / 1024).toFixed(1)}KB  ← css/post.css`);

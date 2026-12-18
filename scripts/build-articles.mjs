@@ -27,6 +27,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const POSTS = path.join(ROOT, 'posts');
 const POST_PAGES_DIR = path.join(ROOT, 'p');
 const STYLE_VERSION = '20261217a';
+const POST_STYLE_VERSION = '20261218a';
 const require = createRequire(import.meta.url);
 
 require('../js/site-config.js');
@@ -310,8 +311,8 @@ function renderStaticPostHtml(art, allArts) {
   const tocHtml = headings.length >= 3 ? `
       <details class="toc-box"${headings.length <= 8 ? ' open' : ''}>
         <summary>目录</summary>
-        <nav class="mt-2 space-y-0.5">
-          ${headings.map((h, i) => `<a href="#article-heading-${i}" class="toc-link${h.tag === 'h3' ? ' pl-5' : ''}">${escHtml(h.text)}</a>`).join('\n          ')}
+        <nav class="toc-nav">
+          ${headings.map((h, i) => `<a href="#article-heading-${i}" class="toc-link${h.tag === 'h3' ? ' toc-link-sub' : ''}">${escHtml(h.text)}</a>`).join('\n          ')}
         </nav>
       </details>` : '';
 
@@ -428,9 +429,7 @@ function renderStaticPostHtml(art, allArts) {
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="manifest" href="../manifest.json" />
 
-  <link rel="preload" href="../assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../assets/vendor/tailwind.css" />
-  <link rel="stylesheet" href="../css/style.min.css?v=${STYLE_VERSION}" />
+  <link rel="stylesheet" href="../css/post.min.css?v=${POST_STYLE_VERSION}" />
 
   <script type="application/ld+json">
 ${safeJsonLd(jsonLd)}
@@ -759,8 +758,8 @@ ${safeJsonLd(breadcrumbLd)}
         </a>
         <a href="../archive.html" class="post-nav-link">归档</a>
         <button id="theme-toggle" type="button" class="post-theme-btn" aria-label="切换明暗模式" title="切换晨曦/极夜模式">
-          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="post-ico post-ico-on-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="post-ico post-ico-on-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
       </nav>
     </div>
