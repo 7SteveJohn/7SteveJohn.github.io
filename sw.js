@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v332';        // 2026-12-19 更新灵叠 Stacky 网盘下载链接与提取码
+const CACHE = 'sevenjohn-v333';        // 2026-12-19 灵叠 Stacky 升级 v1.0.5（介绍文案与宣传视频）
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
