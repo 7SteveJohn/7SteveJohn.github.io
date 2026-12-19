@@ -15,17 +15,17 @@
 
   // 曲目作者取自本地 mp3 的 ID3 标签（未知作者留空，UI 回落为「个人收藏歌单」）
   const SONGS = [
-    { src: 'music/attention.mp3',          title: 'Attention',                        artist: 'Charlie Puth' },
-    { src: 'music/call-of-silence.mp3',    title: 'Call of Silence',                  artist: 'Eternal Raijin' },
-    { src: 'music/dark-aria.mp3',          title: 'DARK ARIA',                        artist: '澤野弘之 / SennaRin' },
-    { src: 'music/episode-33.mp3',         title: 'Episode 33',                       artist: '' },
-    { src: 'music/letting-go.mp3',         title: 'LETTING GO',                       artist: '蔡健雅' },
-    { src: 'music/sakura.mp3',             title: 'SAKURA',                           artist: 'いきものがかり' },
-    { src: 'music/take-me-hand.mp3',       title: 'Take Me Hand',                     artist: 'DAISHI DANCE / Cecile Corbel' },
-    { src: 'music/tek-it.mp3',             title: 'Tek It',                           artist: 'Cafuné' },
-    { src: 'music/time-machine.mp3',       title: 'time machine (feat. aren park)',   artist: 'mj apanay' },
-    { src: 'music/hoshi-to-bokura-to.mp3', title: '星と僕らと',                         artist: '目黒将司' },
-    { src: 'music/kami-no-manimani.mp3',   title: '神のまにまに',                       artist: '初音ミク' }
+    { src: 'music/attention.m4a',          title: 'Attention',                        artist: 'Charlie Puth' },
+    { src: 'music/call-of-silence.m4a',    title: 'Call of Silence',                  artist: 'Eternal Raijin' },
+    { src: 'music/dark-aria.m4a',          title: 'DARK ARIA',                        artist: '澤野弘之 / SennaRin' },
+    { src: 'music/episode-33.m4a',         title: 'Episode 33',                       artist: '' },
+    { src: 'music/letting-go.m4a',         title: 'LETTING GO',                       artist: '蔡健雅' },
+    { src: 'music/sakura.m4a',             title: 'SAKURA',                           artist: 'いきものがかり' },
+    { src: 'music/take-me-hand.m4a',       title: 'Take Me Hand',                     artist: 'DAISHI DANCE / Cecile Corbel' },
+    { src: 'music/tek-it.m4a',             title: 'Tek It',                           artist: 'Cafuné' },
+    { src: 'music/time-machine.m4a',       title: 'time machine (feat. aren park)',   artist: 'mj apanay' },
+    { src: 'music/hoshi-to-bokura-to.m4a', title: '星と僕らと',                         artist: '目黒将司' },
+    { src: 'music/kami-no-manimani.m4a',   title: '神のまにまに',                       artist: '初音ミク' }
   ];
   const songArtist = (song) => (song && song.artist) || '个人收藏歌单';
 
@@ -333,14 +333,13 @@
     return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
   };
 
-  function prefetchCurrentAndNext() {
+  // 只预取下一首：当前曲由 SW 在流式起播时边播边入库（一次下载），
+  // 再发一次 prefetch 只会重复下同一首、和播放抢带宽。
+  function prefetchNext() {
     if (!hasUserPlayed && audio.paused) return;
-    const curUrl = audio.currentSrc || audio.src;
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-      if (curUrl) navigator.serviceWorker.controller.postMessage({ type: 'prefetch-media', url: curUrl });
-      const nextSong = SONGS[(current + 1) % SONGS.length];
-      if (nextSong) navigator.serviceWorker.controller.postMessage({ type: 'prefetch-media', url: nextSong.src });
-    }
+    if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    const nextSong = SONGS[(current + 1) % SONGS.length];
+    if (nextSong) navigator.serviceWorker.controller.postMessage({ type: 'prefetch-media', url: nextSong.src });
   }
 
   function load(i, autoplay) {
@@ -364,11 +363,11 @@
     }
   }
 
-  // 当前曲目真实起播且已缓冲就绪后再静默入库（未点播放绝不触发全曲缓存）：
-  audio.addEventListener('canplaythrough', prefetchCurrentAndNext);
+  // 当前曲真实起播（缓冲就绪）后只预取下一首（未点播放绝不触发全曲缓存）：
+  audio.addEventListener('canplaythrough', prefetchNext);
   audio.addEventListener('playing', function () {
     hasUserPlayed = true;
-    if (audio.readyState >= 4) prefetchCurrentAndNext();
+    if (audio.readyState >= 4) prefetchNext();
   });
 
   // 首曲瞬启预热：仅缓冲首段可播帧（canplay 或 8s 后若仍暂停则回落 metadata，绝不下全曲）：

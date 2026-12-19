@@ -12,9 +12,13 @@
  *     断网优先回落本篇缓存、其次回落首页；
  *   · 404 / cosmos-home 等非白名单页面网络优先、不入库、离线回退首页。
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
- * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
+ * - 音频/视频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播，
+ *   并在流式回给播放器的同时在后台收齐入库（边播边缓存，一次下载；切歌中止即不入库）。
+ * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
-const CACHE = 'sevenjohn-v330';   // 2026-12-19 FileButler 升级 v2.0.0（新网盘链接与介绍）
+
+const CACHE = 'sevenjohn-v331';        // 2026-12-19 媒体改独立缓存 + 边播边缓存
+const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
   './index.html',
@@ -25,7 +29,7 @@ const CORE_ESSENTIAL = [
   './js/projects.js?v=20261208',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261128a',
+  './js/bundles/home.js?v=20261219a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
@@ -90,15 +94,17 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MEDIA_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(async () => {
         // 清理历史残留的有害 256KB 预热碎片，避免 Chromium demuxer 报错
         try {
-          const cache = await caches.open(CACHE);
-          const keys = await cache.keys();
-          for (const k of keys) {
-            if (k.url.includes('?sjwarm=')) await cache.delete(k);
+          for (const name of [CACHE, MEDIA_CACHE]) {
+            const cache = await caches.open(name);
+            const keys = await cache.keys();
+            for (const k of keys) {
+              if (k.url.includes('?sjwarm=')) await cache.delete(k);
+            }
           }
         } catch (e) {}
       })
@@ -114,9 +120,73 @@ const offlineFallback = (msg) => new Response(msg, {
 
 // 媒体 Range 请求（<audio> 播放/拖进度条）：
 // 全量缓存命中 → 本地切片返 206，0ms 即时出声且支持自由 seek；
-// 未命中缓存 → 真实网络 206 流式播放（零等待立刻起播），并在后台静默发起全量缓存，
-// 确保第二次打开或二次播放时 100% 命中本地高速缓存，杜绝反复加载。
-const prefetches = new Map(); // url -> Promise（单例去重，防反复触发全量下载）
+// 未命中缓存 → 真实网络 206 流式播放（零等待立刻起播），同时把同一股流收齐写入 MEDIA_CACHE——
+// 边播边缓存只有一次下载；第二遍播放或断网 100% 命中本地切片。
+const prefetches = new Map(); // absUrl -> { ctrl, p }（单例去重，防反复触发全量下载）
+
+const absUrl = (u) => new URL(u, self.location.href).href;
+const mediaType = (url, type) =>
+  (!type || /octet-stream/i.test(type)) ? (/\.m4a(\?|$)/i.test(url) ? 'audio/mp4' : 'audio/mpeg') : type;
+
+async function storeMedia(key, chunks, len, type) {
+  try {
+    const buf = new Uint8Array(len);
+    let off = 0;
+    for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+    const cache = await caches.open(MEDIA_CACHE);
+    await cache.put(key, new Response(buf, {
+      headers: { 'Content-Type': mediaType(key, type), 'Content-Length': String(len) }
+    }));
+  } catch (e) { /* 存储空间不足等静默：下次仍可走网络流播 */ }
+}
+
+// 边播边缓存：单个 ReadableStream 自管拉取，客户端取消（切歌/离开）即停止下载且不入库
+function streamAndCache(net, key, total, type) {
+  const reader = net.body.getReader();
+  const chunks = [];
+  let len = 0;
+  const body = new ReadableStream({
+    async pull(controller) {
+      try {
+        const r = await reader.read();
+        if (r.done) {
+          controller.close();
+          if (len === total) storeMedia(key, chunks, len, type);
+          return;
+        }
+        chunks.push(r.value);
+        len += r.value.byteLength;
+        controller.enqueue(r.value);
+      } catch (e) {
+        try { controller.error(e); } catch (_) {}
+      }
+    },
+    cancel(reason) { try { reader.cancel(reason); } catch (e) {} }
+  });
+  return new Response(body, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': mediaType(key, type),
+      'Content-Range': 'bytes 0-' + (total - 1) + '/' + total,
+      'Content-Length': String(total),
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
+function contentRangeInfo(res) {
+  if (res.status === 206) {
+    const m = /bytes\s+(\d+)-(\d+)\/(\d+)/.exec(res.headers.get('content-range') || '');
+    if (!m) return null;
+    return { start: Number(m[1]), end: Number(m[2]), total: Number(m[3]) };
+  }
+  if (res.status === 200) {
+    const total = Number(res.headers.get('content-length') || 0);
+    return total ? { start: 0, end: total - 1, total } : null;
+  }
+  return null;
+}
 
 function slice206(req, buf, total, type) {
   const m = /bytes=(\d+)-(\d*)/.exec(req.headers.get('range') || '') || [];
@@ -136,54 +206,60 @@ function slice206(req, buf, total, type) {
 }
 
 function prefetch(url) {
-  if (!prefetches.has(url)) {
-    const p = fetch(url).then(async (net) => {
+  const key = absUrl(url);
+  if (prefetches.has(key)) return prefetches.get(key).p;
+  const entry = { ctrl: new AbortController(), p: null };
+  entry.p = (async () => {
+    try {
+      // 已在本地（历史缓存或媒体缓存）就不重复下载
+      const hit = await caches.match(key, { ignoreVary: true });
+      if (hit) return;
+      const net = await fetch(key, { signal: entry.ctrl.signal });
       if (!net || !net.ok || net.status === 204) return;
       const buf = await net.arrayBuffer();
       if (!buf.byteLength) return; // 空响应不入库
-      const cache = await caches.open(CACHE);
-      await cache.put(url, new Response(buf, { headers: net.headers })).catch(() => {});
-    }).catch(() => {}).finally(() => prefetches.delete(url));
-    prefetches.set(url, p);
-  }
-  return prefetches.get(url);
+      const cache = await caches.open(MEDIA_CACHE);
+      await cache.put(key, new Response(buf, {
+        headers: {
+          'Content-Type': mediaType(key, net.headers.get('Content-Type')),
+          'Content-Length': String(buf.byteLength)
+        }
+      }));
+    } catch (e) { /* abort / 网络失败静默：起播时直接走网络流 */ }
+    finally { prefetches.delete(key); }
+  })();
+  prefetches.set(key, entry);
+  return entry.p;
 }
 
 async function handleRange(req) {
   const cached = await caches.match(req, { ignoreVary: true });
   if (cached) {
     const buf = await cached.arrayBuffer();
-    if (buf.byteLength) return slice206(req, buf, buf.byteLength, cached.headers.get('Content-Type'));
+    if (buf.byteLength) return slice206(req, buf, buf.byteLength, mediaType(req.url, cached.headers.get('Content-Type')));
+  }
+  // 同一 URL 的后台预取正在跑 → 立即中止，起播请求独占带宽（避免双份下载互抢）
+  const key = absUrl(req.url);
+  const inflight = prefetches.get(key);
+  if (inflight) {
+    try { inflight.ctrl.abort(); } catch (e) {}
+    prefetches.delete(key);
   }
   const net = await fetch(req).catch(() => null);
   if (!net) {
     await prefetch(req.url);
-    const again = await caches.match(req, { ignoreVary: true });
+    const again = await caches.match(key, { ignoreVary: true });
     if (again) {
       const buf = await again.arrayBuffer();
-      if (buf.byteLength) return slice206(req, buf, buf.byteLength, again.headers.get('Content-Type'));
+      if (buf.byteLength) return slice206(req, buf, buf.byteLength, mediaType(req.url, again.headers.get('Content-Type')));
     }
     return offlineFallback('离线：音频未缓存，请联网播放一次');
   }
 
-  // 不在首播 byte-0 阶段抢占带宽并发全量 prefetch；改为由 player.js 在 canplaythrough 后发 warm-media 静默入库
-
-  if (net.status === 206) {
-    return net;
-  }
-  const start = Number((/bytes=(\d+)/.exec(req.headers.get('range') || '') || [])[1] || 0);
-  const total = Number(net.headers.get('content-length') || 0);
-  if (start === 0 && total && net.body) {
-    return new Response(net.body, {
-      status: 206,
-      statusText: 'Partial Content',
-      headers: {
-        'Content-Type': net.headers.get('Content-Type') || 'audio/mpeg',
-        'Content-Range': 'bytes 0-' + (total - 1) + '/' + total,
-        'Content-Length': String(total),
-        'Accept-Ranges': 'bytes'
-      }
-    });
+  // 从字节 0 起、长度已知的完整响应 → 边播边缓存（一次下载，二播/离线直接命中本地切片）
+  const info = contentRangeInfo(net);
+  if (info && info.start === 0 && info.end === info.total - 1 && net.body) {
+    return streamAndCache(net, key, info.total, net.headers.get('Content-Type'));
   }
   return net;
 }

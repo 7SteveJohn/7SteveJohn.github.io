@@ -32,7 +32,7 @@ function ensureHighlight(root) {
    首屏只保导航、文章列表、卷宗入口可用；滚动、点击前先按需拉 extras，
    空闲时再预载（省流量/2G 跳过），首次点击/快捷键不落空。
    ============================================================ */
-const EXTRAS_SRC = 'js/bundles/extras.js?v=20261218a';
+const EXTRAS_SRC = 'js/bundles/extras.js?v=20261219a';
 let extrasPromise = null;
 let extrasReady = false;
 let extrasClickPending = false;
