@@ -30,33 +30,40 @@ window.PROJECTS_DATA = [
     title: "FileButler · 本地文件管家",
     category: "desktop",
     categoryName: "桌面应用",
-    description: "文件多了找不到、文档懒得翻、整理怕动错。文件名、正文与图内文字一起索引，检索不依赖模型；文档不用逐个打开，配好模型后提问就能拿到带页码的出处；整理先出方案清单由你勾选，执行后整批可撤销。默认本机运行，云端 API Key 经 DPAPI 加密保存。",
-    tags: ["Python 3", "大白话/全文/OCR秒搜", "本地知识库研读", "低打扰防爆盘", "方案预览/一键撤销"],
-    image: "assets/images/cover-filebutler.webp?v=20261206",
+    description: "底层升级 Tauri v2 + Rust 原生引擎与四库隔离存储。支持零模型大白话解析与条件胶囊筛选、可选本地搜图（首次需下载约 182 MB 模型）与知识库研读；整理先出方案由你勾选，执行后整批可撤销。从 1.x 可无损自动升级。",
+    tags: ["Tauri v2 / Rust", "四库隔离存储", "大白话/条件胶囊", "本地知识库研读", "方案预览/一键撤销"],
+    image: "assets/images/cover-filebutler.webp?v=20261219",
     demoUrl: "https://github.com/7SteveJohn/FileButler/releases",
     githubUrl: "https://github.com/7SteveJohn/FileButler",
-    downloadUrl: "https://wwblz.lanzouu.com/iAKPI4io6ule",
-    downloadPwd: "efxr",
+    downloadUrl: "https://wwblz.lanzouu.com/iaoHh4k8oj6h",
+    downloadPwd: "7qnk",
     featured: true,
     role: "开发",
-    challenge: "主要难在既要搜得快，又不能在文件移动时出差错。文件名和长文本走 SQLite FTS5 即时索引，语义向量则交给后台三档错峰脉冲慢慢跑；批量整理前必须弹出清单由人工确认，底层记好事务日志，随时能按批次撤销。",
+    challenge: "既要搜得快、内存省，又不能在写库和批量移动文件时出差错。2.0 把文件编目、常驻内存索引、USearch 向量检索与调度迁到 Rust 原生引擎，存储拆成 user / catalog / content / knowledge 四库隔离消除写锁竞争，AI 与文档解析拆为按需懒启动、空闲 15 分钟自动回收的子进程；批量整理前必须弹出清单确认，底层记事务日志，随时按批次撤销。",
     // ↓ 版本/运行环境/校验码：填上即显示在弹窗里，留空自动隐藏
-    version: "v1.5.5",
-    updated: "2026-12-06",
+    version: "v2.0.0",
+    updated: "2026-12-19",
     // 更新公告：桌面贴在卡片右上侧（窄屏收成一行）；items 建议 3–4 条，summary 用于窄屏
     announcement: {
-      version: "v1.5.5",
-      date: "2026-12-06",
+      version: "v2.0.0",
+      date: "2026-12-19",
       items: [
-        "CPU/GPU/内存三线低打扰索引（三档策略 + 空闲运行）",
-        "防爆 C 盘水位保护（10GB 预警 / 3GB 熔断）",
-        "float16 向量半精度瘦身与 .db.gz 压缩备份",
-        "全新启动引导、高级设置折叠与自动更新自启"
+        "底层迁移 Tauri v2 + Rust 原生核心引擎",
+        "四库隔离存储与 1.x 旧库后台无损自动升级",
+        "零模型大白话解析与可点按删减的条件胶囊",
+        "三套重构主题与去术语化 5 分区设置"
       ],
-      summary: "索引三档按空闲运行 / C 盘水位保护 / 向量半精度压缩"
+      summary: "Tauri v2 + Rust 重构 / 四库隔离 / 条件胶囊搜索"
     },
     // 更新记录：来自 GitHub Releases（7SteveJohn/FileButler），最新在前
     changelog: [
+      { v: "v2.0.0", date: "2026-12-19", items: [
+        "全新原生架构：桌面壳层、文件编目、常驻内存索引、自然语言解析、向量检索（USearch）、文件操作与任务调度迁移至 Tauri v2 + Rust 原生模块；AI 与文档解析改为按需懒启动、空闲 15 分钟自动回收的独立瘦身子进程",
+        "四库隔离存储与无损自动升级：拆分为 user.db / catalog.db / content.db / knowledge.db 四库独立管理（Single-Writer 边界），消除写锁竞争并降低磁盘占用；首次启动自动检测 1.x 旧库并在后台流式无损迁移，保留原有配置与模型",
+        "大白话自然语言解析与条件胶囊：零模型本地毫秒级解析时间、大小、格式、类别与部分口语词，搜索框下方实时展示可点按 × 删减的条件胶囊；输入时并发触发文件名检索与异步搜图（正文搜索独立触发）",
+        "本地多模态与可选只读服务：支持 Ollama 自动探测与拉起、LM Studio 及 OpenAI 兼容云端 API 混搭接入；集成 Chinese-CLIP ONNX 搜图管线（模型权重约 182 MB，首次使用需下载）；已随包内置 FileButlerUsnSvc 只读服务及状态探活（主扫描当前仍走 Win32 并行遍历）；API 密钥经 Windows DPAPI 本机加密",
+        "界面全面焕新：概览页重构为桌面级 Bento 布局与多段彩色存储条；三套重构主题（晨纸白 / 云雾灰 / 曜石黑）；去术语化 5 分区设置与任务中心抽屉；4 场景文件整理流程；全局中英文文案精简与 Windows 原生字体混排（Segoe UI Variable Text + Microsoft YaHei UI）"
+      ]},
       { v: "v1.5.5", date: "2026-12-06", items: [
         "CPU / GPU / 内存三线低打扰索引：新增「低占用 / 均衡 / 极速」三档性能策略（默认小批量 + 错峰休眠脉冲），支持 bge-m3 限核纯 CPU 模式、仅电脑空闲时运行后台索引及图片补描述「停止描述」；图片入模前自动等比缩放至长边 ≤ 1024px（不改原图），索引模型短驻留用完即卸，超大文档分段向量化（每段 ≤ 64 块）",
         "防爆 C 盘与存储瘦身：首次启动探测空闲非系统盘默认推荐迁移（如 D:\\FileButlerData）；数据盘低于 10 GB 预警、低于 3 GB 自动熔断暂停后台索引与备份；向量落盘升级为 float16 半精度（100% 兼容历史 float32 库，内存保持 float32 检索）并提供一键压缩；备份升级为 .db.gz 压缩归档（恢复兼容 .db / .db.gz），缩略图缓存上限可配 512 MB + LRU 淘汰",
@@ -135,7 +142,7 @@ window.PROJECTS_DATA = [
       ]}
     ],
     requires: "Windows 10 / 11 64-bit（免管理员权限安装）",
-    sha256: "a00733d77f92300ba6329d7abc2dedd6dba4ea59c662b595db70f550c64eedcb",
+    sha256: "ce39164a12080692e96baf6742b4504cd0d7b5aba408d0b661b7fcfabcf54ae5",
   },
   {
     id: "netops-handbook",

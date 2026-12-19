@@ -14,7 +14,7 @@
  * - CSS/JS 与其余静态资源：SWR（缓存优先 + 后台更新，跳过 204 空响应）。
  * - 音频 Range 请求：全量缓存命中本地切片 206；未命中直连网络流播。
  */
-const CACHE = 'sevenjohn-v329';   // 2026-12-18 清单瘦身：去 articles.js/marked/purify 与过期 URL，预缓存请求改 no-cache 协商
+const CACHE = 'sevenjohn-v330';   // 2026-12-19 FileButler 升级 v2.0.0（新网盘链接与介绍）
 
 const CORE_ESSENTIAL = [
   './index.html',
