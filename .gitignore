@@ -44,3 +44,6 @@ assets/images/covers/cover-paian.svg
 # 代码索引与临时构建输出
 .codegraph/
 out/
+
+# 本地音乐备份（线上只用 music/*.m4a，mp3 仅留本地不入库）
+music/*.mp3
