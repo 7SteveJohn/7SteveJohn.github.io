@@ -82,7 +82,7 @@ if (!latest.length) indexHtml = indexHtml.replace(/<div id="blog-latest"([^>]*?)
 indexHtml = inject(indexHtml, '<!-- static:latest:start -->', '<!-- static:latest:end -->', latestHtml, 'index latest');
 indexHtml = inject(indexHtml, '<!-- static:articles:start -->', '<!-- static:articles:end -->', listHtml, 'index articles');
 const latestDate = sorted.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
-const countText = `共 ${sorted.length} 篇${latestDate ? ` · 最近更新 ${latestDate}` : ''}`;
+const countText = `共 ${sorted.length} 篇${latestDate ? ` · 文章更新至 ${latestDate}` : ''}`;
 indexHtml = indexHtml.replace(/(<p id="blog-count"[^>]*>)[\s\S]*?(<\/p>)/, (_, a, b) => `${a}${esc(countText)}${b}`);
 write('index.html', indexHtml);
 

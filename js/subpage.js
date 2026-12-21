@@ -128,6 +128,11 @@
     });
   }
 
+  // 5.5 快捷键标识按平台显示：默认 HTML 写 Ctrl K，Mac 上改为 ⌘K
+  if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')) {
+    document.querySelectorAll('.nav-cmd-kbd').forEach((el) => { el.textContent = '⌘K'; });
+  }
+
   // 6. 全局搜索快捷键（次级页按下 Ctrl+K / ⌘K 自动无缝直达首页搜索面板）
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 'k' || e.code === 'KeyK')) {

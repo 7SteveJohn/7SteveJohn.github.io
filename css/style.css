@@ -3497,6 +3497,16 @@ html:not(.dark) .announce-line {
   border-color: rgba(56, 189, 248, 0.45);
 }
 
+/* 超窄屏「最近更新」胶囊：缩一档字号保持单行，圆点不再因折行掉到两行之间 */
+@media (max-width: 380px) {
+  #home .hero-telemetry-pill {
+    font-size: 10px;
+    padding: 0.22rem 0.6rem;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+}
+
 /* 首屏音乐胶囊：四频段 WebAudio 实时频谱柱（纯 scaleY 合成器动画） */
 #home .hero-actions {
   gap: 0.75rem;
@@ -3695,8 +3705,9 @@ html:not(.dark) #home nav.hero-index .hi-row.active .hi-ver {
 }
 @media (max-width: 639px) {
   #home {
-    padding-top: 2.25rem;
-    padding-bottom: 2.5rem;
+    padding-top: 1.75rem;
+    padding-bottom: 1.5rem;
+    gap: 0.75rem;
   }
   #home nav.hero-index {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4304,18 +4315,29 @@ html.dark #philosophy .phil-card:hover {
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* 3) 窄屏公告胶囊：版本摘要与「全部 N 个版本 →」各占一行，不再挤成一团 */
+/* 3) 窄屏公告胶囊：圆点 + 版本摘要同行（摘要自然折行），「全部 N 个版本 →」独占一行右对齐 */
 @media (max-width: 639px) {
   .announce-line {
     flex-wrap: wrap;
+    align-items: flex-start;
     row-gap: 0.3rem;
     border-radius: 0.75rem;
   }
+  .announce-dot {
+    margin-top: 0.34em;
+  }
   .announce-line-text {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    display: block;
+  }
+  .announce-ver {
+    margin-right: 0.12rem;
   }
   .announce-more {
-    margin-left: auto !important;
+    flex: 1 1 100%;
+    justify-content: flex-end !important;
+    margin-left: 0 !important;
   }
 }
 

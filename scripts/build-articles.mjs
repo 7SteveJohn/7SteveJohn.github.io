@@ -26,7 +26,7 @@ import { parseFrontMatter } from './lib/front-matter.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const POSTS = path.join(ROOT, 'posts');
 const POST_PAGES_DIR = path.join(ROOT, 'p');
-const STYLE_VERSION = '20261217a';
+const STYLE_VERSION = '20261221a';
 const POST_STYLE_VERSION = '20261218a';
 const require = createRequire(import.meta.url);
 
@@ -754,7 +754,7 @@ ${safeJsonLd(breadcrumbLd)}
       <a href="../index.html" class="post-brand">${escHtml(CFG.name || '楠屿札记')}</a>
       <nav aria-label="文章页导航" class="post-nav">
         <a href="${escHtml(modalHref)}" class="post-bgm-cta" title="回到首页弹窗阅读，支持背景音乐与站内翻章">
-          <span>首页沉浸阅读<span class="cta-extra">（含 BGM）</span></span>
+          <span>回首页阅读<span class="cta-extra">（含 BGM）</span></span>
         </a>
         <a href="../archive.html" class="post-nav-link">归档</a>
         <button id="theme-toggle" type="button" class="post-theme-btn" aria-label="切换明暗模式" title="切换晨曦/极夜模式">

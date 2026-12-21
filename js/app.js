@@ -130,6 +130,7 @@ function initSite() {
 
   // 6. 页脚版权年份自动更新
   initFooterYear();
+  initShortcutHint();
 
   // 7. 阅读进度条监听（弹窗内滚动）
   initArticleProgress();
@@ -993,6 +994,20 @@ function initHeroUpdated() {
 }
 
 // 页脚版权年份
+// 快捷键标识按平台显示：默认 HTML 写 Ctrl K（非 Mac 直接可用），Mac 上改为 ⌘K 并同步搜索按钮提示
+function initShortcutHint() {
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  if (!isMac) return;
+  document.querySelectorAll('.nav-cmd-kbd').forEach((el) => { el.textContent = '⌘K'; });
+  const foot = document.getElementById('foot-shortcut');
+  if (foot) foot.textContent = foot.textContent.replace('CTRL+K', '⌘K');
+  const searchBtn = document.getElementById('search-open');
+  if (searchBtn) {
+    searchBtn.title = '搜索 (⌘K)';
+    searchBtn.setAttribute('aria-label', '搜索站内内容 (⌘K)');
+  }
+}
+
 function initFooterYear() {
   const el = document.getElementById('footer-year');
   if (el) el.textContent = String(new Date().getFullYear());
@@ -1115,7 +1130,7 @@ function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder
     let countText = countNum === 1 ? '共 1 篇' : `共 ${countNum} 篇`;
     if (sectionId === 'blog') {
       const latestDate = matched.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
-      if (latestDate) countText += ` · 最近更新 ${latestDate}`;
+      if (latestDate) countText += ` · 文章更新至 ${latestDate}`;
     }
     countEl.textContent = countText;
   }

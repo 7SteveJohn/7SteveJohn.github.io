@@ -22,14 +22,14 @@ const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE �
 
 const CORE_ESSENTIAL = [
   './index.html',
-  './css/style.min.css?v=20261217a',
+  './css/style.min.css?v=20261221a',
   './css/cosmos.css?v=20261118c2',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
   './js/projects.js?v=20261208',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261219a',
+  './js/bundles/home.js?v=20261221a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
@@ -45,10 +45,10 @@ const CORE_EXTRAS = [
   './css/archive.css?v=20261107_v245',
   './css/gallery.css?v=20261107_v245',
   './js/markdown-loader.js?v=20261128a',
-  './js/bundles/sub.js?v=20261128a',
+  './js/bundles/sub.js?v=20261221a',
   './js/cards.js?v=20261218d',
   './js/archive.js?v=20261208a',
-  './js/gallery.js?v=20261218b'
+  './js/gallery.js?v=20261221a'
 ];
 
 // 单文件预缓存（瞬态 503、204 空响应或网络抖动时延迟 250ms 重试一次；204 绝不入库也不静默视为成功）

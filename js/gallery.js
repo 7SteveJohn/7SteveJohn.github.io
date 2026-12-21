@@ -13,7 +13,7 @@
 
   window.GALLERY_DATA = [
     { src: 'assets/images/anime/regulus-insight2.webp', w: 1280, caption: '星锑 · 飞帽狂欢', meta: '重返未来：1999 · 洞悉二', span: 'wide' },
-    { src: 'assets/images/anime/regulus-default.webp', w: 940, caption: '星锑 & APPLe先生', meta: '重返未来：1999 · 初始立绘', pos: 'center 15%' },
+    { src: 'assets/images/anime/regulus-default.webp', w: 940, caption: '星锑 & APPLe先生', meta: '重返未来：1999 · 初始立绘', pos: 'center top' },
     { src: 'assets/images/anime/rem-enhanced.webp', w: 896, caption: '蕾姆 · 繁星夜幕', meta: 'Re:从零开始的异世界生活', span: 'tall' },
     { src: 'assets/images/anime/rikka-enhanced.webp', w: 896, caption: '小鸟游六花 · 漆黑泽克斯', meta: '中二病也要谈恋爱！ · 邪王真眼', span: 'tall' },
     { src: 'assets/images/anime/beatrice.webp', w: 896, caption: '碧翠丝 · 禁书库', meta: 'Re:从零开始的异世界生活 · 贝蒂', span: 'tall' },
