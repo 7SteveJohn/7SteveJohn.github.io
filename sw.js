@@ -22,14 +22,14 @@ const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE �
 
 const CORE_ESSENTIAL = [
   './index.html',
-  './css/style.min.css?v=20261221a',
-  './css/cosmos.css?v=20261118c2',
+  './css/style.min.css?v=20261221b',
+  './css/cosmos.css?v=20261221a',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
   './js/projects.js?v=20261208',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261221a',
+  './js/bundles/home.js?v=20261221b',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
@@ -46,7 +46,7 @@ const CORE_EXTRAS = [
   './css/gallery.css?v=20261107_v245',
   './js/markdown-loader.js?v=20261128a',
   './js/bundles/sub.js?v=20261221a',
-  './js/cards.js?v=20261218d',
+  './js/cards.js?v=20261221a',
   './js/archive.js?v=20261208a',
   './js/gallery.js?v=20261221a'
 ];

@@ -388,6 +388,8 @@ function openPack(cat, openOpts){
     if (deckTilt) deckTilt.style.transform = '';
     renderHUD();
     buildDeck(cat, origin);
+    revealDeckInstant();
+    if (view === 'deck') { renderHUD(); updateDeckHint(); }
     if (opts.mode === 'inline'){
       requestAnimationFrame(() => {
         const rect = scopeEl.getBoundingClientRect();
@@ -732,6 +734,17 @@ function flipCardUnreveal(cardEl, delay = 0){
     try { anim.cancel(); } catch (_) {}
     cardEl.style.zIndex = '';
     cardEl._flipping = false;
+  });
+}
+
+// 进入分类即展示全部牌面：免去“先点卡背翻牌、再读标题”的二次点击（想重看翻牌可点「重新覆牌」）
+function revealDeckInstant(){
+  if (!deck || view !== 'deck' || !currentPack) return;
+  [...deck.querySelectorAll('.card.is-facedown')].forEach((el) => {
+    el.classList.remove('is-facedown');
+    saveRevealedId(el.dataset.id);
+    const a = DATA.find(x => x.id === el.dataset.id);
+    if (a) syncCardAria(el, a, false);
   });
 }
 

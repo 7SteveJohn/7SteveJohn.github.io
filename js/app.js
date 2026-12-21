@@ -142,10 +142,20 @@ function initSite() {
   initGlassSpec();
   initExtrasLoader();
 
-  // 7. 支持 ?post=文章id 深链（分享单篇内容链接）
+  // 7. 支持 ?post=文章id 深链（静态回退/旧链接兼容）：打开后地址栏规范成 /p/<id>.html；
+  //    站内来源（如归档页）关闭弹窗时直接回退，回到来源页而不是停在首页
   const postId = new URLSearchParams(location.search).get('post');
   if (postId) {
     window.openArticleModal(postId, true);
+    const modal = document.getElementById('article-modal');
+    const opened = modal && !modal.classList.contains('hidden');
+    if (opened && (window.ARTICLES_DATA || []).some((a) => a.id === postId)) {
+      history.replaceState(null, '', `/p/${encodeURIComponent(postId)}.html`);
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        if (ref && ref.origin === location.origin) modal._returnViaHistory = true;
+      } catch (_) {}
+    }
   }
 
   // 8. 渲染图标
@@ -1581,6 +1591,9 @@ window.closeArticleModal = function(skipUrlSync) {
     if (modal && modal._urlPushed) {
       modal._urlPushed = false;
       history.back(); // 回退掉打开时压入的条目，返回键不会重新弹开文章
+    } else if (modal && modal._returnViaHistory) {
+      modal._returnViaHistory = false;
+      history.back(); // 从站内来源（如归档）经 ?post= 进入：关闭回来源页
     } else {
       // 直接带 ?post= / p/ 地址打开的场景没有可回退的条目，就地替换回首页路径
       const url = new URL(location.href);

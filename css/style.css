@@ -3856,9 +3856,9 @@ html:not(.dark) #page-next:hover {
   background: linear-gradient(180deg, #161d2e 0%, #0f1523 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
-  color: rgba(148, 163, 184, 0.78);
+  color: rgba(148, 163, 184, 0.86);
   user-select: none;
 }
 .studio-res {
@@ -3930,7 +3930,7 @@ html.dark #philosophy .phil-card:hover {
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
 }
 .phil-tag {
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   letter-spacing: 0.12em;
   color: #94a3b8;
 }

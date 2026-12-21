@@ -26,7 +26,7 @@ import { parseFrontMatter } from './lib/front-matter.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const POSTS = path.join(ROOT, 'posts');
 const POST_PAGES_DIR = path.join(ROOT, 'p');
-const STYLE_VERSION = '20261221a';
+const STYLE_VERSION = '20261221b';
 const POST_STYLE_VERSION = '20261218a';
 const require = createRequire(import.meta.url);
 
