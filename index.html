@@ -83,7 +83,7 @@
   <link rel="preload" as="image" href="assets/images/avatar.webp" type="image/webp" fetchpriority="high" />
   <link rel="preload" href="assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" as="script" href="assets/vendor/lucide.min.js" />
-  <link rel="preload" as="script" href="js/projects.js?v=20261208" />
+  <link rel="preload" as="script" href="js/projects.js?v=20261221a" />
   <link rel="preload" as="script" href="js/articles-meta.js?v=20261128a" />
   <link rel="preload" as="script" href="js/bundles/core.js?v=20261128a" />
   <link rel="preload" as="script" href="js/bundles/home.js?v=20261221b" />
@@ -390,7 +390,7 @@
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             FileButler · 本地文件管家
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">底层升级 Tauri v2 + Rust 原生引擎与四库隔离存储。支持零模型大白话解析与条件胶囊筛选、可选本地搜图（首次需下载约 182 MB 模型）与知识库研读；整理先出方案由你勾选，执行后整批可撤销。从 1.x 可无损自动升级。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">记不清文件放哪儿时用它：用大白话或条件胶囊就能在本机索引里搜文件、搜图（首次需下载约 182 MB 模型）和知识库；整理先出方案，勾选后才执行，整批可撤销。默认在本机处理，要接云端自己填 Key；v2.0.0 起底层为 Tauri v2 + Rust。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
@@ -481,7 +481,7 @@
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             拍案 · 网文创作工作台
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">长篇小说离线写作工作台。码字净产出可换抽卡，抽取灵感卡牌辅助卡文时的破局；体检按敏感词、口头禅与对白节奏分四页签排查；场景卡片可重排，伏笔与因果关系单独牵线追踪。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">写给长篇网文的离线写作台。码字净产出能换抽卡，抽到的灵感卡牌（N~SSR）能在卡文时提供思路；体检分四个页签查敏感词、平台惯例、口头禅和本章汇总；场景卡片能重排，伏笔与因果单独牵线追踪，大纲也可以让 AI 先起草。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
@@ -572,7 +572,7 @@
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             脉络 · 离线网络工程与运维手册
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">装进口袋的离线网络工程与 Linux / 云原生运维手册。教材按领域、章节、小节三级组织，全局倒排索引可直接定位到具体小节；命令支持五平台同屏对照，配套 CLI 沙盒可离线敲命令验证；零权限纯离线，机房断网也能查。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给学网络工程和 Linux / 云原生运维的人：内置 120 万字教材（50 章）、89 个模块、41 个排障案例与 738 条命令，按领域、章节、小节三级组织，倒排索引可直接跳到小节；五平台命令同屏对照，CLI 沙盒能离线敲命令验证。零权限纯离线，断网也能查。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
@@ -663,7 +663,7 @@
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             Fluxion · 完整版性能套件
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">Windows 游戏性能优化工具。协同电源计划、GPU 响应、定时器分辨率与网络节流做底层调优，配合 Standby 内存净化与 EcoQoS 压制；进局自动应用、退局原样还原，优化配置可一键备份。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给打竞技游戏被掉帧、操作不跟手困扰的 Windows 玩家：协同电源计划、GPU 响应、定时器分辨率与网络节流做底层调优，配合 Standby 内存净化与 Win11 EcoQoS 压制；进局自动应用、退局原样还原，配置可一键备份，另有游戏启动器与单机帧生成管理。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
@@ -754,7 +754,7 @@
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             Stacky 灵叠 · 桌面卡片矩阵与启动台
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">Windows 10 / 11 桌面卡片矩阵与启动台。分类直接映射硬盘真实目录，拖进去就是真移动，卸载也不删文件；常用应用按近 7 天使用频率自动置顶，桌面小组件可直接搜索文件。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给桌面图标总是理不清的 Windows 用户：每张卡片分类都对应硬盘上的真实目录，拖进去就是真移动，卸载也不删文件；常用应用按近 7 天使用频率自动置顶，七类桌面小组件能直接搜索文件，快捷方式更新后会自动同步回原位。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
@@ -1541,7 +1541,7 @@
     (function () {
       var srcs = [
         'assets/vendor/lucide.min.js',
-        'js/projects.js?v=20261208',
+        'js/projects.js?v=20261221a',
         'js/articles-meta.js?v=20261128a',
         'js/bundles/core.js?v=20261128a',
         'js/bundles/home.js?v=20261221b'

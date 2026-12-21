@@ -26,7 +26,7 @@ const CORE_ESSENTIAL = [
   './css/cosmos.css?v=20261221a',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
-  './js/projects.js?v=20261208',
+  './js/projects.js?v=20261221a',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
   './js/bundles/home.js?v=20261221b',
