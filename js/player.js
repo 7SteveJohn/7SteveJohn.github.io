@@ -328,10 +328,6 @@
   // —— 播放控制 ——
   let hasUserPlayed = false;
   let stopAllVideosForMusic = () => {};
-  const isSaveNet = () => {
-    const c = navigator.connection;
-    return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
-  };
 
   // 只预取下一首：当前曲由 SW 在流式起播时边播边入库（一次下载），
   // 再发一次 prefetch 只会重复下同一首、和播放抢带宽。
@@ -370,28 +366,14 @@
     if (audio.readyState >= 4) prefetchNext();
   });
 
-  // 首曲瞬启预热：仅缓冲首段可播帧（canplay 或 8s 后若仍暂停则回落 metadata，绝不下全曲）：
+  // 首曲静默预缓冲：页面就绪即拉进 audio 元素（不播放、不记播放记录），点击即出声。
+  // 速度优先，不做省流量降级。
   let primed = false;
   function prime() {
     if (primed) return;
     primed = true;
-    const saveNet = isSaveNet();
-    try { audio.preload = saveNet ? 'metadata' : 'auto'; } catch (e) {}
+    try { audio.preload = 'auto'; } catch (e) {}
     if (!audio.src) audio.src = SONGS[current].src;
-    if (!saveNet) {
-      let settled = false;
-      const dialBack = () => {
-        if (settled) return;
-        settled = true;
-        audio.removeEventListener('canplay', dialBack);
-        if (audio.paused) {
-          try { audio.preload = 'metadata'; } catch (e) {}
-        }
-      };
-      audio.addEventListener('canplay', dialBack, { once: true });
-      if (audio.readyState >= 3) dialBack();
-      else setTimeout(dialBack, 8000);
-    }
   }
 
   function togglePlay() {
@@ -754,4 +736,7 @@
   })();
 
   restore();
+
+  // Speed first: prebuffer the first track as soon as extras loads (no autoplay, no listening record).
+  prime();
 })();

@@ -11,16 +11,10 @@
 (function () {
   'use strict';
 
-  // 近屏元信息 + 悬停/触控/聚焦/视口停留关键帧预热：
-  // 1. 首屏所有视频保持 preload=none（零首屏带宽消耗）
-  // 2. 用户滚动进入卡片附近（rootMargin 600px）升级为 preload=metadata
-  // 3. 指针悬停 / 触控 / 聚焦卡片，或卡片在视口停留 320ms 后立即升级 preload=auto 缓冲起播关键帧，
-  //    canplay 后（或 8s 兜底）在仍暂停态回落到 metadata（保留已缓冲帧与解码器就绪，不再退回 none）
-  // 2G / 省流量模式不执行 auto 预热。
-  const canWarm = () => {
-    const c = navigator.connection;
-    return !(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
-  };
+  // Speed-first video warm:
+  // 1. initial HTML keeps preload=none until scripts run;
+  // 2. idle after boot warms every clip to preload=auto (no save-data downgrade);
+  // 3. hover/touch/focus/visible still call warm() as early triggers.
   let metaScheduled = false;
 
   function promoteMetadata(v) {
@@ -31,26 +25,9 @@
   }
 
   function warm(v) {
-    if (!canWarm() || !v || v.dataset.warmed === '1' || !v.paused || v.dataset.opening === '1') return;
+    if (!v || v.dataset.warmed === '1' || !v.paused || v.dataset.opening === '1') return;
     v.dataset.warmed = '1';
-    // 若已达到 HAVE_FUTURE_DATA（readyState >= 3），说明起播关键帧已就绪，直接保持 metadata 即可
-    if (v.readyState >= 3) {
-      if (v.preload !== 'metadata') v.preload = 'metadata';
-      return;
-    }
     v.preload = 'auto';
-    let settled = false;
-    const dialBack = () => {
-      if (settled) return;
-      settled = true;
-      v.removeEventListener('canplay', dialBack);
-      if (v.paused && v.dataset.opening !== '1') {
-        v.preload = 'metadata';   // 保留已缓冲起播帧与元数据，绝不回落到 none
-      }
-    };
-    v.addEventListener('canplay', dialBack, { once: true });
-    if (v.readyState >= 3) dialBack();
-    else setTimeout(dialBack, 8000);
   }
 
   function scheduleMetadata() {
@@ -229,6 +206,9 @@
     });
 
     scheduleVisibleWarm();
+
+    // Speed first: silently warm every intro clip as soon as extras loads (no save-data downgrade).
+    document.querySelectorAll('#products video.cover-video').forEach((v) => warm(v));
 
     // 只在用户开始浏览（滚动）后再挂近屏 metadata 预加载：首屏零带宽消耗
     const arm = () => scheduleMetadata();

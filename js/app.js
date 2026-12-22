@@ -32,7 +32,7 @@ function ensureHighlight(root) {
    首屏只保导航、文章列表、卷宗入口可用；滚动、点击前先按需拉 extras，
    空闲时再预载（省流量/2G 跳过），首次点击/快捷键不落空。
    ============================================================ */
-const EXTRAS_SRC = 'js/bundles/extras.js?v=20261219a';
+const EXTRAS_SRC = 'js/bundles/extras.js?v=20261223a';
 let extrasPromise = null;
 let extrasReady = false;
 let extrasClickPending = false;
@@ -90,15 +90,9 @@ function initExtrasLoader() {
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('#products')) trigger();
   }, { once: true, capture: true, passive: true });
-  // 空闲预加载：正常网络首屏后尽快就绪；省流量/2G 仅交互触发
-  const c = navigator.connection;
-  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
-  const idle = () => {
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => ensure(), { timeout: 2000 });
-    else setTimeout(ensure, 500);
-  };
-  if (document.readyState === 'complete') idle();
-  else window.addEventListener('load', idle, { once: true });
+  // Speed first: load extras right after boot (no save-data downgrade, no wait for load).
+  if (window.requestIdleCallback) window.requestIdleCallback(() => ensure(), { timeout: 800 });
+  else setTimeout(ensure, 150);
 }
 
 function initSite() {
@@ -1727,14 +1721,13 @@ function initBlogCards() {
     btnDeck.addEventListener(ev, () => { ensureCards(); }, { passive: true });
   });
 
-  // 速度优先：页面 load 后空闲即拉取并挂载隐藏的卷宗架，点「札签卷宗」不再等网络和构建
+  // Speed first: start loading and mounting the hidden deck right after boot.
   const idleWarmShelf = () => {
     const run = () => { if (view !== 'deck') mountShelf(); };
-    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2500 });
-    else setTimeout(run, 1200);
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 600 });
+    else setTimeout(run, 150);
   };
-  if (document.readyState === 'complete') idleWarmShelf();
-  else window.addEventListener('load', idleWarmShelf, { once: true });
+  idleWarmShelf();
 
   function fallbackToList(reason) {
     console.warn('[blog-cards] 卷宗视图不可用，回落文章列表：' + reason);

@@ -110,17 +110,17 @@ let playMs = -1;
   await pg.evaluate(() => document.getElementById('music-audio').pause());
 }
 
-/* R2：五个视频开屏 preload=none（元数据懒加载）+ 滚动接近后 metadata + 点击即播 */
+/* R2: all five intro videos are silently prewarmed (preload=auto) + click starts immediately */
 {
   const pre = await pg.evaluate(() =>
     [...document.querySelectorAll('#products video.cover-video')].map((v) => v.getAttribute('preload')));
-  assert(pre.length === 5 && pre.every((p) => p === 'none'), 'R2-a 五个介绍视频开屏 preload=none（懒加载）', pre.join(','));
+  assert(pre.length === 5 && pre.every((p) => p === 'auto'), 'R2-a five videos preload=auto (speed-first)', pre.join(','));
   const afterScroll = await pg.evaluate(async () => {
     document.querySelector('#products video.cover-video').scrollIntoView({ block: 'center' });
     await new Promise((r) => setTimeout(r, 1200));   // IntersectionObserver rootMargin 600px 内 → 放行 metadata
     return [...document.querySelectorAll('#products video.cover-video')].map((v) => v.preload);
   });
-  assert(afterScroll.length === 5 && afterScroll[0] === 'metadata', 'R2-a-ii 滚动接近后恢复 preload=metadata', afterScroll.join(','));
+  assert(afterScroll.length === 5 && afterScroll[0] === 'auto', 'R2-a-ii videos stay preload=auto after scroll', afterScroll.join(','));
   await pg.evaluate(() => window.scrollTo(0, 0));
   const ms = await pg.evaluate(() => {
     const v = document.querySelector('[data-project-id="filebutler"] video');
@@ -393,6 +393,7 @@ await ctx.close();
   const p5Errs = [];
   p5.on('pageerror', (e) => p5Errs.push(String(e).slice(0, 120)));
   await p5.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await p5.waitForFunction(() => window.__homeBooted === true && (window.ARTICLES_DATA || []).length >= 21, null, { timeout: 8000 });
   const metaOnly = await p5.evaluate(() => ({
     count: (window.ARTICLES_DATA || []).length,
     noBodyInitially: (window.ARTICLES_DATA || []).every((a) => !a.content),
@@ -419,9 +420,14 @@ await ctx.close();
   const ctx6 = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const p6 = await ctx6.newPage();
   await p6.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await p6.waitForFunction(() => window.__homeBooted === true && (window.ARTICLES_DATA || []).length >= 21, null, { timeout: 8000 });
   const beforeSearchMeta = await p6.evaluate(() => (window.ARTICLES_DATA || []).every((a) => !a.content));
+  await p6.evaluate(() => document.getElementById('search-open').click());
+  await p6.waitForFunction(() => {
+    const el = document.getElementById('search-palette');
+    return el && !el.classList.contains('hidden');
+  }, null, { timeout: 8000 });
   await p6.evaluate(() => {
-    document.getElementById('search-open').click();
     const i = document.getElementById('search-input');
     i.value = 'Fake Lock';
     i.dispatchEvent(new Event('input', { bubbles: true }));
