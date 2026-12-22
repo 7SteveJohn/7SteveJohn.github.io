@@ -29,7 +29,7 @@ const CORE_ESSENTIAL = [
   './js/projects.js?v=20261221a',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261222a',
+  './js/bundles/home.js?v=20261223a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',

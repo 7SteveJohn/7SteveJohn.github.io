@@ -1727,6 +1727,15 @@ function initBlogCards() {
     btnDeck.addEventListener(ev, () => { ensureCards(); }, { passive: true });
   });
 
+  // 速度优先：页面 load 后空闲即拉取并挂载隐藏的卷宗架，点「札签卷宗」不再等网络和构建
+  const idleWarmShelf = () => {
+    const run = () => { if (view !== 'deck') mountShelf(); };
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 1200);
+  };
+  if (document.readyState === 'complete') idleWarmShelf();
+  else window.addEventListener('load', idleWarmShelf, { once: true });
+
   function fallbackToList(reason) {
     console.warn('[blog-cards] 卷宗视图不可用，回落文章列表：' + reason);
     btnDeck.hidden = true;
