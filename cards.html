@@ -62,6 +62,8 @@
   }]
 }
 </script>
+<link rel="preload" as="script" href="js/articles-meta.js?v=20261128a">
+<link rel="preload" as="script" href="js/cards.js?v=20261222a">
 <link rel="stylesheet" href="css/cards.css?v=20261218a">
 <style>
   /* 独立页壳样式：body 级规则、VT 时长、顶栏/页脚。
@@ -97,6 +99,28 @@
 /* 骨架由 js/cards.js 注入，初始为空；先占满一屏让页脚留在视口外，
    否则注入后页脚被顶到页面底部会产生 CLS（实测 0.117） */
 #cards-main{min-height:100vh}
+/* 首帧骨架（仅加载期可见，mount 后连同节点一起替换） */
+.shelf-skel{width:min(1080px,93vw);margin:0 auto;padding-top:14px}
+.shelf-skel-hud{display:flex;justify-content:space-between;align-items:center;max-width:min(1100px,94vw);margin:0 auto 22px;padding:0 2px}
+.shelf-skel-hud i{display:block;height:14px;border-radius:7px;background:rgba(15,23,42,.08);animation:skel-pulse 1.4s ease-in-out infinite}
+.shelf-skel-hud i:first-child{width:120px}
+.shelf-skel-hud i:last-child{width:72px;height:26px;border-radius:999px}
+.shelf-skel-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.shelf-skel-grid i{display:block;width:192px;height:270px;border-radius:14px;background:linear-gradient(180deg,rgba(15,23,42,.07),rgba(15,23,42,.035));border:1px solid rgba(15,23,42,.06);animation:skel-pulse 1.4s ease-in-out infinite}
+.shelf-skel-grid i:nth-child(2){animation-delay:.15s}
+.shelf-skel-grid i:nth-child(3){animation-delay:.3s}
+.shelf-skel-grid i:nth-child(4){animation-delay:.45s}
+.shelf-skel-grid i:nth-child(5){animation-delay:.6s}
+.shelf-skel-grid i:nth-child(n+6){animation-delay:.75s}
+.shelf-skel-tip{text-align:center;font-size:12px;color:#6e737d;color:var(--ink-soft);margin-top:22px;letter-spacing:.04em}
+html.dark .shelf-skel-hud i{background:rgba(255,255,255,.10)}
+html.dark .shelf-skel-grid i{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border-color:rgba(255,255,255,.08)}
+@keyframes skel-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (max-width:560px){
+  .shelf-skel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:384px;margin:0 auto;padding:6px 12px;box-sizing:border-box}
+  .shelf-skel-grid i{width:100%;height:232px;border-radius:12px}
+}
+@media (prefers-reduced-motion: reduce){ .shelf-skel i{animation:none} }
 </style>
 </head>
 <body class="cards-scope cards-page">
@@ -119,13 +143,20 @@
 </header>
 
 <!-- 体验本体挂载根：js/cards.js 的 CardsCore.mount 往这里注入全部骨架 -->
-<main id="cards-main"></main>
+<main id="cards-main">
+  <!-- 首帧静态骨架：cards.js 就绪后由 mount() 整体替换为卷宗架（慢网先见架子，不空白） -->
+  <div class="shelf-skel" aria-hidden="true">
+    <div class="shelf-skel-hud"><i></i><i></i></div>
+    <div class="shelf-skel-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <p class="shelf-skel-tip" role="status">正在摆出札签补充包…</p>
+</main>
 
 <footer class="site-foot">© 2026 楠屿札记 · 慢慢写，慢慢看</footer>
 
 <script src="js/articles-meta.js?v=20261128a" defer></script>
 <script src="js/markdown-loader.js?v=20261219a" defer></script>
-<script src="js/cards.js?v=20261221a" defer></script>
+<script src="js/cards.js?v=20261222a" defer></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     if (window.CardsCore) {

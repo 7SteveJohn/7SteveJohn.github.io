@@ -29,7 +29,7 @@ const CORE_ESSENTIAL = [
   './js/projects.js?v=20261221a',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261221b',
+  './js/bundles/home.js?v=20261222a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
@@ -41,13 +41,13 @@ const CORE_EXTRAS = [
   './archive.html',
   './gallery.html',
   './cards.html',
-  './css/cards.css?v=20261128a',
+  './css/cards.css?v=20261218a',
   './css/archive.css?v=20261107_v245',
   './css/gallery.css?v=20261107_v245',
-  './js/markdown-loader.js?v=20261128a',
+  './js/markdown-loader.js?v=20261219a',
   './js/bundles/sub.js?v=20261221a',
-  './js/cards.js?v=20261221a',
-  './js/archive.js?v=20261208a',
+  './js/cards.js?v=20261222a',
+  './js/archive.js?v=20261218a',
   './js/gallery.js?v=20261221a'
 ];
 

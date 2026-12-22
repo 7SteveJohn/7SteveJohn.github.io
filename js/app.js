@@ -1701,7 +1701,7 @@ function initBlogCards() {
         addedCss = true;
       }
       const s = document.createElement('script');
-      s.src = 'js/cards.js?v=20261218e';
+      s.src = 'js/cards.js?v=20261222a';
       let settled = false;
       const finish = (ok) => {
         if (settled) return;
@@ -1721,6 +1721,11 @@ function initBlogCards() {
     });
     return loading;
   }
+
+  // 意图预热：指针移入 / 触到 / 聚焦「札签卷宗」就先拉样式与卡片模块，点击时多数已就绪
+  ['pointerenter', 'pointerdown', 'focus'].forEach((ev) => {
+    btnDeck.addEventListener(ev, () => { ensureCards(); }, { passive: true });
+  });
 
   function fallbackToList(reason) {
     console.warn('[blog-cards] 卷宗视图不可用，回落文章列表：' + reason);

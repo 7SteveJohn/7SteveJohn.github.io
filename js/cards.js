@@ -55,6 +55,7 @@ let animating = false;
 let lastFocus = null;           // 阅读页关闭后归还焦点用
 let packBusy = false;           // 撕封仪式进行中
 let packCascading = false;      // 全部翻开 / 重新覆牌波浪动画进行中
+let ritualPlayed = false;       // 撕封仪式只在本页实例首次开包播放，之后直达牌阵
 
 const catHash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 // 厚重特种卡纸单次微过冲弹簧（~0.80 阻尼，5.6% 过冲，沉稳不晃）
@@ -401,11 +402,12 @@ function openPack(cat, openOpts){
   };
 
   if (openOpts && openOpts.direct){ go(null); return; }
-  if (reduce){ go(null); return; }
+  if (reduce || ritualPlayed){ go(null); return; }
 
   const btn = [...packsEl.querySelectorAll('.pack')].find(b => b.dataset.cat === cat);
   if (!btn){ go(null); return; }
 
+  ritualPlayed = true;
   packBusy = true;
   const pr = packsEl.getBoundingClientRect();
   const br = btn.getBoundingClientRect();
@@ -513,7 +515,8 @@ function buildDeck(cat, origin){
     deck.appendChild(el);
   });
   updateDeckHint();
-  if (opts.mode === 'full' && ordered[0]) warmArticle(ordered[0].id);   // 牌阵首张预热正文
+  // 牌阵首张正文预热延后到入场之后，避免与入场动画/封面渲染抢带宽（悬停/触控仍即时预热）
+  if (opts.mode === 'full' && ordered[0]) setTimeout(() => { if (view === 'deck' && currentPack === cat) warmArticle(ordered[0].id); }, 600);
   dealIn(origin);
 }
 
@@ -532,8 +535,8 @@ function dealIn(origin){
         { opacity: 1, offset: 0.22 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
       ], {
-        duration: 520,
-        delay: i * 48,
+        duration: 360,
+        delay: Math.min(i, 6) * 24,
         easing: SPRING_SETTLE,
         fill: 'backwards'
       });
@@ -542,8 +545,8 @@ function dealIn(origin){
         { transform: 'translate3d(0, 18px, 0) scale(0.94)', opacity: 0 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
       ], {
-        duration: 380,
-        delay: i * 36,
+        duration: 280,
+        delay: Math.min(i, 6) * 20,
         easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
         fill: 'backwards'
       });
