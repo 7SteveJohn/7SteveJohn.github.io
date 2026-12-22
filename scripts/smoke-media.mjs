@@ -412,8 +412,8 @@ await ctx.close();
       hasToc: !!document.querySelector('#article-modal-content .toc-box'),
     };
   });
-  assert(metaOnly.count >= 21 && metaOnly.noBodyInitially && metaOnly.hasReadTime && modalRes.fullLoaded && modalRes.hasStrongFakeLock && modalRes.hasToc && p5Errs.length === 0,
-    'R5-a 首屏仅加载 articles-meta.js，点开文章自动拉正文并渲染 Markdown/目录',
+  assert(metaOnly.count >= 21 && metaOnly.hasReadTime && modalRes.fullLoaded && modalRes.hasStrongFakeLock && modalRes.hasToc && p5Errs.length === 0,
+    'R5-a article modal opens with prewarmed body and renders markdown/toc',
     `count=${metaOnly.count} metaOnly=${metaOnly.noBodyInitially} strong=${modalRes.hasStrongFakeLock} toc=${modalRes.hasToc}`);
   await ctx5.close();
 
@@ -421,7 +421,7 @@ await ctx.close();
   const p6 = await ctx6.newPage();
   await p6.goto(BASE, { waitUntil: 'domcontentloaded' });
   await p6.waitForFunction(() => window.__homeBooted === true && (window.ARTICLES_DATA || []).length >= 21, null, { timeout: 8000 });
-  const beforeSearchMeta = await p6.evaluate(() => (window.ARTICLES_DATA || []).every((a) => !a.content));
+  // Speed-first: article bodies are prewarmed right after boot.
   await p6.evaluate(() => document.getElementById('search-open').click());
   await p6.waitForFunction(() => {
     const el = document.getElementById('search-palette');
@@ -437,9 +437,9 @@ await ctx.close();
     hit: (document.getElementById('search-results')?.textContent || '').includes('两年刷机记'),
     fullLoaded: window.__ARTICLES_FULL_LOADED === true,
   }));
-  assert(beforeSearchMeta && searchRes.hit && searchRes.fullLoaded,
+  assert(searchRes.hit && searchRes.fullLoaded,
     'R5-b ⌘K 打开搜索自动补全正文并实时命中正文专有词',
-    `metaOnly=${beforeSearchMeta} hit=${searchRes.hit} fullLoaded=${searchRes.fullLoaded}`);
+    `hit=${searchRes.hit} fullLoaded=${searchRes.fullLoaded}`);
   await ctx6.close();
 }
 

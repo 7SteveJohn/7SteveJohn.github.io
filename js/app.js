@@ -90,9 +90,8 @@ function initExtrasLoader() {
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('#products')) trigger();
   }, { once: true, capture: true, passive: true });
-  // Speed first: load extras right after boot (no save-data downgrade, no wait for load).
-  if (window.requestIdleCallback) window.requestIdleCallback(() => ensure(), { timeout: 800 });
-  else setTimeout(ensure, 150);
+  // Speed first: load extras immediately after boot (no idle wait, no save-data downgrade).
+  ensure();
 }
 
 function initSite() {
@@ -162,26 +161,9 @@ function initSite() {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  // 10. 首屏后空闲静默预取文章正文（省流量 / 2G 跳过），确保随后点文章或 ⌘K 全文检索零等待
-  const scheduleIdleArticles = () => {
-    const c = navigator.connection;
-    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
-    const warmArticles = () => {
-      const conn = navigator.connection;
-      if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
-      if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();   // 渲染器 md 包（约 20KB gz）
-      if (typeof window.ensureArticles === 'function') window.ensureArticles();
-    };
-    setTimeout(() => {
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(warmArticles, { timeout: 2200 });
-      } else {
-        setTimeout(warmArticles, 1700);
-      }
-    }, 1800);
-  };
-  if (document.readyState === 'complete') scheduleIdleArticles();
-  else window.addEventListener('load', scheduleIdleArticles, { once: true });
+  // Speed first: warm markdown renderer and full article bodies right after boot.
+  if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();
+  if (typeof window.ensureArticles === 'function') window.ensureArticles();
 }
 
 // 首屏优先：脚本在首帧绘制后才注入（index.html 异步加载器），此时 DOMContentLoaded 可能已经过去，
@@ -1721,13 +1703,8 @@ function initBlogCards() {
     btnDeck.addEventListener(ev, () => { ensureCards(); }, { passive: true });
   });
 
-  // Speed first: start loading and mounting the hidden deck right after boot.
-  const idleWarmShelf = () => {
-    const run = () => { if (view !== 'deck') mountShelf(); };
-    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 600 });
-    else setTimeout(run, 150);
-  };
-  idleWarmShelf();
+  // Speed first: mount the hidden card shelf immediately (no idle / load wait).
+  mountShelf();
 
   function fallbackToList(reason) {
     console.warn('[blog-cards] 卷宗视图不可用，回落文章列表：' + reason);
@@ -1811,38 +1788,6 @@ function initBlogCards() {
     toc.appendChild(details);
   }
 
-  // 真懒加载 + 轻度空闲预热：#blog 接近视口（1200px）立即挂载；首屏 load 后空闲期轻度预热（省流/2G 跳过），不与首屏/3D/音视频抢道
-  let shelfStarted = false;
-  const startShelfOnce = () => {
-    if (shelfStarted) return;
-    shelfStarted = true;
-    io.disconnect();
-    if (view === 'deck') mountShelf();
-  };
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) {
-      startShelfOnce();
-    }
-  }, { rootMargin: '1200px 0px' });
-  const scheduleIdleShelf = () => {
-    const c = navigator.connection;
-    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
-    setTimeout(() => {
-      const conn = navigator.connection;
-      if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(() => startShelfOnce(), { timeout: 2000 });
-      } else {
-        setTimeout(startShelfOnce, 1500);
-      }
-    }, 1500);
-  };
-  if (document.readyState === 'complete') {
-    scheduleIdleShelf();
-  } else {
-    window.addEventListener('load', scheduleIdleShelf, { once: true });
-  }
-  io.observe(sec);
 
   setView(view);
 }
