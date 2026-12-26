@@ -736,7 +736,4 @@
   })();
 
   restore();
-
-  // Speed first: prebuffer the first track as soon as extras loads (no autoplay, no listening record).
-  prime();
 })();

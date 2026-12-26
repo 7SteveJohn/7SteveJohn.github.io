@@ -76,7 +76,6 @@
   let mode = null;              // 'full' | 'lite'；null = 交给哨兵判定
   if (forced) mode = 'full';
   else if (saved === 'lite' || read(REMEMBER) === '1') mode = 'lite';
-  else if (isSoftwareRenderer()) mode = 'lite';
 
   // ---- 3. 壁纸：本次会话固定一张，失败顺延，全失败走渐变 ----
   const list = (Array.isArray(CFG.wallpapers) && CFG.wallpapers.length)
@@ -134,7 +133,18 @@
   // 浅色主题下 #site-wallpaper 被 CSS 隐藏（display:none），先不下载壁纸；切到深色再加载。
   // 省掉默认浅色访客的一次整图请求（wallpaper.webp 十几 KB），弱网不再和首屏/封面抢带宽。
   function startWallpaper() {
+    if (mode === null && isCachedSoftwareRenderer()) mode = 'lite';
     tryLoad(start);
+  }
+  if (!forced && mode !== 'lite') {
+    window.addEventListener('sj-gl-tier', (ev) => {
+      if (ev.detail !== 'sw' && ev.detail !== 'none') return;
+      mode = 'lite';
+      if (root.classList.contains('has-wallpaper')) {
+        apply('lite');
+        publish('lite');
+      }
+    });
   }
   if (root.classList.contains('dark')) {
     startWallpaper();
@@ -147,14 +157,12 @@
     watchDark.observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // 软件渲染判定：拿 WebGL 的 unmasked renderer 字符串
-  function isSoftwareRenderer() {
+  // 软件渲染判定：仅读取会话缓存，不在 core.js 启动期主动创建 WebGL 上下文（避免深色冷启动冻结 GPU 进程 457ms）；
+  // 实际探测由空闲片的 js/cosmos/main.js 完成后通过 sj-gl-tier 事件回传，无 3D 页面由帧率哨兵 sentinel() 兜底
+  function isCachedSoftwareRenderer() {
     try {
-      const gl = document.createElement('canvas').getContext('webgl');
-      if (!gl) return true;                            // 连 WebGL 都没有，按弱机处理
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
-      return /swiftshader|llvmpipe|software|basic render|microsoft basic|mesa offscreen/i.test(name);
+      const cached = sessionStorage.getItem('sj.gl-tier');
+      return cached === 'sw' || cached === 'none';
     } catch (e) {
       return false;
     }

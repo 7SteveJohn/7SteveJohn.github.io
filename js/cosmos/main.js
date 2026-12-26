@@ -19,23 +19,42 @@ function fallback2d() {
   document.body.appendChild(s);
 }
 
-function webglOK() {
+// 单次 WebGL 能力与软渲染探测：优先命中会话缓存，未命中仅创建 1 次临时上下文并立即释放
+function probeWebGL() {
+  try {
+    const cached = sessionStorage.getItem('sj.gl-tier');
+    if (cached === 'hw' || cached === 'sw' || cached === 'none') return cached;
+  } catch (e) {}
+  let tier = 'none';
+  let gl = null;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch (e) { return false; }
+    gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (gl) {
+      tier = 'hw';
+      try {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+        if (/swiftshader|llvmpipe|software|basic render|microsoft basic|mesa offscreen|angle \(software/i.test(renderer)) {
+          tier = 'sw';
+        }
+      } catch (e) {}
+    }
+  } catch (e) {
+    tier = 'none';
+  } finally {
+    try {
+      if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch (e) {}
+  }
+  try { sessionStorage.setItem('sj.gl-tier', tier); } catch (e) {}
+  return tier;
 }
 
-// 软渲染 WebGL 检测：X5 等内置浏览器经常只给 SwiftShader——能建 context 不代表跑得动全屏 shader
-function softwareGL() {
+function notifyGlTier(tier) {
   try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
-    if (!gl) return true;
-    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
-    return /swiftshader|software|llvmpipe|angle \(software/i.test(renderer);
-  } catch (e) { return true; }
+    window.dispatchEvent(new CustomEvent('sj-gl-tier', { detail: tier }));
+  } catch (e) {}
 }
 
 // 微信（MicroMessenger）/ QQ（MQQBrowser）内置浏览器：内核版本滞后 + 低端机占比高
@@ -46,14 +65,18 @@ function inBundledBrowser() {
 // 显示设置面板的「推理场」开关（sj.cosmos === 'off'）：只留 .cosmos-veil 暗角兜底，不加载任何引擎
 const cosmosOff = (() => { try { return localStorage.getItem('sj.cosmos') === 'off'; } catch (e) { return false; } })();
 
-if (cosmosOff) {
-  window.__COSMOS_TIER = 'static';
-} else if (inBundledBrowser() || softwareGL()) {
+if (cosmosOff || inBundledBrowser()) {
   window.__COSMOS_TIER = 'static';   // 静态暗角档：不加载任何背景引擎
-} else if (!webglOK() || isMobile) {
-  window.__COSMOS_TIER = 'lite';
-  fallback2d();
 } else {
-  window.__COSMOS_TIER = 'full';
-  import('./main3d.js').catch(() => fallback2d());   // 3D 模块加载失败也回 2D
+  const glTier = probeWebGL();
+  notifyGlTier(glTier);
+  if (glTier === 'sw') {
+    window.__COSMOS_TIER = 'static';
+  } else if (glTier === 'none' || isMobile) {
+    window.__COSMOS_TIER = 'lite';
+    fallback2d();
+  } else {
+    window.__COSMOS_TIER = 'full';
+    import('./main3d.js').catch(() => fallback2d());   // 3D 模块加载失败也回 2D
+  }
 }

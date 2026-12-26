@@ -11,10 +11,10 @@
 (function () {
   'use strict';
 
-  // Speed-first video warm:
-  // 1. initial HTML keeps preload=none until scripts run;
-  // 2. idle after boot warms every clip to preload=auto (no save-data downgrade);
-  // 3. hover/touch/focus/visible still call warm() as early triggers.
+  // 按需视频预热（首屏零媒体抢跑）：
+  // 1. 初始 HTML 与启动阶段保持 preload=none；
+  // 2. 悬停/触控/聚焦立即 warm(v)，或视口停留 320ms 自动 warm(v)；
+  // 3. 开始滚动后挂载近屏 600px metadata 预加载。
   let metaScheduled = false;
 
   function promoteMetadata(v) {
@@ -206,9 +206,6 @@
     });
 
     scheduleVisibleWarm();
-
-    // Speed first: silently warm every intro clip as soon as extras loads (no save-data downgrade).
-    document.querySelectorAll('#products video.cover-video').forEach((v) => warm(v));
 
     // 只在用户开始浏览（滚动）后再挂近屏 metadata 预加载：首屏零带宽消耗
     const arm = () => scheduleMetadata();

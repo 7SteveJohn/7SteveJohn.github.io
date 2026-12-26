@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v334';        // 2026-12-26 修复札签样式挂载与重试
+const CACHE = 'sevenjohn-v335';        // 2026-12-26 冷加载性能优化：消除同步 WebGL 阻塞与首屏媒体抢跑
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
@@ -28,8 +28,8 @@ const CORE_ESSENTIAL = [
   './assets/vendor/lucide.min.js',
   './js/projects.js?v=20261221a',
   './js/articles-meta.js?v=20261128a',
-  './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261226a',
+  './js/bundles/core.js?v=20261226b',
+  './js/bundles/home.js?v=20261226b',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
@@ -45,7 +45,7 @@ const CORE_EXTRAS = [
   './css/archive.css?v=20261107_v245',
   './css/gallery.css?v=20261107_v245',
   './js/markdown-loader.js?v=20261219a',
-  './js/bundles/extras.js?v=20261223a',
+  './js/bundles/extras.js?v=20261226b',
   './js/bundles/md.js?v=20261219a',
   './js/articles.js?v=20261128a',
   './js/bundles/sub.js?v=20261221a',

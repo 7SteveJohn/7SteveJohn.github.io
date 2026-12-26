@@ -32,7 +32,7 @@ function ensureHighlight(root) {
    首屏只保导航、文章列表、卷宗入口可用；滚动、点击前先按需拉 extras，
    空闲时再预载（省流量/2G 跳过），首次点击/快捷键不落空。
    ============================================================ */
-const EXTRAS_SRC = 'js/bundles/extras.js?v=20261223a';
+const EXTRAS_SRC = 'js/bundles/extras.js?v=20261226b';
 let extrasPromise = null;
 let extrasReady = false;
 let extrasClickPending = false;
@@ -86,12 +86,26 @@ function initExtrasLoader() {
   const trigger = () => { ensure(); };
   window.addEventListener('wheel', trigger, { once: true, passive: true });
   window.addEventListener('touchmove', trigger, { once: true, passive: true });
-  window.addEventListener('scroll', () => { if (window.scrollY > 40) trigger(); }, { once: true, passive: true });
+  const onScrollExtras = () => {
+    if (window.scrollY > 40) {
+      window.removeEventListener('scroll', onScrollExtras);
+      trigger();
+    }
+  };
+  window.addEventListener('scroll', onScrollExtras, { passive: true });
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('#products')) trigger();
   }, { once: true, capture: true, passive: true });
-  // Speed first: load extras immediately after boot (no idle wait, no save-data downgrade).
-  ensure();
+  // 无交互时延后至 window.load 后的空闲片加载，避免与首屏渲染和交互争抢主线程与带宽
+  const scheduleIdleExtras = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => ensure(), { timeout: 1200 });
+    } else {
+      setTimeout(ensure, 400);
+    }
+  };
+  if (document.readyState === 'complete') scheduleIdleExtras();
+  else window.addEventListener('load', scheduleIdleExtras, { once: true });
 }
 
 function initSite() {
@@ -156,14 +170,31 @@ function initSite() {
     window.lucide.createIcons();
   }
 
-  // 9. Service Worker 离线缓存（仅安全上下文且非 file:// 环境生效）
+  // 9. Service Worker 离线缓存（仅安全上下文且非 file:// 环境生效），延后至 load 后 1500ms 避免争抢首屏连接
+  const scheduleAfterLoad = (delay, fn) => {
+    const start = () => setTimeout(fn, delay);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+  };
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    scheduleAfterLoad(1500, () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
   }
 
-  // Speed first: warm markdown renderer and full article bodies right after boot.
-  if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();
-  if (typeof window.ensureArticles === 'function') window.ensureArticles();
+  // 空闲预热 Markdown 渲染器与全文库（省流量或 2G 网络跳过，点击文章/打开搜索时仍按需拉取）
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const lowBandwidth = Boolean(conn && (conn.saveData || /(^|-)2g$/i.test(conn.effectiveType || '')));
+  if (!lowBandwidth) {
+    scheduleAfterLoad(2500, () => {
+      const warmData = () => {
+        if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();
+        if (typeof window.ensureArticles === 'function') window.ensureArticles();
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(warmData, { timeout: 2500 });
+      else warmData();
+    });
+  }
 }
 
 // 首屏优先：脚本在首帧绘制后才注入（index.html 异步加载器），此时 DOMContentLoaded 可能已经过去，
@@ -1872,8 +1903,38 @@ function initBlogCards() {
     });
   }
 
-  // Speed first: mount the hidden card shelf immediately (no idle / load wait).
-  mountShelf({ silent: view !== 'deck' });
+  let shelfPrewarmed = false;
+  function prewarmShelf() {
+    if (shelfPrewarmed || view === 'deck') return;
+    shelfPrewarmed = true;
+    mountShelf({ silent: true });
+  }
+  if (view === 'deck') {
+    mountShelf({ silent: false });
+  } else {
+    let shelfObserver = null;
+    if ('IntersectionObserver' in window) {
+      shelfObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((en) => en.isIntersecting)) return;
+        shelfObserver.disconnect();
+        shelfObserver = null;
+        prewarmShelf();
+      }, { rootMargin: '900px 0px' });
+      shelfObserver.observe(sec);
+    }
+    const scheduleShelfWarm = () => {
+      setTimeout(() => {
+        const run = () => {
+          if (shelfObserver) { shelfObserver.disconnect(); shelfObserver = null; }
+          prewarmShelf();
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
+        else run();
+      }, 1800);
+    };
+    if (document.readyState === 'complete') scheduleShelfWarm();
+    else window.addEventListener('load', scheduleShelfWarm, { once: true });
+  }
 
   function openPackInline(cat) {
     setView('deck');
