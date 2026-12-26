@@ -1661,40 +1661,145 @@ function initBlogCards() {
     });
   }
 
-  let loading = null;
-  function ensureCards() {
-    if (window.CardsCore) return Promise.resolve(true);
-    if (loading) return loading;
-    loading = new Promise((resolve) => {
-      const cssHref = 'css/cards.css?v=20261218a';
-      let css = document.querySelector(`link[href="${cssHref}"]`);
-      let addedCss = false;
-      if (!css) {
-        css = document.createElement('link');
-        css.rel = 'stylesheet';
-        css.href = cssHref;
-        document.head.appendChild(css);
-        addedCss = true;
-      }
-      const s = document.createElement('script');
-      s.src = 'js/cards.js?v=20261222a';
+  const CARDS_CSS_HREF = 'css/cards.css?v=20261218a';
+  const CARDS_JS_SRC = 'js/cards.js?v=20261222a';
+  const CARDS_LOAD_TIMEOUT = 10000;
+  const CARDS_RETRY_DELAY = 400;
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function getCardsStylesheet() {
+    return document.querySelector(`link[rel="stylesheet"][href="${CARDS_CSS_HREF}"]`)
+      || document.querySelector(`link[rel="stylesheet"][href^="${CARDS_CSS_HREF}&"]`);
+  }
+
+  function hasUsableCssSheet(link) {
+    if (!link || !link.sheet) return false;
+    try {
+      return link.sheet.cssRules.length > 0;
+    } catch (_) {
+      return Boolean(link.sheet);
+    }
+  }
+
+  function isCardsCssReady(link = getCardsStylesheet()) {
+    if (!link) return false;
+    return link.dataset.cardsCssLoaded === '1' || hasUsableCssSheet(link);
+  }
+
+  function loadCardsCssOnce(href = CARDS_CSS_HREF) {
+    const existing = getCardsStylesheet();
+    if (isCardsCssReady(existing)) return Promise.resolve({ ok: true, timedOut: false });
+    // 清理未就绪的残留 stylesheet 节点，避免失效节点阻断后续重试
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    return new Promise((resolve) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
       let settled = false;
-      const finish = (ok) => {
+      const finish = (ok, timedOut = false) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        if (!ok) {
-          if (s.parentNode) s.parentNode.removeChild(s);
-          if (addedCss && css.parentNode) css.parentNode.removeChild(css);
-          loading = null;
-        }
-        resolve(ok);
+        link.onload = null;
+        link.onerror = null;
+        if (!ok && link.parentNode) link.parentNode.removeChild(link);
+        resolve({ ok, timedOut });
       };
-      const timer = setTimeout(() => finish(false), 10000);
+      const timer = setTimeout(() => finish(false, true), CARDS_LOAD_TIMEOUT);
+      link.onload = () => {
+        const ready = hasUsableCssSheet(link);
+        if (ready) link.dataset.cardsCssLoaded = '1';
+        finish(ready);
+      };
+      link.onerror = () => finish(false);
+      document.head.appendChild(link);
+      // 兼容缓存命中时同步生效
+      if (isCardsCssReady(link)) {
+        if (hasUsableCssSheet(link)) link.dataset.cardsCssLoaded = '1';
+        finish(true);
+      }
+    });
+  }
+
+  let cssLoading = null;
+  let cssRetrySeq = 0;
+  let cssLastTimedOut = false;
+  function loadCardsCss() {
+    if (isCardsCssReady()) return Promise.resolve(true);
+    if (cssLoading) return cssLoading;
+    cssLoading = (async () => {
+      try {
+        // 若此前发生挂起超时，附带 retry 参数绕开浏览器仍在飞的同 URL preload/fetch 请求
+        const firstBust = cssLastTimedOut;
+        const first = await loadCardsCssOnce(firstBust ? `${CARDS_CSS_HREF}&retry=${++cssRetrySeq}` : CARDS_CSS_HREF);
+        if (first.ok) { cssLastTimedOut = false; return true; }
+        const retryBust = firstBust || first.timedOut;
+        cssLastTimedOut = retryBust;
+        await wait(CARDS_RETRY_DELAY);
+        const second = await loadCardsCssOnce(retryBust ? `${CARDS_CSS_HREF}&retry=${++cssRetrySeq}` : CARDS_CSS_HREF);
+        cssLastTimedOut = second.ok ? false : (retryBust || second.timedOut);
+        return second.ok;
+      } finally {
+        cssLoading = null;
+      }
+    })();
+    return cssLoading;
+  }
+
+  function loadCardsScriptOnce(src = CARDS_JS_SRC) {
+    if (window.CardsCore) return Promise.resolve({ ok: true, timedOut: false });
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = src;
+      let settled = false;
+      const finish = (ok, timedOut = false) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        s.onload = null;
+        s.onerror = null;
+        if (!ok && s.parentNode) s.parentNode.removeChild(s);
+        resolve({ ok, timedOut });
+      };
+      const timer = setTimeout(() => finish(false, true), CARDS_LOAD_TIMEOUT);
       s.onload = () => finish(!!window.CardsCore);
       s.onerror = () => finish(false);
       document.head.appendChild(s);
     });
+  }
+
+  let jsLoading = null;
+  let jsRetrySeq = 0;
+  let jsLastTimedOut = false;
+  function loadCardsScript() {
+    if (window.CardsCore) return Promise.resolve(true);
+    if (jsLoading) return jsLoading;
+    jsLoading = (async () => {
+      try {
+        const firstBust = jsLastTimedOut;
+        const first = await loadCardsScriptOnce(firstBust ? `${CARDS_JS_SRC}&retry=${++jsRetrySeq}` : CARDS_JS_SRC);
+        if (first.ok) { jsLastTimedOut = false; return true; }
+        const retryBust = firstBust || first.timedOut;
+        jsLastTimedOut = retryBust;
+        await wait(CARDS_RETRY_DELAY);
+        const second = await loadCardsScriptOnce(retryBust ? `${CARDS_JS_SRC}&retry=${++jsRetrySeq}` : CARDS_JS_SRC);
+        jsLastTimedOut = second.ok ? false : (retryBust || second.timedOut);
+        return second.ok;
+      } finally {
+        jsLoading = null;
+      }
+    })();
+    return jsLoading;
+  }
+
+  let loading = null;
+  function ensureCards() {
+    if (window.CardsCore && isCardsCssReady()) return Promise.resolve(true);
+    if (loading) return loading;
+    loading = Promise.all([loadCardsCss(), loadCardsScript()])
+      .then(([cssOk, jsOk]) => Boolean(cssOk && jsOk && window.CardsCore && isCardsCssReady()))
+      .finally(() => { loading = null; });
     return loading;
   }
 
@@ -1703,22 +1808,49 @@ function initBlogCards() {
     btnDeck.addEventListener(ev, () => { ensureCards(); }, { passive: true });
   });
 
-  // Speed first: mount the hidden card shelf immediately (no idle / load wait).
-  mountShelf();
+  let inlineInst = null;
+  const handledFailedLoads = new WeakSet();
+
+  function clearShelfWrap() {
+    if (inlineInst && typeof inlineInst.destroy === 'function') {
+      inlineInst.destroy();
+    }
+    inlineInst = null;
+    delete wrap.dataset.cardsMounted;
+    wrap.innerHTML = '';
+  }
 
   function fallbackToList(reason) {
     console.warn('[blog-cards] 卷宗视图不可用，回落文章列表：' + reason);
-    btnDeck.hidden = true;
+    if (!inlineInst && !(window.ARTICLES_DATA && window.ARTICLES_DATA.length)) {
+      btnDeck.hidden = true;
+    }
     setView('list');
+    if (typeof showToast === 'function') {
+      showToast('札签卷宗加载失败，请稍后重试');
+    }
   }
 
-  let inlineInst = null;
-  function mountShelf() {
+  function mountShelf(opts = {}) {
+    const silent = Boolean(opts.silent);
     if (!window.CardsCore && !wrap.dataset.cardsMounted && !wrap.children.length) {
       wrap.innerHTML = '<p class="text-xs font-mono text-[#86868b] py-10 text-center">正在展开札签卷宗…</p>';
     }
-    return ensureCards().then((ok) => {
-      if (!ok) { wrap.innerHTML = ''; fallbackToList('cards.js 加载失败'); return null; }
+    const req = ensureCards();
+    return req.then((ok) => {
+      if (!ok) {
+        const reason = !isCardsCssReady() ? 'cards.css 加载失败' : 'cards.js 加载失败';
+        clearShelfWrap();
+        if (view !== 'deck') {
+          console.warn('[blog-cards] ' + (silent ? '预热未就绪，稍后点击时将重试：' : '已切回列表，暂不提示失败：') + reason);
+          return null;
+        }
+        if (!handledFailedLoads.has(req)) {
+          handledFailedLoads.add(req);
+          fallbackToList(reason);
+        }
+        return null;
+      }
       if (!wrap.dataset.cardsMounted) {
         inlineInst = window.CardsCore.mount(wrap, {
           mode: 'inline',
@@ -1726,11 +1858,22 @@ function initBlogCards() {
             if (art && art.id) openArticleModal(art.id);
           },
         });
-        if (!inlineInst) { fallbackToList('文章数据为空'); return null; }
+        if (!inlineInst) {
+          clearShelfWrap();
+          if (view !== 'deck') {
+            console.warn('[blog-cards] ' + (silent ? '预热跳过：' : '已切回列表，跳过挂载：') + '文章数据为空');
+            return null;
+          }
+          fallbackToList('文章数据为空');
+          return null;
+        }
       }
       return inlineInst;
     });
   }
+
+  // Speed first: mount the hidden card shelf immediately (no idle / load wait).
+  mountShelf({ silent: view !== 'deck' });
 
   function openPackInline(cat) {
     setView('deck');

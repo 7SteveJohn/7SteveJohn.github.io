@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v333';        // 2026-12-19 灵叠 Stacky 升级 v1.0.5（介绍文案与宣传视频）
+const CACHE = 'sevenjohn-v334';        // 2026-12-26 修复札签样式挂载与重试
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
@@ -29,7 +29,7 @@ const CORE_ESSENTIAL = [
   './js/projects.js?v=20261221a',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261128a',
-  './js/bundles/home.js?v=20261223b',
+  './js/bundles/home.js?v=20261226a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
