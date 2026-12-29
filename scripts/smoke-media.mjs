@@ -44,8 +44,8 @@ await pg.waitForTimeout(4000);   // 等 SW 安装/激活 + 256KB 起播预热完
 
 /* R1-a：没点播放 → 只有预热切片，没有全曲 */
 {
-  const warm = await hasExact(pg, 'attention.mp3?sjwarm=1');
-  const full = await hasExact(pg, 'attention.mp3');
+  const warm = await hasExact(pg, 'attention.m4a?sjwarm=1');
+  const full = await hasExact(pg, 'attention.m4a');
   const fullNoQuery = await cacheKeys(pg, 'music/attention');
   // 核心保证 = full=false（未点播放绝不下载全曲）。warm 切片缺席有两种情况：
   // ① 真异常；② 本机 IDM 劫持了 Range 请求返回 204 空响应（SW 的 got=0 守卫正确拒绝入库）——
@@ -85,22 +85,22 @@ let playMs = -1;
    未入库时验证两件事：① 空响应确实没污染缓存（防御成立）；② 磁盘直灌后离线可播（用户价值）。 */
 {
   let full = false;
-  for (let i = 0; i < 24 && !full; i++) { full = await hasExact(pg, '/attention.mp3'); if (!full) await pg.waitForTimeout(500); }
+  for (let i = 0; i < 24 && !full; i++) { full = await hasExact(pg, '/attention.m4a'); if (!full) await pg.waitForTimeout(500); }
   let hijacked = false;
   if (full) {
     ok('R1-c 真实播放后全曲入库（二次秒开 + 离线可播）', 'prefetch 通道正常（网络未被劫持）');
   } else {
     hijacked = true;
     const keys = await cacheKeys(pg, 'music/attention');
-    const garbage = keys.some((u) => u.endsWith('/attention.mp3'));
+    const garbage = keys.some((u) => u.endsWith('/attention.m4a'));
     (garbage ? bad : ok)('R1-c-i 劫持防御：204 空响应未污染缓存', 'music/attention 键=' + keys.length);
     try {
-      const b64 = fs.readFileSync('D:/HTML/music/attention.mp3').toString('base64');
+      const b64 = fs.readFileSync('D:/HTML/music/attention.m4a').toString('base64');
       await pg.evaluate(async ({ b64, name }) => {
         const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
         const cache = await caches.open(name);
-        await cache.put(location.origin + '/music/attention.mp3', new Response(bytes, { headers: { 'Content-Type': 'audio/mpeg' } }));
-        return (await cache.match(location.origin + '/music/attention.mp3')) !== null;
+        await cache.put(location.origin + '/music/attention.m4a', new Response(bytes, { headers: { 'Content-Type': 'audio/mp4' } }));
+        return (await cache.match(location.origin + '/music/attention.m4a')) !== null;
       }, { b64, name: CACHE_NAME });
       ok('R1-c-ii 全曲入库（磁盘直灌，模拟未被劫持环境）', '后续用它验证离线可播');
     } catch (e) {
@@ -353,11 +353,11 @@ await ctx.close();
   await p3.waitForTimeout(3000);
   // 磁盘直灌全曲（绕过本机 IDM 劫持；干净网络下这一步由 prefetch-media 自然完成）
   try {
-    const b64 = fs.readFileSync('D:/HTML/music/attention.mp3').toString('base64');
+    const b64 = fs.readFileSync('D:/HTML/music/attention.m4a').toString('base64');
     await p3.evaluate(async ({ b64, name }) => {
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const cache = await caches.open(name);
-      await cache.put(location.origin + '/music/attention.mp3', new Response(bytes, { headers: { 'Content-Type': 'audio/mpeg' } }));
+      await cache.put(location.origin + '/music/attention.m4a', new Response(bytes, { headers: { 'Content-Type': 'audio/mp4' } }));
     }, { b64, name: CACHE_NAME });
   } catch (e) { console.log('      [seed err]', String(e).slice(0, 80)); }
   const cdp3 = await p3.context().newCDPSession(p3);
