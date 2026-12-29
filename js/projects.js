@@ -32,7 +32,7 @@ window.PROJECTS_DATA = [
     categoryName: "桌面应用",
     description: "记不清文件放哪儿时用它：用大白话或按时间、大小、格式点选条件，就能在本机索引里秒搜文件、搜图（首次需下载约 182 MB 模型）和知识库；整理先出方案，勾选后才执行，整批可撤销。索引与文件均留本机，可选接云端模型（Key 经系统 DPAPI 本机加密）。",
     tags: ["四库独立存储", "大白话组合筛选", "本地知识库研读", "方案预览 / 一键撤销"],
-    articleId: "filebutler-local-rag",
+    articleId: "filebutler-v2-rust-refactor",
     image: "assets/images/cover-filebutler.webp?v=20261219",
     demoUrl: "https://github.com/7SteveJohn/FileButler/releases",
     githubUrl: "https://github.com/7SteveJohn/FileButler",

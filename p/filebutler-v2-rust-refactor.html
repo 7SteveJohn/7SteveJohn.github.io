@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离 | 楠屿札记</title>
+
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f8fafc" />
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var isDark = false;
+      try {
+        if (localStorage.getItem('sj.theme-v6') !== 'daylight-v1') {
+          localStorage.removeItem('sj.theme');
+          localStorage.setItem('sj.theme-v6', 'daylight-v1');
+        }
+        isDark = localStorage.getItem('sj.theme') === 'dark';
+      } catch (e) {}
+      root.classList.toggle('dark', isDark);
+      var m = document.querySelector('meta[name="color-scheme"]');
+      if (m) m.content = isDark ? 'dark' : 'light';
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = isDark ? '#060911' : '#f8fafc';
+    })();
+  </script>
+
+  <meta name="description" content="记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。" />
+  <link rel="canonical" href="https://7stevejohn.loc.cc/p/filebutler-v2-rust-refactor.html" />
+
+  <!-- Open Graph / Twitter Card -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="楠屿札记" />
+  <meta property="og:title" content="FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离" />
+  <meta property="og:description" content="记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。" />
+  <meta property="og:url" content="https://7stevejohn.loc.cc/p/filebutler-v2-rust-refactor.html" />
+  <meta property="og:image" content="https://7stevejohn.loc.cc/og-image.png" />
+  <meta property="article:published_time" content="2026-12-29" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离" />
+  <meta name="twitter:description" content="记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。" />
+  <meta name="twitter:image" content="https://7stevejohn.loc.cc/og-image.png" />
+
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Cpath d='M14 2H44L62 20V50A12 12 0 0 1 50 62H14A12 12 0 0 1 2 50V14A12 12 0 0 1 14 2Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='64' height='64' fill='%23131824'/%3E%3Cpath d='M44 2V14A6 6 0 0 0 50 20H62Z' fill='%2338bdf8'/%3E%3C/g%3E%3Cpath d='M14 2H44L62 20V50A12 12 0 0 1 50 62H14A12 12 0 0 1 2 50V14A12 12 0 0 1 14 2Z' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='2'/%3E%3Cpath d='M40.5 21H26C21.5 21 18.8 23.6 18.8 27C18.8 30.5 21.6 32.3 26 33.1L34 34.5C38.5 35.3 41.2 37.3 41.2 41C41.2 44.6 38.2 47.2 33.2 47.2H19.5' fill='none' stroke='%23f8fafc' stroke-width='6.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.json" />
+
+  <link rel="stylesheet" href="../css/post.min.css?v=20261218a" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离",
+  "description": "记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。",
+  "datePublished": "2026-12-29",
+  "dateModified": "2026-12-29",
+  "articleSection": "架构设计",
+  "keywords": "Rust, Tauri, SQLite, USearch, 架构设计, FileButler",
+  "inLanguage": "zh-CN",
+  "url": "https://7stevejohn.loc.cc/p/filebutler-v2-rust-refactor.html",
+  "image": "https://7stevejohn.loc.cc/og-image.png",
+  "author": {
+    "@type": "Person",
+    "name": "SevenJohn",
+    "url": "https://7stevejohn.loc.cc/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "楠屿札记",
+    "url": "https://7stevejohn.loc.cc/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://7stevejohn.loc.cc/p/filebutler-v2-rust-refactor.html"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "楠屿札记",
+      "item": "https://7stevejohn.loc.cc/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "归档",
+      "item": "https://7stevejohn.loc.cc/archive.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离",
+      "item": "https://7stevejohn.loc.cc/p/filebutler-v2-rust-refactor.html"
+    }
+  ]
+}
+  </script>
+
+  <style>
+    .post-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      color: #1d1d1f;
+    }
+    .dark .post-shell {
+      background: #060911;
+      color: #f1f5f9;
+    }
+    .post-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .dark .post-bar {
+      background: rgba(6, 9, 17, 0.86);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+    .post-bar-in {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 3.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .post-brand {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .dark .post-brand { color: #f8fafc; }
+    .post-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-size: 0.75rem;
+    }
+    .post-nav-link {
+      color: #475569;
+      text-decoration: none;
+      padding: 0.3rem 0.55rem;
+      border-radius: 9999px;
+      transition: color 0.18s ease, background-color 0.18s ease;
+      white-space: nowrap;
+    }
+    .post-nav-link:hover {
+      color: #0f172a;
+      background: rgba(15, 23, 42, 0.06);
+    }
+    .dark .post-nav-link { color: #94a3b8; }
+    .dark .post-nav-link:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .post-bgm-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #ffffff;
+      background: #0369a1;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+    }
+    .post-bgm-cta:hover { opacity: 0.92; transform: translateY(-1px); }
+    .dark .post-bgm-cta {
+      color: #06121f;
+      background: #38bdf8;
+    }
+    .post-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: transparent;
+      color: #334155;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .post-theme-btn:hover { background: rgba(15, 23, 42, 0.06); color: #0f172a; }
+    .dark .post-theme-btn {
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+    }
+    .dark .post-theme-btn:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+    .post-main {
+      flex: 1;
+      width: 100%;
+      max-width: 50rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .post-article {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 1.25rem;
+      padding: 2rem 1.5rem 2.25rem;
+      box-shadow: 0 10px 32px -16px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 640px) {
+      .post-article { padding: 2.75rem 3rem 3rem; }
+    }
+    .dark .post-article {
+      background: #0f1522;
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+    }
+    .post-head {
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .post-head { border-bottom-color: rgba(255, 255, 255, 0.1); }
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #475569;
+      margin-bottom: 0.85rem;
+    }
+    .dark .post-meta { color: #94a3b8; }
+    .post-cat {
+      padding: 0.15rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      color: #0369a1;
+      background: rgba(3, 105, 161, 0.1);
+    }
+    .dark .post-cat {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .post-title {
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+      margin: 0;
+    }
+    .dark .post-title { color: #f8fafc; }
+    .post-summary {
+      margin-top: 0.9rem;
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #475569;
+    }
+    .dark .post-summary { color: #cbd5e1; }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1rem;
+    }
+    .post-tag {
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 0.15rem 0.55rem;
+      border-radius: 0.375rem;
+      color: #334155;
+      background: rgba(15, 23, 42, 0.05);
+    }
+    .dark .post-tag {
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .post-cover {
+      margin: 0 0 1.75rem;
+      border-radius: 0.875rem;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(15, 23, 42, 0.03);
+      aspect-ratio: 16 / 9;
+      max-height: 20rem;
+    }
+    .dark .post-cover {
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .post-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .post-article .markdown-body {
+      color: #1d1d1f;
+    }
+    /* 目录锚点跳转：给标题留出 sticky 顶栏的高度 */
+    .post-article .markdown-body h2,
+    .post-article .markdown-body h3 {
+      scroll-margin-top: 4.5rem;
+    }
+    .dark .post-article .markdown-body {
+      color: #e2e8f0;
+    }
+    .post-article .markdown-body pre {
+      padding: 1rem 1.1rem;
+    }
+    .post-article .markdown-body pre code {
+      color: #e6edf3;
+    }
+    .post-article .markdown-body blockquote {
+      color: #475569;
+    }
+    .dark .post-article .markdown-body blockquote {
+      color: #cbd5e1;
+    }
+    .post-article .markdown-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .post-pager {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 600px) {
+      .post-pager { grid-template-columns: 1fr; }
+      .post-bgm-cta span.cta-extra { display: none; }
+    }
+    .post-pager-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 0.875rem;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .post-pager-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .dark .post-pager-card {
+      background: #0f1522;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .post-pager-next { text-align: right; }
+    .post-pager-k {
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--accent);
+    }
+    .post-pager-v {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+    .dark .post-pager-v { color: #f1f5f9; }
+    .post-foot {
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 2rem 1.25rem;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+    .dark .post-foot {
+      border-top-color: rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+    }
+    .post-foot-in {
+      max-width: 50rem;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .post-foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+    }
+    .post-foot-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .post-foot-links a:hover { color: var(--accent); }
+  </style>
+</head>
+<body class="post-shell antialiased">
+  <a href="#main-content" class="skip-link">跳到主要内容</a>
+  <header class="post-bar">
+    <div class="post-bar-in">
+      <a href="../index.html" class="post-brand">楠屿札记</a>
+      <nav aria-label="文章页导航" class="post-nav">
+        <a href="../index.html?post=filebutler-v2-rust-refactor" class="post-bgm-cta" title="回到首页弹窗阅读，支持背景音乐与站内翻章">
+          <span>回首页阅读<span class="cta-extra">（含 BGM）</span></span>
+        </a>
+        <a href="../archive.html" class="post-nav-link">归档</a>
+        <button id="theme-toggle" type="button" class="post-theme-btn" aria-label="切换明暗模式" title="切换晨曦/极夜模式">
+          <svg class="post-ico post-ico-on-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="post-ico post-ico-on-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="post-main">
+    <article class="post-article">
+      <header class="post-head">
+        <div class="post-meta">
+          <span class="post-cat">架构设计</span>
+          <time datetime="2026-12-29">2026-12-29</time>
+          <span aria-hidden="true">·</span>
+          <span>9 分钟</span>
+        </div>
+        <h1 class="post-title">FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离</h1>
+        <p class="post-summary">记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。</p>
+        <div class="post-tags"><span class="post-tag">#Rust</span><span class="post-tag">#Tauri</span><span class="post-tag">#SQLite</span><span class="post-tag">#USearch</span><span class="post-tag">#架构设计</span><span class="post-tag">#FileButler</span></div>
+      </header>
+      <figure class="post-cover"><img src="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 640 360%22 width%3D%22640%22 height%3D%22360%22%3E%0A  %3Cdefs%3E%0A    %3ClinearGradient id%3D%22bg%22 x1%3D%220%25%22 y1%3D%220%25%22 x2%3D%22100%25%22 y2%3D%22100%25%22%3E%0A      %3Cstop offset%3D%220%25%22 stop-color%3D%22%23070913%22%2F%3E%0A      %3Cstop offset%3D%2250%25%22 stop-color%3D%22%230c1122%22%2F%3E%0A      %3Cstop offset%3D%22100%25%22 stop-color%3D%22%2305070e%22%2F%3E%0A    %3C%2FlinearGradient%3E%0A    %3ClinearGradient id%3D%22glow%22 x1%3D%220%25%22 y1%3D%220%25%22 x2%3D%22100%25%22 y2%3D%220%25%22%3E%0A      %3Cstop offset%3D%220%25%22 stop-color%3D%22%2338bdf8%22 stop-opacity%3D%220.85%22%2F%3E%0A      %3Cstop offset%3D%22100%25%22 stop-color%3D%22%23818cf8%22 stop-opacity%3D%220.45%22%2F%3E%0A    %3C%2FlinearGradient%3E%0A    %3CradialGradient id%3D%22spot%22 cx%3D%2278%25%22 cy%3D%2224%25%22 r%3D%2258%25%22%3E%0A      %3Cstop offset%3D%220%25%22 stop-color%3D%22%2338bdf8%22 stop-opacity%3D%220.24%22%2F%3E%0A      %3Cstop offset%3D%22100%25%22 stop-color%3D%22%23070913%22 stop-opacity%3D%220%22%2F%3E%0A    %3C%2FradialGradient%3E%0A    %3Cpattern id%3D%22grid%22 width%3D%2232%22 height%3D%2232%22 patternUnits%3D%22userSpaceOnUse%22%3E%0A      %3Cpath d%3D%22M 32 0 L 0 0 0 32%22 fill%3D%22none%22 stroke%3D%22rgba(255%2C 255%2C 255%2C 0.04)%22 stroke-width%3D%221%22%2F%3E%0A    %3C%2Fpattern%3E%0A  %3C%2Fdefs%3E%0A%0A  %3C!-- Background --%3E%0A  %3Crect width%3D%22640%22 height%3D%22360%22 fill%3D%22url(%23bg)%22%2F%3E%0A  %3Crect width%3D%22640%22 height%3D%22360%22 fill%3D%22url(%23spot)%22%2F%3E%0A  %3Crect width%3D%22640%22 height%3D%22360%22 fill%3D%22url(%23grid)%22%2F%3E%0A%0A  %3C!-- Geometric Motif%3A Four-DB Isolation Topology --%3E%0A  %3Cg opacity%3D%220.72%22 font-family%3D%22Inter%2C ui-monospace%2C SFMono-Regular%2C Menlo%2C Consolas%2C monospace%22%3E%0A    %3C!-- Single-writer directional bus --%3E%0A    %3Cg stroke%3D%22rgba(56%2C 189%2C 248%2C 0.35)%22 fill%3D%22none%22 stroke-width%3D%221.5%22 stroke-dasharray%3D%224 3%22%3E%0A      %3Cpath d%3D%22M 455 126 L 455 152%22%2F%3E%0A      %3Cpath d%3D%22M 555 126 L 555 152%22%2F%3E%0A      %3Cpath d%3D%22M 455 139 L 555 139%22%2F%3E%0A    %3C%2Fg%3E%0A    %3Cline x1%3D%22490%22 y1%3D%22108%22 x2%3D%22520%22 y2%3D%22108%22 stroke%3D%22rgba(129%2C 140%2C 248%2C 0.45)%22 stroke-width%3D%221.5%22%2F%3E%0A    %3Cline x1%3D%22490%22 y1%3D%22170%22 x2%3D%22520%22 y2%3D%22170%22 stroke%3D%22rgba(129%2C 140%2C 248%2C 0.45)%22 stroke-width%3D%221.5%22%2F%3E%0A    %3Ccircle cx%3D%22505%22 cy%3D%22139%22 r%3D%223%22 fill%3D%22%2338bdf8%22%2F%3E%0A%0A    %3C!-- DB 1%3A user.db --%3E%0A    %3Crect x%3D%22405%22 y%3D%2290%22 width%3D%2285%22 height%3D%2236%22 rx%3D%227%22 fill%3D%22rgba(56%2C 189%2C 248%2C 0.08)%22 stroke%3D%22rgba(56%2C 189%2C 248%2C 0.45)%22 stroke-width%3D%221.4%22%2F%3E%0A    %3Ccircle cx%3D%22418%22 cy%3D%22108%22 r%3D%222.5%22 fill%3D%22%2338bdf8%22%2F%3E%0A    %3Ctext x%3D%22426%22 y%3D%22111.5%22 fill%3D%22%23cbd5e1%22 font-size%3D%2210%22 font-weight%3D%22600%22%3Euser.db%3C%2Ftext%3E%0A%0A    %3C!-- DB 2%3A catalog.db --%3E%0A    %3Crect x%3D%22520%22 y%3D%2290%22 width%3D%2285%22 height%3D%2236%22 rx%3D%227%22 fill%3D%22rgba(56%2C 189%2C 248%2C 0.08)%22 stroke%3D%22rgba(56%2C 189%2C 248%2C 0.45)%22 stroke-width%3D%221.4%22%2F%3E%0A    %3Ccircle cx%3D%22533%22 cy%3D%22108%22 r%3D%222.5%22 fill%3D%22%2338bdf8%22%2F%3E%0A    %3Ctext x%3D%22541%22 y%3D%22111.5%22 fill%3D%22%23cbd5e1%22 font-size%3D%2210%22 font-weight%3D%22600%22%3Ecatalog.db%3C%2Ftext%3E%0A%0A    %3C!-- DB 3%3A content.db --%3E%0A    %3Crect x%3D%22405%22 y%3D%22152%22 width%3D%2285%22 height%3D%2236%22 rx%3D%227%22 fill%3D%22rgba(129%2C 140%2C 248%2C 0.08)%22 stroke%3D%22rgba(129%2C 140%2C 248%2C 0.45)%22 stroke-width%3D%221.4%22%2F%3E%0A    %3Ccircle cx%3D%22418%22 cy%3D%22170%22 r%3D%222.5%22 fill%3D%22%23818cf8%22%2F%3E%0A    %3Ctext x%3D%22426%22 y%3D%22173.5%22 fill%3D%22%23cbd5e1%22 font-size%3D%2210%22 font-weight%3D%22600%22%3Econtent.db%3C%2Ftext%3E%0A%0A    %3C!-- DB 4%3A knowledge.db --%3E%0A    %3Crect x%3D%22520%22 y%3D%22152%22 width%3D%2285%22 height%3D%2236%22 rx%3D%227%22 fill%3D%22rgba(129%2C 140%2C 248%2C 0.08)%22 stroke%3D%22rgba(129%2C 140%2C 248%2C 0.45)%22 stroke-width%3D%221.4%22%2F%3E%0A    %3Ccircle cx%3D%22533%22 cy%3D%22170%22 r%3D%222.5%22 fill%3D%22%23818cf8%22%2F%3E%0A    %3Ctext x%3D%22540%22 y%3D%22173.5%22 fill%3D%22%23cbd5e1%22 font-size%3D%229.2%22 font-weight%3D%22600%22%3Eknowledge%3C%2Ftext%3E%0A%0A    %3C!-- Rust %2F Sidecar lane hints --%3E%0A    %3Ctext x%3D%22405%22 y%3D%2281%22 fill%3D%22%2338bdf8%22 font-size%3D%228.5%22 font-weight%3D%22600%22 letter-spacing%3D%220.8%22 opacity%3D%220.85%22%3ERUST WRITER%3C%2Ftext%3E%0A    %3Ctext x%3D%22405%22 y%3D%22202%22 fill%3D%22%23818cf8%22 font-size%3D%228.5%22 font-weight%3D%22600%22 letter-spacing%3D%220.8%22 opacity%3D%220.85%22%3ESIDECAR WRITER%3C%2Ftext%3E%0A  %3C%2Fg%3E%0A%0A  %3C!-- Top Badge --%3E%0A  %3Cg transform%3D%22translate(40%2C 42)%22%3E%0A    %3Crect width%3D%22154%22 height%3D%2224%22 rx%3D%2212%22 fill%3D%22rgba(255%2C 255%2C 255%2C 0.06)%22 stroke%3D%22rgba(255%2C 255%2C 255%2C 0.12)%22 stroke-width%3D%221%22%2F%3E%0A    %3Ccircle cx%3D%2214%22 cy%3D%2212%22 r%3D%223%22 fill%3D%22%2338bdf8%22%2F%3E%0A    %3Ctext x%3D%2226%22 y%3D%2216%22 fill%3D%22%2394a3b8%22 font-family%3D%22-apple-system%2C BlinkMacSystemFont%2C %27Segoe UI%27%2C Roboto%2C sans-serif%22 font-size%3D%2210.5%22 font-weight%3D%22600%22 letter-spacing%3D%221.2%22%3ERUST %26amp%3B TAURI V2%3C%2Ftext%3E%0A  %3C%2Fg%3E%0A%0A  %3C!-- Big Number --%3E%0A  %3Ctext x%3D%22598%22 y%3D%2268%22 text-anchor%3D%22end%22 fill%3D%22url(%23glow)%22 font-family%3D%22Inter%2C -apple-system%2C sans-serif%22 font-size%3D%2242%22 font-weight%3D%22800%22 letter-spacing%3D%22-1%22%3EV2.0.0%3C%2Ftext%3E%0A%0A  %3C!-- Content Group --%3E%0A  %3Cg transform%3D%22translate(40%2C 230)%22%3E%0A    %3C!-- English Subtitle --%3E%0A    %3Ctext x%3D%220%22 y%3D%220%22 fill%3D%22%2338bdf8%22 font-family%3D%22Inter%2C -apple-system%2C sans-serif%22 font-size%3D%2212%22 font-weight%3D%22700%22 letter-spacing%3D%222.2%22 opacity%3D%220.9%22%3EFOUR-DB ISOLATION %26amp%3B NATIVE ENGINE%3C%2Ftext%3E%0A    %3C!-- Chinese Main Title --%3E%0A    %3Ctext x%3D%220%22 y%3D%2238%22 fill%3D%22%23f8fafc%22 font-family%3D%22-apple-system%2C BlinkMacSystemFont%2C %27PingFang SC%27%2C %27Microsoft YaHei%27%2C sans-serif%22 font-size%3D%2225%22 font-weight%3D%22700%22 letter-spacing%3D%220.5%22%3EFileButler v2.0.0 %E9%87%8D%E6%9E%84%E5%A4%8D%E7%9B%98%3C%2Ftext%3E%0A    %3C!-- Decorative underline --%3E%0A    %3Crect x%3D%220%22 y%3D%2258%22 width%3D%2248%22 height%3D%223%22 rx%3D%221.5%22 fill%3D%22url(%23glow)%22%2F%3E%0A    %3Crect x%3D%2254%22 y%3D%2258%22 width%3D%2212%22 height%3D%223%22 rx%3D%221.5%22 fill%3D%22rgba(255%2C255%2C255%2C0.2)%22%2F%3E%0A  %3C%2Fg%3E%0A%3C%2Fsvg%3E" alt="FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离" loading="eager" decoding="async" /></figure>
+      <details class="toc-box">
+        <summary>目录</summary>
+        <nav class="toc-nav">
+          <a href="#article-heading-0" class="toc-link">哪些迁进 Rust，哪些留在 Python</a>
+          <a href="#article-heading-1" class="toc-link">拆成四个库，把写权限分开</a>
+          <a href="#article-heading-2" class="toc-link">内存索引、规则解析与搜图去偏</a>
+          <a href="#article-heading-3" class="toc-link toc-link-sub">列式内存索引与快照</a>
+          <a href="#article-heading-4" class="toc-link toc-link-sub">零模型筛选与共享夹具</a>
+          <a href="#article-heading-5" class="toc-link toc-link-sub">USearch 切换阈值与搜图去偏</a>
+          <a href="#article-heading-6" class="toc-link">管住独立运行的 Python 子进程</a>
+          <a href="#article-heading-7" class="toc-link">1.x 单库到 2.0 四库的只读迁移</a>
+          <a href="#article-heading-8" class="toc-link">留下的几条边界</a>
+        </nav>
+      </details>
+      <div class="markdown-body">
+<p>写完上一篇 <a href="/p/filebutler-local-rag.html">FileButler 1.x 原理手记</a> 之后又迭代了一段时间，随着监控目录变大、正文库和知识库越积越多，原本「Python 单体 + 单文件 <code>filebutler.db</code>」的底子开始有点吃力。</p>
+<p>后台跑正文切块或者向量入库的时候，前台点一下收藏、加个标签、写条批量移动日志，都要去等同一把 SQLite 写锁，偶尔会卡一下。另一个别扭的地方是内存占用：有时候我只想搜个文件名或者翻一下目录树，后台照样挂着整套 Python 环境、文档解析依赖和模型适配代码。文件数量一多，靠 SQL 现算目录递归体积和逐行构建路径字符串也慢了下来，向量那一块同样缺统一的量化和去偏边界。</p>
+<p>2.0 把底层重新搭了一遍，但以前定下来的几件事没动：找文件要快，批量整理先出清单确认、按批次能撤销，关掉或者没装大模型时基础功能照常能用。</p>
+<h2 id="article-heading-0">哪些迁进 Rust，哪些留在 Python</h2>
+<p>刚开始也动过全用 Rust 重写的念头，真列清单盘了一遍就打消了。PDF、Office 文档解析、OCR 和各家模型接口在 Python 里最省心，格式兼容性也经过验证，为了「全栈单一语言」从头再写一套，既费时间，效果也未必赶得上现有的库。真正影响日常手感的，其实是窗口壳层、文件编目、内存检索、自然语言筛选、文件操作和后台调度这些高频路径。</p>
+<p>最后对照 <code>rpc-protocol-v2.json</code> 里的 230 个接口，按冷热路径切成了四块：<code>rust: 119</code>、<code>sidecar: 101</code>、<code>host_internal: 7</code>、<code>hybrid: 3</code>。</p>
+<pre><code class="language-text">src-tauri/
+  app/                 Tauri v2 桌面壳、托盘、全局热键与命令路由
+  crates/
+    fb-storage/        四库隔离存储与单写者连接池
+    fb-catalog/        文件编目、监控与 SoA 紧凑内存索引
+    fb-nlquery/        零模型自然语言解析与拼音匹配
+    fb-vector/         USearch 自适应向量索引与 Hubness 去偏
+    fb-fsops/          文件批量操作、整理撤销与去重
+    fb-scheduler/      低打扰后台任务调度器
+    fb-sidecar/        Named Pipe Sidecar 进程治理与熔断
+    fb-usn-svc/        可选只读 NTFS MFT/USN 索引服务
+worker/                按需启动的瘦身 AI 与文档解析子进程 (fb-ai-worker)
+contracts/             schema-v2.sql / rpc-protocol-v2.json / nlquery-fixtures.json
+</code></pre>
+<p>这样切完之后，搜文件、解析条件胶囊、看目录树、预览、整理与撤销、重复文件清理全都标成 <code>starts_sidecar: false</code>。只要不去跑知识库问答、文档解析、向量化或者图片描述，Python 子进程 <code>fb-ai-worker</code> 不会被拉起来。</p>
+<p><code>FileButlerUsnSvc</code>（<code>fb-usn-svc</code>）这次也放进了安装包里，包含只读的 NTFS MFT/USN 服务、检查点表 <code>usn_checkpoints</code> 和状态探活接口。不过 2.0.0 的主扫描暂时还是走原来的 Win32 并行遍历，等只读权限边界和检查点机制跑稳了，再慢慢切过去。</p>
+<h2 id="article-heading-1">拆成四个库，把写权限分开</h2>
+<p>单一 SQLite 文件锁表的时候，单靠把 <code>busy_timeout</code> 调大其实治标不治本，读写双方还是挤在一个文件里。2.0 干脆按写入方拆成四个库（另外上游记忆模块自己单独管着 <code>shihai/memory.db</code>），约定每个库只允许一个进程写，另一侧只开只读 WAL 连接。</p>
+<div class="md-table-wrap"><table>
+<thead>
+<tr>
+<th>数据库</th>
+<th>唯一写者</th>
+<th>另一侧权限</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>user.db</code></td>
+<td>Rust 主进程</td>
+<td>Sidecar 只读 WAL</td>
+<td><code>settings</code>、<code>rules</code>、<code>favorites</code>、<code>operations</code>（事务日志）、<code>sync_outbox</code>（路径变更发件箱）</td>
+</tr>
+<tr>
+<td><code>catalog.db</code></td>
+<td>Rust 主进程</td>
+<td>Sidecar 只读 WAL</td>
+<td><code>watch_roots</code>、<code>file_index</code>、<code>usn_checkpoints</code>、独立 <code>file_fts</code>（<code>trigram</code>）</td>
+</tr>
+<tr>
+<td><code>content.db</code></td>
+<td>Python Sidecar</td>
+<td>Rust 只读 WAL</td>
+<td><code>doc_content_state</code>、<code>doc_content_fts</code>（<code>trigram</code>）、<code>sync_cursor</code></td>
+</tr>
+<tr>
+<td><code>knowledge.db</code></td>
+<td>Python Sidecar</td>
+<td>Rust 只读 WAL</td>
+<td><code>vector_spaces</code>、<code>kb_files</code>、<code>chunks</code> + <code>chunk_fts</code>、<code>kb_facts</code> + <code>kb_facts_fts</code>、<code>img_index</code>、<code>img_clip</code>、<code>sync_cursor</code></td>
+</tr>
+</tbody></table></div>
+<p>连接池写在 <code>fb-storage/src/pool.rs</code> 里：每个可写库配一条专职写线程 Actor 串行处理写入，再配四条只读 WAL 连接并行查询。所有只读连接都以 <code>SQLITE_OPEN_READ_ONLY</code> 打开，并带上固定参数：</p>
+<pre><code class="language-sql">PRAGMA query_only = ON;
+PRAGMA busy_timeout = 15000;
+PRAGMA mmap_size = 268435456; -- 256 MB
+PRAGMA cache_size = -4000;    -- 约 4 MB / 连接
+</code></pre>
+<p>哪边不小心调错接口尝试往只读库写数据，SQLite 会直接拒掉并返回 <code>StorageError::ReadOnly</code>。另外做安全 <code>VACUUM</code> 时，连接池也能先暂停只读连接的 <code>mmap</code>，收缩完再恢复，避免文件大小变化和内存映射冲突。</p>
+<p>拆完库以后，马上要面对的问题是文件移动、删除怎么同步给 Sidecar。做法也比较直接：Rust 改完文件只往自己可写的 <code>user.db.sync_outbox</code> 追加记录（<code>path_moved</code>、<code>path_removed</code>、<code>dir_removed</code>）。Sidecar 消费完以后，不回头改 <code>user.db</code>，而是把游标 <code>last_outbox_id</code> 写在各自可写的 <code>content.db</code> 和 <code>knowledge.db</code> 的 <code>sync_cursor</code> 表里。两个进程在写入权限上没有一点交叉。</p>
+<p>建表时还顺带修了两个容易出事的地方。一是 <code>catalog.db</code> 的 <code>file_fts</code> 和 <code>knowledge.db</code> 的 <code>chunk_fts</code>、<code>kb_facts_fts</code> 都改用独立 FTS5 表，配显式的 <code>AFTER INSERT / DELETE / UPDATE</code> 触发器（如 <code>fi_ai</code>、<code>fi_ad</code>、<code>fi_au</code>），避开以前外部内容表在 <code>rebuild</code> 时损坏的问题。二是 <code>knowledge.db</code> 加了 <code>vector_spaces</code> 元表，按 <code>provider:model:dim</code>（比如 <code>ollama:qwen3-embedding:0.6b:1024</code>）把索引文件和维度隔开，避免用户换了向量模型后新旧向量混在一起查。</p>
+<h2 id="article-heading-2">内存索引、规则解析与搜图去偏</h2>
+<h3 id="article-heading-3">列式内存索引与快照</h3>
+<p>以前在内存里给每个文件留一个对象、每个对象挂一条完整路径字符串，数量一上去内存涨得快，缓存局部性也差。<code>fb-catalog/src/memindex.rs</code> 换成了结构体数组（SoA）加连续字节池。</p>
+<p>目录信息放进 <code>dir_pool</code> 里做前缀去重，每个目录及其祖先只存一份；文件增删改时顺着父链按 <code>O(depth)</code> 更新 <code>recursive_files</code> 和 <code>recursive_size</code>，这样查任意目录的文件数、总体积，或者懒加载 <code>dir_tree_children</code> 都能压在 1ms 以内。原始 UTF-8 文件名连续存在 <code>name_arena</code> 里，汉字拼音按 <code>&quot;{full}\0{initials}&quot;</code> 存在 <code>pinyin_arena</code> 里，纯 ASCII 文件名直接跳过拼音分配（<code>span = 0</code>）。路径查表用的 <code>slot_table: Vec&lt;u32&gt;</code> 直接对 <code>(dir_id, name_ci)</code> 做 FNV-1a 64-bit 哈希开放定址，省掉了大量 <code>String</code> 键的堆分配。</p>
+<p>启动加载时读写 <code>catalog_mem.bin</code> 快照：文件头固定 28 字节（<code>magic(8) + format_version(4) + data_version(8) + payload_len(8)</code>），尾部带 4 字节 <code>crc32fast</code> 校验和，落盘走 <code>MoveFileExW</code>（<code>MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH</code>）原子替换。校验对不上就直接报错回退重算，免得带着坏索引继续跑。</p>
+<h3 id="article-heading-4">零模型筛选与共享夹具</h3>
+<p>像「上周那个大于 100M 的 PDF 报告」这类查询，其实用不着惊动大模型。<code>fb-nlquery</code> 在本地不到 1ms 就能把时间范围、体积、扩展名、类别和目录提示拆出来，生成几枚能点 <code>×</code> 去掉的 <code>QueryChip</code> 条件胶囊（对应 <code>disabled_chips</code>）。</p>
+<p>迁移解析器的时候最怕改着改着和旧版 Python 语义差一点。仓库里专门抽了一份 20 条用例的 <code>contracts/nlquery-fixtures.json</code>，Rust 单元测试直接读它，逐字段核对 <code>raw</code>、<code>text</code>、<code>chips</code>、扩展名、大小阈值、目录后缀，以及校正本机时区之后的时间相对偏移与绝对戳。</p>
+<h3 id="article-heading-5">USearch 切换阈值与搜图去偏</h3>
+<p>向量检索放在 <code>fb-vector</code> 里，底层用 USearch SIMD 引擎，默认按 <code>f16</code> 量化落盘，内存和磁盘大概省一半。索引规模低于 <code>20,000</code> 条时直接跑 <code>exact_search</code> 全量 SIMD 精确扫描，个人资料库一般都在这个量级以内，能保住 100% 召回；达到或超过 <code>20,000</code> 条再切到 HNSW 近似近邻（<code>connectivity=16</code>, <code>expansion_add=128</code>, <code>expansion_search=64</code>）。</p>
+<p>做 Chinese-CLIP 跨模态搜图时还遇到一个典型毛病，就是高维空间里的 Hubness 现象：某些构图泛化的壁纸或者风景图，跟好多无关查询词算余弦相似度都挺高，老排在前面。<code>fb-vector/src/hubness.rs</code> 用的办法挺朴素，没额外挂分类模型：拿 8 条中文泛化描述（「一张照片」「一张图片」「壁纸」「风景」「电脑截图」「插画」「日常照片」「东西」）求均值并 L2 归一化成一个背景锚点向量，检索时把和背景锚点太像的分数扣掉一部分。</p>
+<pre><code class="language-text">raw_score = dot(v_norm, q_norm)
+hub_score = dot(v_norm, anchor_norm)
+adj_score = raw_score - 0.65 * hub_score
+
+保留条件：
+  1. raw_score &gt;= 0.405 且 adj_score &gt;= 0.165
+  2. adj_score &gt;= top_adj - 0.048   (相对 Top-1 落差过滤)
+</code></pre>
+<p>加完这几道门槛，排在尾巴上的无关壁纸基本就能过滤干净。</p>
+<h2 id="article-heading-6">管住独立运行的 Python 子进程</h2>
+<p>把 Python 拆出去当独立进程，紧跟着就是三件琐事：怎么安全通信、不用的时候怎么省内存、主程序万一崩溃怎么不留孤儿进程。</p>
+<p><code>fb-sidecar</code> 走的是 Windows Named Pipe（<code>\\.\pipe\filebutler-worker-{pid}-{nonce}</code>）配合 NDJSON UTF-8 帧协议，一条连接全双工读写分离。请求用自增 <code>id</code> 映射到 <code>oneshot::Sender</code> 支持并发，worker 主动推送的 <code>$/event</code> 通过 <code>tokio::sync::broadcast</code> 转发给前端。</p>
+<p>鉴权没把密钥塞在命令行参数或环境变量里（怕被进程列表看到），每次启动生成 256-bit 随机 <code>SessionToken</code>，只走 stdin 首行发给子进程，发完立刻关掉 stdin；结构体 <code>Drop</code> 时用 <code>write_volatile</code> 把字节覆写清零，连上管道后再做一次 <code>$/handshake</code>。</p>
+<p>进程生命周期这边，管理器初始化时不拉起子进程，第一次调到冷路径接口才启动；平时盯着最后活跃时间和在途请求数，连续空闲 900 秒（15 分钟）且没有任务在跑，就发 <code>$/shutdown(&quot;idle_recycle&quot;)</code> 让它自己退出，下次要用再拉起来。启动时加了 <code>CREATE_NO_WINDOW</code> 避免弹黑框，同时立刻把进程绑到匿名 Win32 Job Object 并打开 <code>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</code>。哪怕主进程意外闪退，Windows 内核也会把整个后代进程树一起收掉（包括 Python 启动器拉起来的真实解释器）。遇到非预期断连，所有在途请求会立刻报错返回，5 分钟滑动窗口里重启超过 3 次就触发熔断，避免反复重启。</p>
+<h2 id="article-heading-7">1.x 单库到 2.0 四库的只读迁移</h2>
+<p>老用户升级最怕丢配置、丢数据，或者迁一半坏了回不去。<code>worker/storage/migrate_v1.py</code> 从头到尾只用 <code>file:&lt;v1_path&gt;?mode=ro</code> 只读 URI 配合 <code>PRAGMA query_only=ON</code> 打开原来的 <code>filebutler.db</code>，不改旧库一个字节。</p>
+<p>开始迁移前先查磁盘剩余空间，至少要有 <code>max(1.5 * v1_size, 3 GB)</code> 才开工。之后分 5 步走：<code>step1_user</code>（<code>user.db</code>）、<code>step2_knowledge</code>（<code>knowledge.db</code>）、<code>step3_content</code>（<code>content.db</code>）、<code>step4_catalog</code>（<code>catalog.db</code>，<code>file_index</code> 按 50,000 行一批流式导入）、<code>step5_finalize</code>（四库完整性核验）。每一步先往 <code>.migrating</code> 临时文件里写，验完再原子替换过去。</p>
+<p>进度记在 <code>migration_state.json</code> 里，中途关掉软件，下次打开可以从上一步接着来；如果中途取消或失败，就把没写完的 <code>.migrating</code> 文件清掉。四库全部核验通过以后才写入 <code>v2_ready.json</code>，标记升级完成。</p>
+<h2 id="article-heading-8">留下的几条边界</h2>
+<p>跨语言改写期间，把 <code>schema-v2.sql</code>、<code>rpc-protocol-v2.json</code> 和 <code>nlquery-fixtures.json</code> 固定下来，再用 <code>tests/test_v200_contracts.py</code> 自动跑一遍校验，省去了不少前后端和双进程之间反复对字段的麻烦。</p>
+<p>文件操作这边，<code>fb-fsops</code> 遇到重名依然只往后补 <code>(1)</code>、<code>(2)</code>，不做静默覆盖；跨盘移动自动退回 <code>copy + remove</code>。撤销也不含糊，<code>undo_batch</code> 会明确跳过本来就不可逆的 <code>copy</code> 和进了系统回收站的 <code>trash</code>，不硬着头皮假装什么都能回滚。</p>
+<p>这次底座换完，平时用起来最直接的感觉是日常搜索不再跟着后台任务卡锁，也不用一直挂着重进程。至于先预览清单再动手、没有模型照样能用这些老规矩，还是照旧。</p>
+      </div>
+    </article>
+    <nav class="post-pager" aria-label="相邻文章">
+        <span></span>
+        <a class="post-pager-card post-pager-next" href="./shihai-memory-mechanism.html"><span class="post-pager-k">下一篇 →</span><span class="post-pager-v">语音助手记忆架构：让本地 Agent 学会“适度遗忘”与动态校准</span></a>
+      </nav>
+  </main>
+
+  <footer class="post-foot">
+    <div class="post-foot-in">
+      <span>© <span id="footer-year">2026</span> 楠屿札记 · 慢慢写，慢慢看。</span>
+      <div class="post-foot-links">
+        <a href="../index.html">首页</a>
+        <a href="../archive.html">归档</a>
+        <a href="../gallery.html">收藏图集</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var syncMeta = function (dark) {
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.content = dark ? 'dark' : 'light';
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.content = dark ? '#060911' : '#f8fafc';
+      };
+      var btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var dark = root.classList.toggle('dark');
+          syncMeta(dark);
+          try { localStorage.setItem('sj.theme', dark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+      window.addEventListener('storage', function (ev) {
+        if (ev.key === 'sj.theme') {
+          var dark = ev.newValue === 'dark';
+          root.classList.toggle('dark', dark);
+          syncMeta(dark);
+        }
+      });
+      var y = document.getElementById('footer-year');
+      if (y) y.textContent = String(new Date().getFullYear());
+
+      // 按需补齐代码高亮（仅当正文存在代码块时加载，离线或失败静默降级）
+      if (document.querySelector('.markdown-body pre code')) {
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '../assets/vendor/github-dark.min.css';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.src = '../assets/vendor/highlight.min.js';
+        js.onload = function () {
+          if (window.hljs) {
+            document.querySelectorAll('.markdown-body pre code').forEach(function (el) {
+              window.hljs.highlightElement(el);
+            });
+          }
+        };
+        document.head.appendChild(js);
+      }
+
+      if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

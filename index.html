@@ -435,7 +435,7 @@
               <button data-open-project="filebutler" class="text-xs cursor-pointer font-medium whitespace-nowrap">
                 了解更多 &gt;
               </button>
-              <a href="p/filebutler-local-rag.html" data-open-article="filebutler-local-rag" class="card-note-link text-xs font-medium whitespace-nowrap">原理手记 →</a>
+              <a href="p/filebutler-v2-rust-refactor.html" data-open-article="filebutler-v2-rust-refactor" class="card-note-link text-xs font-medium whitespace-nowrap">原理手记 →</a>
             </span>
           </div>
         </div>
@@ -865,7 +865,7 @@
           <h2 class="font-display text-2xl text-[#1d1d1f] dark:text-white mt-1">文章 · 开发手记、创作随笔与 AI 学习</h2>
         </div>
         <div class="flex items-center gap-3 pb-0.5">
-          <p id="blog-count" class="text-xs font-mono text-[#86868b] whitespace-nowrap">共 21 篇 · 文章更新至 2026-11-16</p>
+          <p id="blog-count" class="text-xs font-mono text-[#86868b] whitespace-nowrap">共 22 篇 · 文章更新至 2026-12-29</p>
           <div class="blog-seg-ctrl" role="group" aria-label="文章视图切换">
             <button id="blog-view-deck" type="button" class="blog-seg-btn cursor-pointer">札签卷宗</button>
             <button id="blog-view-list" type="button" class="blog-seg-btn is-active cursor-pointer">文章列表</button>
@@ -876,6 +876,11 @@
 
       <!-- 最新 3 篇置顶（日期+分类+标题+摘要；其余文章排在下方列表） -->
       <div id="blog-latest" class="blog-latest" data-reveal-stagger aria-label="最新手记"><!-- static:latest:start -->
+        <a href="p/filebutler-v2-rust-refactor.html" class="latest-note reveal" data-open-article="filebutler-v2-rust-refactor" aria-label="阅读最新手记：FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离">
+          <span class="ln-meta font-mono">2026-12-29 · 架构设计</span>
+          <span class="ln-title">FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离</span>
+          <span class="ln-sum">记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。</span>
+        </a>
         <a href="p/shihai-memory-mechanism.html" class="latest-note reveal" data-open-article="shihai-memory-mechanism" aria-label="阅读最新手记：语音助手记忆架构：让本地 Agent 学会“适度遗忘”与动态校准">
           <span class="ln-meta font-mono">2026-11-16 · 架构设计</span>
           <span class="ln-title">语音助手记忆架构：让本地 Agent 学会“适度遗忘”与动态校准</span>
@@ -885,11 +890,6 @@
           <span class="ln-meta font-mono">2026-11-16 · 架构设计</span>
           <span class="ln-title">本地记忆存储实战：Append-only 事件流、墓碑机制与真正的物理遗忘</span>
           <span class="ln-sum">围绕桌面助手记忆系统的本地持久化需求，介绍如何仅用 Python 标准库与单文件 SQLite 落地存储层：涵盖不可变事件流、双时间线事实表设计，以及覆盖数据库与各级日志文件的彻底物理清除。</span>
-        </a>
-        <a href="p/local-video-reading-pipeline.html" class="latest-note reveal" data-open-article="local-video-reading-pipeline" aria-label="阅读最新手记：本地视频阅读工作流：从镜头切分到端侧多模态理解">
-          <span class="ln-meta font-mono">2026-10-18 · 架构设计</span>
-          <span class="ln-title">本地视频阅读工作流：从镜头切分到端侧多模态理解</span>
-          <span class="ln-sum">让 8GB 显存电脑读懂长视频，不能靠每秒硬抽帧喂给大模型。本文记录一套轻量化本地流水线：先用 PySceneDetect 切分镜头筛出关键帧，配合 faster-whisper 离线转写语音，再由 Qwen2.5-VL 识别画面内容并建立检索索引。</span>
         </a>
 <!-- static:latest:end --></div>
 
@@ -917,8 +917,8 @@
 
       <!-- 文章列表一级筛选胶囊条（切到札签卷宗视图时自动隐藏） -->
       <div id="blog-filter-bar" class="blog-filter-bar" role="group" aria-label="文章分类筛选">
-        <button type="button" data-blog-filter="all" class="blog-filter-chip is-active" aria-pressed="true">全部 (21)</button>
-        <button type="button" data-blog-filter="engineering" class="blog-filter-chip" aria-pressed="false">工程与工具 (9)</button>
+        <button type="button" data-blog-filter="all" class="blog-filter-chip is-active" aria-pressed="true">全部 (22)</button>
+        <button type="button" data-blog-filter="engineering" class="blog-filter-chip" aria-pressed="false">工程与工具 (10)</button>
         <button type="button" data-blog-filter="ai" class="blog-filter-chip" aria-pressed="false">AI 入门系列 (7)</button>
         <button type="button" data-blog-filter="creation" class="blog-filter-chip" aria-pressed="false">游戏创作 (2)</button>
         <button type="button" data-blog-filter="flash" class="blog-filter-chip" aria-pressed="false">Android 刷机 (3)</button>
@@ -926,6 +926,24 @@
 
       <!-- 列表视图 -->
       <div id="articles-list" class="space-y-3" data-reveal-stagger><!-- static:articles:start -->
+        <a href="p/local-video-reading-pipeline.html" data-open-article="local-video-reading-pipeline" aria-label="阅读：本地视频阅读工作流：从镜头切分到端侧多模态理解" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
+          <div class="ac-media" aria-hidden="true">
+            <span class="ac-fallback">架</span>
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
+              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">架构设计</span>
+              <span>2026-10-18</span>
+              <span>· 4 分钟</span>
+            </div>
+            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">本地视频阅读工作流：从镜头切分到端侧多模态理解</h3>
+            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">让 8GB 显存电脑读懂长视频，不能靠每秒硬抽帧喂给大模型。本文记录一套轻量化本地流水线：先用 PySceneDetect 切分镜头筛出关键帧，配合 faster-whisper 离线转写语音，再由 Qwen2.5-VL 识别画面内容并建立检索索引。</p>
+          </div>
+          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
+            <span>阅读</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </a>
         <a href="p/pixel-narrative-devlog.html" data-open-article="pixel-narrative-devlog" aria-label="阅读：像素叙事游戏开发手记：从引擎选型到工程化落地" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
           <div class="ac-media" aria-hidden="true">
             <span class="ac-fallback">游</span>
@@ -1446,9 +1464,9 @@
     (function () {
       var srcs = [
         'assets/vendor/lucide.min.js',
-        'js/projects.js?v=20261229a',
-        'js/articles-meta.js?v=20261229b',
-        'js/bundles/core.js?v=20261229b',
+        'js/projects.js?v=20261229c',
+        'js/articles-meta.js?v=20261229c',
+        'js/bundles/core.js?v=20261229c',
         'js/bundles/home.js?v=20261229a'
       ];
       var started = false;

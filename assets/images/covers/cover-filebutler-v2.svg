@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070913"/>
+      <stop offset="50%" stop-color="#0c1122"/>
+      <stop offset="100%" stop-color="#05070e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.45"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="78%" cy="24%" r="58%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#070913" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#spot)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+
+  <!-- Geometric Motif: Four-DB Isolation Topology -->
+  <g opacity="0.72" font-family="Inter, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <!-- Single-writer directional bus -->
+    <g stroke="rgba(56, 189, 248, 0.35)" fill="none" stroke-width="1.5" stroke-dasharray="4 3">
+      <path d="M 455 126 L 455 152"/>
+      <path d="M 555 126 L 555 152"/>
+      <path d="M 455 139 L 555 139"/>
+    </g>
+    <line x1="490" y1="108" x2="520" y2="108" stroke="rgba(129, 140, 248, 0.45)" stroke-width="1.5"/>
+    <line x1="490" y1="170" x2="520" y2="170" stroke="rgba(129, 140, 248, 0.45)" stroke-width="1.5"/>
+    <circle cx="505" cy="139" r="3" fill="#38bdf8"/>
+
+    <!-- DB 1: user.db -->
+    <rect x="405" y="90" width="85" height="36" rx="7" fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.4"/>
+    <circle cx="418" cy="108" r="2.5" fill="#38bdf8"/>
+    <text x="426" y="111.5" fill="#cbd5e1" font-size="10" font-weight="600">user.db</text>
+
+    <!-- DB 2: catalog.db -->
+    <rect x="520" y="90" width="85" height="36" rx="7" fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.4"/>
+    <circle cx="533" cy="108" r="2.5" fill="#38bdf8"/>
+    <text x="541" y="111.5" fill="#cbd5e1" font-size="10" font-weight="600">catalog.db</text>
+
+    <!-- DB 3: content.db -->
+    <rect x="405" y="152" width="85" height="36" rx="7" fill="rgba(129, 140, 248, 0.08)" stroke="rgba(129, 140, 248, 0.45)" stroke-width="1.4"/>
+    <circle cx="418" cy="170" r="2.5" fill="#818cf8"/>
+    <text x="426" y="173.5" fill="#cbd5e1" font-size="10" font-weight="600">content.db</text>
+
+    <!-- DB 4: knowledge.db -->
+    <rect x="520" y="152" width="85" height="36" rx="7" fill="rgba(129, 140, 248, 0.08)" stroke="rgba(129, 140, 248, 0.45)" stroke-width="1.4"/>
+    <circle cx="533" cy="170" r="2.5" fill="#818cf8"/>
+    <text x="540" y="173.5" fill="#cbd5e1" font-size="9.2" font-weight="600">knowledge</text>
+
+    <!-- Rust / Sidecar lane hints -->
+    <text x="405" y="81" fill="#38bdf8" font-size="8.5" font-weight="600" letter-spacing="0.8" opacity="0.85">RUST WRITER</text>
+    <text x="405" y="202" fill="#818cf8" font-size="8.5" font-weight="600" letter-spacing="0.8" opacity="0.85">SIDECAR WRITER</text>
+  </g>
+
+  <!-- Top Badge -->
+  <g transform="translate(40, 42)">
+    <rect width="154" height="24" rx="12" fill="rgba(255, 255, 255, 0.06)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1"/>
+    <circle cx="14" cy="12" r="3" fill="#38bdf8"/>
+    <text x="26" y="16" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.2">RUST &amp; TAURI V2</text>
+  </g>
+
+  <!-- Big Number -->
+  <text x="598" y="68" text-anchor="end" fill="url(#glow)" font-family="Inter, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">V2.0.0</text>
+
+  <!-- Content Group -->
+  <g transform="translate(40, 230)">
+    <!-- English Subtitle -->
+    <text x="0" y="0" fill="#38bdf8" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="2.2" opacity="0.9">FOUR-DB ISOLATION &amp; NATIVE ENGINE</text>
+    <!-- Chinese Main Title -->
+    <text x="0" y="38" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="25" font-weight="700" letter-spacing="0.5">FileButler v2.0.0 重构复盘</text>
+    <!-- Decorative underline -->
+    <rect x="0" y="58" width="48" height="3" rx="1.5" fill="url(#glow)"/>
+    <rect x="54" y="58" width="12" height="3" rx="1.5" fill="rgba(255,255,255,0.2)"/>
+  </g>
+</svg>

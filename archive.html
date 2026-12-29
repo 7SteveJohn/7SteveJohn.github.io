@@ -344,7 +344,7 @@
       <p class="page-eyebrow">// archive</p>
       <h1 class="page-title">归档 · 时间河</h1>
       <p class="page-sub">
-        写下的字句按时间顺序静静流淌在这里，共 <b id="archive-count" aria-live="polite">21</b> 篇。曲线上的每个节点对应一篇手记，点击即可展开阅读。想换种翻法，也可以去 <a href="cards.html" class="text-xs text-[#86868b] hover:text-black dark:hover:text-white transition whitespace-nowrap">札签卷宗</a> 抽签阅读 →
+        写下的字句按时间顺序静静流淌在这里，共 <b id="archive-count" aria-live="polite">22</b> 篇。曲线上的每个节点对应一篇手记，点击即可展开阅读。想换种翻法，也可以去 <a href="cards.html" class="text-xs text-[#86868b] hover:text-black dark:hover:text-white transition whitespace-nowrap">札签卷宗</a> 抽签阅读 →
       </p>
       <div id="archive-filters" class="chips" role="group" aria-label="按分类筛选"></div>
     </div>
@@ -356,6 +356,21 @@
           <path class="wave-progress" d=""></path>
         </svg>
         <!-- static:archive:start -->
+        <article class="arc-item reveal" data-article-id="filebutler-v2-rust-refactor">
+          <a class="arc-card bento-card glass-spec" href="index.html?post=filebutler-v2-rust-refactor" aria-label="FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离（2026-12-29）">
+            <div class="arc-meta">
+              <span class="arc-pill">架构设计</span>
+              <span class="arc-sep">·</span>
+              <span class="arc-date">2026-12-29</span>
+              <span class="arc-sep">·</span><span class="arc-time">9 分钟</span>
+            </div>
+            <h2 class="arc-title">FileButler v2.0.0 重构复盘：从 Python 单体到 Tauri v2 + Rust 与四库隔离</h2>
+            <p class="arc-sum">记 FileButler 从 1.x Python 单体改写到 v2.0.0（Tauri v2 + Rust 原生核心、四库隔离与按需启动 Sidecar）的过程：为什么改、哪些留在 Python、怎么拆库防锁，以及旧版单库如何只读无损迁移。</p>
+            <p class="arc-tags">#Rust  #Tauri  #SQLite  #USearch  #架构设计  #FileButler</p>
+          </a>
+        </article>
+        <span class="wave-node" aria-hidden="true"></span>
+        <span class="wave-year" aria-hidden="true"></span>
         <article class="arc-item reveal" data-article-id="shihai-memory-mechanism">
           <a class="arc-card bento-card glass-spec" href="index.html?post=shihai-memory-mechanism" aria-label="语音助手记忆架构：让本地 Agent 学会“适度遗忘”与动态校准（2026-11-16）">
             <div class="arc-meta">
@@ -698,9 +713,9 @@
   </footer>
 
   <!-- 全部 defer：articles-meta.js 提供列表所需的 ARTICLES_DATA（不含正文），subpage.js 管 SW/导航态/主题切换/浮现，archive.js 画时间河 -->
-  <script src="js/bundles/core.js?v=20261229b" defer></script>
+  <script src="js/bundles/core.js?v=20261229c" defer></script>
   <script src="js/bundles/sub.js?v=20261221a" defer></script>
-  <script src="js/articles-meta.js?v=20261229b" defer></script>
+  <script src="js/articles-meta.js?v=20261229c" defer></script>
   <script src="js/archive.js?v=20261218a" defer></script>
 </body>
 </html>

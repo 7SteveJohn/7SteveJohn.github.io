@@ -149,6 +149,23 @@ indexHtml = inject(indexHtml, '<!-- static:articles:start -->', '<!-- static:art
 const latestDate = sorted.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
 const countText = `共 ${sorted.length} 篇${latestDate ? ` · 文章更新至 ${latestDate}` : ''}`;
 indexHtml = indexHtml.replace(/(<p id="blog-count"[^>]*>)[\s\S]*?(<\/p>)/, (_, a, b) => `${a}${esc(countText)}${b}`);
+
+// 同步 #blog-filter-bar 一级筛选胶囊的静态计数（规则与 js/app.js 的 BLOG_FILTERS 对齐）
+const BLOG_FILTER_DEFS = [
+  { id: 'all', label: '全部', match: () => true },
+  { id: 'engineering', label: '工程与工具', match: (a) => !a.section && a.category !== '刷机' },
+  { id: 'ai', label: 'AI 入门系列', match: (a) => a.section === 'ai' },
+  { id: 'creation', label: '游戏创作', match: (a) => a.section === 'creation' },
+  { id: 'flash', label: 'Android 刷机', match: (a) => a.category === '刷机' }
+];
+for (const f of BLOG_FILTER_DEFS) {
+  const cnt = sorted.filter(f.match).length;
+  const btnRe = new RegExp(`(<button\\b[^>]*data-blog-filter="${escRe(f.id)}"[^>]*>)([\\s\\S]*?)(<\\/button>)`);
+  if (btnRe.test(indexHtml)) {
+    indexHtml = indexHtml.replace(btnRe, (_, open, _old, close) => `${open}${esc(`${f.label} (${cnt})`)}${close}`);
+  }
+}
+
 write('index.html', indexHtml);
 
 // ---------- 2) 归档页：静态时间河卡片（≤899px 走文档流；桌面端 JS 就绪前走单列回退） ----------

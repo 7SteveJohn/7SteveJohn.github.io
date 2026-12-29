@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v337';        // 2026-12-29 文章事实核查、时间线与语言精修
+const CACHE = 'sevenjohn-v338';        // 2026-12-29 新增 FileButler v2.0.0 重构复盘文章
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
@@ -26,9 +26,9 @@ const CORE_ESSENTIAL = [
   './css/cosmos.css?v=20261221a',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
-  './js/projects.js?v=20261229a',
-  './js/articles-meta.js?v=20261229b',
-  './js/bundles/core.js?v=20261229b',
+  './js/projects.js?v=20261229c',
+  './js/articles-meta.js?v=20261229c',
+  './js/bundles/core.js?v=20261229c',
   './js/bundles/home.js?v=20261229a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
@@ -44,10 +44,10 @@ const CORE_EXTRAS = [
   './css/cards.css?v=20261218a',
   './css/archive.css?v=20261107_v245',
   './css/gallery.css?v=20261107_v245',
-  './js/markdown-loader.js?v=20261229b',
+  './js/markdown-loader.js?v=20261229c',
   './js/bundles/extras.js?v=20261226b',
   './js/bundles/md.js?v=20261219a',
-  './js/articles.js?v=20261229b',
+  './js/articles.js?v=20261229c',
   './js/bundles/sub.js?v=20261221a',
   './js/cards.js?v=20261222a',
   './js/archive.js?v=20261218a',

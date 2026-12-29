@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  const ARTICLES_SRC = 'js/articles.js?v=20261229b';
+  const ARTICLES_SRC = 'js/articles.js?v=20261229c';
   const MD_BUNDLE = 'js/bundles/md.js?v=20261219a';   // marked + purify 懒加载包（首屏 core 不再内联）
   let pending = null;
   let articlesPending = null;
