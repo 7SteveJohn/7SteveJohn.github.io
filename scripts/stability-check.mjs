@@ -60,7 +60,7 @@ const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrom
   ok('项目弹窗 打开/关闭/再开', first.open && paused && reopened.title && reopened.img,
      `open=${first.open} videos=${first.videos} paused=${paused} reopen=${reopened.title}/${reopened.img}`);
 
-  // 9 篇手记逐篇深链打开（标题/正文/目录，外加 ?post= 深链健壮性）
+  // 全量手记逐篇深链打开（标题/正文/目录，外加 ?post= 深链健壮性）
   const arts = await p.evaluate(() => (window.ARTICLES_DATA || []).map((a) => a.id));
   let artOk = true;
   const artBad = [];
@@ -77,7 +77,7 @@ const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrom
     });
     if (!st.open || st.len < 500) { artOk = false; artBad.push(`${id}(open=${st.open},len=${st.len})`); }
   }
-  ok(`9 篇手记 ?post= 深链逐一打开`, artOk, artBad.join(' | '));
+  ok(`${arts.length} 篇手记 ?post= 深链逐一打开`, artOk, artBad.join(' | '));
   const ghost = await p.goto(`${BASE}?post=not-exist-id`, { waitUntil: 'load' });
   const ghostSt = await p.evaluate(() => ({
     page: document.body.textContent.length > 200,

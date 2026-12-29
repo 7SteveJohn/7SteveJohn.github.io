@@ -56,7 +56,6 @@ const sorted = meta.slice().sort((a, b) => (b.date || '').localeCompare(a.date |
 if (!sorted.length) throw new Error('articles-meta.js 里没有文章数据');
 
 // ---------- 1) 首页：最新 3 篇 + 文章列表（静态文本卡，无封面图，避免撑大 HTML） ----------
-const categories = [...new Set(sorted.map((a) => a.category || '技术手记'))];
 const latest = sorted.slice(0, 3);
 const rest = sorted.slice(3);
 

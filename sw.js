@@ -17,12 +17,12 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v339';        // 2026-12-29 收拢文章区共享逻辑并补充静态直出 --check 校验
+const CACHE = 'sevenjohn-v340';        // 2026-12-29 关闭移动端极夜老卡片模糊并新增 check-all.mjs
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
   './index.html',
-  './css/style.min.css?v=20261229a',
+  './css/style.min.css?v=20261229e',
   './css/cosmos.css?v=20261221a',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
