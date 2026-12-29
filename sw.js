@@ -17,19 +17,19 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v335';        // 2026-12-26 冷加载性能优化：消除同步 WebGL 阻塞与首屏媒体抢跑
+const CACHE = 'sevenjohn-v336';        // 2026-12-29 首页 SEO/卡片版本行/文章筛选与 AI 系列专题收纳
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
   './index.html',
-  './css/style.min.css?v=20261221b',
+  './css/style.min.css?v=20261229a',
   './css/cosmos.css?v=20261221a',
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
-  './js/projects.js?v=20261221a',
+  './js/projects.js?v=20261229a',
   './js/articles-meta.js?v=20261128a',
   './js/bundles/core.js?v=20261226b',
-  './js/bundles/home.js?v=20261226b',
+  './js/bundles/home.js?v=20261229a',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',

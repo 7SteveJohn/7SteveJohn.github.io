@@ -1158,34 +1158,180 @@ function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder
   }
 }
 
-// 首页置顶「最新 3 篇」紧凑卡片：日期 + 分类 + 标题 + 摘要
+// 首页置顶「最新 3 篇」紧凑卡片：日期 + 分类 + 标题 + 摘要（语义化 <a> 链接，支持原生新标签打开）
 function latestNoteCardHtml(art) {
+  const href = `p/${encodeURIComponent(art.id)}.html`;
   return `
-    <button type="button" class="latest-note reveal" data-open-article="${escapeHtml(art.id)}" aria-label="阅读最新手记：${escapeHtml(art.title)}">
+    <a href="${escapeHtml(href)}" class="latest-note reveal" data-open-article="${escapeHtml(art.id)}" aria-label="阅读最新手记：${escapeHtml(art.title)}">
       <span class="ln-meta font-mono">${escapeHtml(art.date)} · ${escapeHtml(art.category || '技术手记')}</span>
       <span class="ln-title">${escapeHtml(art.title)}</span>
       <span class="ln-sum">${escapeHtml(art.summary || '')}</span>
-    </button>
+    </a>
   `;
 }
 
-// 文章区唯一渲染入口：列表视图 = 全库（与卷宗架同口径）
-function initArticles() {
-  const all = getSortedArticles();
-  const latestBox = document.getElementById('blog-latest');
-  const hasLatest = !!(latestBox && all.length > 3);
-  if (latestBox) {
-    latestBox.hidden = !hasLatest;
-    if (hasLatest) latestBox.innerHTML = all.slice(0, 3).map(latestNoteCardHtml).join('');
-  }
-  renderArticleSection({
-    match: () => true,
-    sectionId: 'blog',
-    navHref: '#blog',
-    listId: 'articles-list',
-    skip: hasLatest ? 3 : 0,
-    totalCount: all.length
+// 文章区一级分类筛选定义
+const BLOG_FILTERS = [
+  { id: 'all', label: '全部', match: () => true },
+  { id: 'engineering', label: '工程与工具', match: (a) => !a.section && a.category !== '刷机' },
+  { id: 'ai', label: 'AI 入门系列', match: (a) => a.section === 'ai' },
+  { id: 'creation', label: '游戏创作', match: (a) => a.section === 'creation' },
+  { id: 'flash', label: 'Android 刷机', match: (a) => a.category === '刷机' },
+];
+let currentBlogFilter = 'all';
+let currentBlogView = 'list';
+
+function aiSeriesCardHtml(aiArts) {
+  const ordered = aiArts.slice().sort((a, b) => {
+    const oa = getTitleOrder(a.title);
+    const ob = getTitleOrder(b.title);
+    if (oa !== ob) return oa - ob;
+    return (a.date || '').localeCompare(b.date || '');
   });
+  const first = ordered[0];
+  const latestDate = aiArts.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
+  const rangeText = ordered.length === 7 ? '一 → 七' : `1 → ${ordered.length}`;
+  const listItems = ordered.map((a) => {
+    const href = `p/${encodeURIComponent(a.id)}.html`;
+    return `<li><a href="${escapeHtml(href)}" data-open-article="${escapeHtml(a.id)}" class="ai-series-link">${escapeHtml(a.title)}</a><span class="ai-series-date font-mono">${escapeHtml(a.date || '')}</span></li>`;
+  }).join('\n');
+  return `
+    <div class="bento-card reveal ai-series-card p-6">
+      <div class="ai-series-head">
+        <span class="ai-series-badge font-mono">AI 入门系列</span>
+        <span class="ai-series-meta font-mono">共 ${ordered.length} 篇 · ${rangeText}正序连读${latestDate ? ` · ${escapeHtml(latestDate)}` : ''}</span>
+      </div>
+      <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug mt-2">从零读懂大模型与智能体</h3>
+      <p class="text-[#86868b] text-sm leading-relaxed mt-1.5">从 Token、训练对齐、学习路径到 Agent 边界与行业落地，按顺序连读更清晰。</p>
+      <div class="ai-series-actions">
+        <a href="p/${escapeHtml(encodeURIComponent(first.id))}.html" data-open-article="${escapeHtml(first.id)}" class="ai-series-start text-xs font-medium whitespace-nowrap">从第一篇开始读 →</a>
+      </div>
+      <details class="ai-series-details">
+        <summary class="ai-series-summary font-mono">展开 1→${ordered.length} 正序目录</summary>
+        <ol class="ai-series-list">${listItems}</ol>
+      </details>
+    </div>
+  `;
+}
+
+function syncBlogFilterBarState(all, activeId) {
+  const filterBar = document.getElementById('blog-filter-bar');
+  if (!filterBar) return;
+  BLOG_FILTERS.forEach((f) => {
+    const btn = filterBar.querySelector(`[data-blog-filter="${f.id}"]`);
+    if (!btn) return;
+    const cnt = all.filter(f.match).length;
+    btn.textContent = `${f.label} (${cnt})`;
+    const active = f.id === activeId;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function renderBlogListByFilter(filterId, opts = {}) {
+  const all = getSortedArticles();
+  const cfg = BLOG_FILTERS.find((f) => f.id === filterId) || BLOG_FILTERS[0];
+  const forDeckSnapshot = Boolean(opts.forDeckSnapshot);
+  if (!forDeckSnapshot) {
+    currentBlogFilter = cfg.id;
+  }
+
+  const isAll = cfg.id === 'all';
+  const latestBox = document.getElementById('blog-latest');
+  const startHere = document.querySelector('#blog .start-here');
+  const listContainer = document.getElementById('articles-list');
+  const hasLatest = !!(latestBox && all.length > 3);
+
+  const showTopChrome = forDeckSnapshot || currentBlogView === 'deck' || isAll;
+  if (latestBox) {
+    latestBox.hidden = !(showTopChrome && hasLatest);
+    if (showTopChrome && hasLatest && opts.refreshLatest !== false) {
+      latestBox.innerHTML = all.slice(0, 3).map(latestNoteCardHtml).join('');
+    }
+  }
+  if (startHere) {
+    startHere.hidden = !showTopChrome;
+  }
+
+  // 更新筛选条状态与实时数量（快照模式保留用户选中态，方便切回列表视图恢复）
+  syncBlogFilterBarState(all, forDeckSnapshot ? currentBlogFilter : cfg.id);
+
+  // 更新栏目计数（保持全站总篇数与最新日期口径）
+  const countEl = document.getElementById('blog-count');
+  if (countEl) {
+    const latestDate = all.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
+    let countText = all.length === 1 ? '共 1 篇' : `共 ${all.length} 篇`;
+    if (latestDate) countText += ` · 文章更新至 ${latestDate}`;
+    countEl.textContent = countText;
+  }
+
+  if (!listContainer) return;
+  if (forDeckSnapshot) listContainer.dataset.deckSnapshot = 'all';
+  else delete listContainer.dataset.deckSnapshot;
+
+  if (isAll) {
+    const rest = hasLatest ? all.slice(3) : all;
+    const aiAll = rest.filter((a) => a.section === 'ai');
+    let aiInserted = false;
+    const blocks = [];
+    for (const a of rest) {
+      if (a.section === 'ai') {
+        if (!aiInserted && aiAll.length) {
+          blocks.push(aiSeriesCardHtml(aiAll));
+          aiInserted = true;
+        }
+        continue;
+      }
+      blocks.push(articleCardHtml(a));
+    }
+    listContainer.innerHTML = blocks.join('');
+  } else {
+    let matched = all.filter(cfg.match);
+    if (cfg.id === 'ai') {
+      matched = matched.slice().sort((a, b) => {
+        const oa = getTitleOrder(a.title);
+        const ob = getTitleOrder(b.title);
+        if (oa !== ob) return oa - ob;
+        return (a.date || '').localeCompare(b.date || '');
+      });
+    }
+    listContainer.innerHTML = matched.map(articleCardHtml).join('');
+  }
+
+  if (window.lucide) window.lucide.createIcons();
+  observeReveals();
+  if (opts.immediateVisible) {
+    listContainer.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => el.classList.add('is-visible'));
+  }
+}
+
+// 文章区唯一渲染入口：默认全部（最新 3 篇置顶，列表将 AI 入门系列合并为专题合集卡）
+function initArticles() {
+  const sectionEl = document.getElementById('blog');
+  if (!sectionEl) return;
+  const all = getSortedArticles();
+  const navLinks = document.querySelectorAll('a[href="#blog"]');
+  if (all.length === 0) {
+    sectionEl.style.display = 'none';
+    navLinks.forEach((link) => { link.style.display = 'none'; });
+    return;
+  }
+  sectionEl.style.display = '';
+  navLinks.forEach((link) => { link.style.display = ''; });
+
+  const filterBar = document.getElementById('blog-filter-bar');
+  if (filterBar && !filterBar.dataset.bound) {
+    filterBar.dataset.bound = '1';
+    filterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('[data-blog-filter]');
+      if (!btn) return;
+      const next = btn.getAttribute('data-blog-filter');
+      if (!next || next === currentBlogFilter) return;
+      renderBlogListByFilter(next, { immediateVisible: true, refreshLatest: false });
+    });
+  }
+
+  renderBlogListByFilter(currentBlogFilter, { immediateVisible: false, refreshLatest: true });
 }
 
 // 同模块内的兄弟篇目（创作模块再按「小说 / 游戏创作」分组），供弹窗上一篇/下一篇翻页
@@ -1649,17 +1795,39 @@ function initBlogCards() {
 
   function setView(v) {
     view = v;
+    currentBlogView = v;
     try { localStorage.setItem('sj.blogView', v); } catch (_) {}
     wrap.hidden = v !== 'deck';
+    const filterBar = document.getElementById('blog-filter-bar');
+    const latestBox = document.getElementById('blog-latest');
+    const startHere = document.querySelector('#blog .start-here');
+    const hasLatest = !!(latestBox && (window.ARTICLES_DATA || []).length > 3);
+    if (filterBar) filterBar.hidden = v === 'deck';
     if (v === 'list') {
+      if (list.dataset.deckSnapshot === 'all' && currentBlogFilter !== 'all') {
+        renderBlogListByFilter(currentBlogFilter, { immediateVisible: true, refreshLatest: false });
+      } else {
+        delete list.dataset.deckSnapshot;
+        const isAll = currentBlogFilter === 'all';
+        if (latestBox) latestBox.hidden = !(isAll && hasLatest);
+        if (startHere) startHere.hidden = !isAll;
+      }
       list.removeAttribute('hidden');
       // 确保切到列表视图时卡片立即可见，不被未触发的 reveal 遮蔽
       list.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => el.classList.add('is-visible'));
-    } else if (supportsUntilFound) {
-      // hidden="until-found"：默认收起不占布局，但浏览器原生 Ctrl+F 查找命中任意文章时自动唤醒展开
-      list.setAttribute('hidden', 'until-found');
     } else {
-      list.hidden = true;
+      // 卷宗视图是全库口径：始终显示最新 3 篇与导读条，并把隐藏列表切回全量供 Ctrl+F beforematch 检索
+      if (latestBox) latestBox.hidden = !hasLatest;
+      if (startHere) startHere.hidden = false;
+      if (currentBlogFilter !== 'all' && list.dataset.deckSnapshot !== 'all') {
+        renderBlogListByFilter('all', { forDeckSnapshot: true, immediateVisible: true, refreshLatest: false });
+      }
+      if (supportsUntilFound) {
+        // hidden="until-found"：默认收起不占布局，但浏览器原生 Ctrl+F 查找命中任意文章时自动唤醒展开
+        list.setAttribute('hidden', 'until-found');
+      } else {
+        list.hidden = true;
+      }
     }
     const paint = (btn, active) => {
       btn.classList.toggle('is-active', active);
@@ -1688,7 +1856,14 @@ function initBlogCards() {
 
   if (supportsUntilFound) {
     list.addEventListener('beforematch', () => {
-      if (view !== 'list') setView('list');
+      if (view !== 'list') {
+        if (list.dataset.deckSnapshot === 'all') {
+          currentBlogFilter = 'all';
+          delete list.dataset.deckSnapshot;
+          syncBlogFilterBarState(getSortedArticles(), 'all');
+        }
+        setView('list');
+      }
     });
   }
 
@@ -2053,6 +2228,10 @@ function initNavigation() {
   document.addEventListener('click', (e) => {
     const articleTrigger = e.target.closest?.('[data-open-article]');
     if (articleTrigger) {
+      if (articleTrigger.tagName === 'A') {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === 'number' && e.button !== 0)) return;
+        e.preventDefault();
+      }
       window.openArticleModal(articleTrigger.getAttribute('data-open-article'));
       return;
     }

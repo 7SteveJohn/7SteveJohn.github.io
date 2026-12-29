@@ -79,7 +79,7 @@ const playable = await p.evaluate(async () => {
     setTimeout(() => res('timeout'), 15000);
   });
 });
-ok('拍案介绍片可读元数据 (720p 60s)', /^meta 1280x720 60s/.test(playable), playable);
+ok('拍案介绍片可读元数据 (540p 60s)', /^meta 960x540 60s/.test(playable), playable);
 
 ok('无 pageerror', errors.length === 0, errors.slice(0, 2).join(' | '));
 

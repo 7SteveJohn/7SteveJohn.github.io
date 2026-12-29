@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>楠屿札记</title>
+  <title>楠屿札记（SevenJohn）- 本地 AI 应用、Windows 效率工具与开发手记</title>
 
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#f8fafc" />
@@ -56,22 +56,22 @@
   }
   </script>
 
-  <meta name="description" content="楠屿札记：本地 AI 应用与桌面工具，Python / C# / Android。包括本地文件管家、离线网络手册、游戏性能工具，AI 全部在本机运行。" />
+  <meta name="description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、离线网文写作台拍案、Android 离线运维手册脉络、游戏性能套件 Fluxion 与桌面启动台 Stacky，附底层实测与开发手记。" />
   <link rel="canonical" href="https://7stevejohn.loc.cc/" />
 
   <!-- Open Graph / Twitter Card -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="楠屿札记" />
-  <meta property="og:title" content="楠屿札记" />
-  <meta property="og:description" content="本地 AI 应用与桌面工具，Python / C# / Android：本地文件管家、离线网络手册、游戏性能工具，附开发手记。" />
+  <meta property="og:title" content="楠屿札记（SevenJohn）- 本地 AI 应用、Windows 效率工具与开发手记" />
+  <meta property="og:description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、离线网文写作台拍案、Android 离线运维手册脉络、游戏性能套件 Fluxion 与桌面启动台 Stacky，附底层实测与开发手记。" />
   <meta property="og:url" content="https://7stevejohn.loc.cc/" />
   <meta property="og:image" content="https://7stevejohn.loc.cc/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="楠屿札记" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="楠屿札记" />
-  <meta name="twitter:description" content="本地 AI 应用与桌面工具，Python / C# / Android：本地文件管家、离线网络手册、游戏性能工具，附开发手记。" />
+  <meta name="twitter:title" content="楠屿札记（SevenJohn）- 本地 AI 应用、Windows 效率工具与开发手记" />
+  <meta name="twitter:description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、离线网文写作台拍案、Android 离线运维手册脉络、游戏性能套件 Fluxion 与桌面启动台 Stacky，附底层实测与开发手记。" />
   <meta name="twitter:image" content="https://7stevejohn.loc.cc/og-image.png" />
 
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -86,7 +86,7 @@
   <!-- Tailwind CSS 3.4.17（本地静态构建） -->
   <link rel="stylesheet" href="assets/vendor/tailwind.css" />
   <!-- 定制样式 -->
-  <link rel="stylesheet" href="css/style.min.css?v=20261221b" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261229a" />
   <link rel="stylesheet" href="css/cosmos.css?v=20261221a" />
 
   <!-- 结构化数据 -->
@@ -281,8 +281,8 @@
           只在本地跑的 AI 应用、轻量桌面工具，以及底层的实测调优记录。
         </p>
 
-        <!-- 最近更新动态遥测胶囊（app.js 从 PROJECTS_DATA 自动提取最新项并支持点击直达） -->
-        <p id="hero-updated" class="hero-anim hero-telemetry-pill font-mono" style="--i:2" hidden></p>
+        <!-- 最近更新动态遥测胶囊（gen-card-copy.js 静态预填，app.js 接管本地已读高亮与平滑滚动） -->
+        <p id="hero-updated" class="hero-anim hero-telemetry-pill font-mono" style="--i:2">最近更新 2026-12-19 · FileButler v2.0.0 →</p>
 
         <!-- 核心行动组（含四频段实时律动音频胶囊） -->
         <div class="hero-anim hero-actions flex flex-wrap items-center justify-center gap-3.5 pt-3" style="--i:3">
@@ -362,7 +362,7 @@
             <span class="hero-who-sep" aria-hidden="true">·</span>
             <span id="hero-greeting" class="text-[11px] text-[#86868b] font-medium truncate"></span>
           </div>
-          <div class="text-[11.5px] text-[#64748b] dark:text-[#94a3b8] leading-snug">做端侧 AI 与轻量桌面工具</div>
+          <div class="text-[11.5px] text-[#64748b] dark:text-[#94a3b8] leading-snug">做本地 AI、桌面工具与离线应用</div>
           <div class="hero-who-more text-[11px] mt-0.5">了解我 <span aria-hidden="true">→</span></div>
         </div>
       </a>
@@ -379,22 +379,22 @@
             <span class="card-idx">01</span>
             <span class="card-spec-div" aria-hidden="true"></span>
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
-              智能桌面应用 · Tauri v2 / Rust / Vue 3 / Cloud API &amp; 本地 AI
+              Windows 桌面 · Tauri v2 / Rust / Vue 3
             </span>
+            <span data-card-ver class="card-ver-pill font-mono">v2.0.0 · 2026-12-19</span>
           </div>
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             FileButler · 本地文件管家
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">记不清文件放哪儿时用它：用大白话或条件胶囊就能在本机索引里搜文件、搜图（首次需下载约 182 MB 模型）和知识库；整理先出方案，勾选后才执行，整批可撤销。默认在本机处理，要接云端自己填 Key；v2.0.0 起底层为 Tauri v2 + Rust。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">记不清文件放哪儿时用它：用大白话或按时间、大小、格式点选条件，就能在本机索引里秒搜文件、搜图（首次需下载约 182 MB 模型）和知识库；整理先出方案，勾选后才执行，整批可撤销。索引与文件均留本机，可选接云端模型（Key 经系统 DPAPI 本机加密）。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
-          <div class="flex flex-wrap gap-2 pt-1.5">
-            <span class="tech-chip font-mono">Tauri v2 / Rust</span>
-            <span class="tech-chip font-mono">四库隔离存储</span>
-            <span class="tech-chip font-mono">大白话/条件胶囊</span>
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
+            <span class="tech-chip font-mono">四库独立存储</span>
+            <span class="tech-chip font-mono">大白话组合筛选</span>
             <span class="tech-chip font-mono">本地知识库研读</span>
-            <span class="tech-chip font-mono">方案预览/一键撤销</span>
+            <span class="tech-chip font-mono">方案预览 / 一键撤销</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3">
@@ -431,9 +431,12 @@
             >
               <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
             </a>
-            <button data-open-project="filebutler" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
-              了解更多 &gt;
-            </button>
+            <span class="card-sub-actions">
+              <button data-open-project="filebutler" class="text-xs cursor-pointer font-medium whitespace-nowrap">
+                了解更多 &gt;
+              </button>
+              <a href="p/filebutler-local-rag.html" data-open-article="filebutler-local-rag" class="card-note-link text-xs font-medium whitespace-nowrap">原理手记 →</a>
+            </span>
           </div>
         </div>
 
@@ -472,20 +475,20 @@
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
               Windows 桌面 · Electron / TypeScript
             </span>
+            <span data-card-ver class="card-ver-pill font-mono">v1.0.3 · 2026-11-07</span>
           </div>
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             拍案 · 网文创作工作台
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">写给长篇网文的离线写作台。码字净产出能换抽卡，抽到的灵感卡牌（N~SSR）能在卡文时提供思路；体检分四个页签查敏感词、平台惯例、口头禅和本章汇总；场景卡片能重排，伏笔与因果单独牵线追踪，大纲也可以让 AI 先起草。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">写给长篇网文的本地写作台：码字、敏感词与口头禅四页签体检、场景卡片重排与伏笔牵线均纯离线完成；码字净产出能换抽卡（N~SSR 灵感卡）缓解卡文；大纲起草可选接本地模型或自填 API Key，草稿需手动采纳才合入正文。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
-          <div class="flex flex-wrap gap-2 pt-1.5">
-            <span class="tech-chip font-mono">Electron</span>
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
+            <span class="tech-chip font-mono">纯离线码字 / 体检</span>
             <span class="tech-chip font-mono">码字抽卡激励 (N~SSR)</span>
-            <span class="tech-chip font-mono">网文体检雷达</span>
-            <span class="tech-chip font-mono">大纲AI起草</span>
-            <span class="tech-chip font-mono">伏笔追踪与牵线</span>
+            <span class="tech-chip font-mono">场景重排 / 伏笔牵线</span>
+            <span class="tech-chip font-mono">可选 AI 大纲起草</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3">
@@ -561,22 +564,22 @@
             <span class="card-idx">03</span>
             <span class="card-spec-div" aria-hidden="true"></span>
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
-              Android 原生应用 · Jetpack Compose / 液态玻璃 / 零权限离线
+              Android 原生应用 · Jetpack Compose / <span class="whitespace-nowrap">零权限离线</span>
             </span>
+            <span data-card-ver class="card-ver-pill font-mono">v2.1.0 · 2026-11-18</span>
           </div>
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             脉络 · 离线网络工程与运维手册
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给学网络工程和 Linux / 云原生运维的人：内置 120 万字教材（50 章）、89 个模块、41 个排障案例与 738 条命令，按领域、章节、小节三级组织，倒排索引可直接跳到小节；五平台命令同屏对照，CLI 沙盒能离线敲命令验证。零权限纯离线，断网也能查。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给网络工程与 Linux / 云原生运维人员的零权限纯离线随身手册：支持华为、思科、中兴、Linux、Windows 五平台命令同屏对照与 738 条离线 CLI 沙盒练手，内置 120 万字教材（50 章）与 41 个排障案例，毫秒级直达小节，断网机房也能查。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
-          <div class="flex flex-wrap gap-2 pt-1.5">
-            <span class="tech-chip font-mono">Jetpack Compose</span>
-            <span class="tech-chip font-mono">120万字运维教材</span>
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
+            <span class="tech-chip font-mono">零权限纯离线</span>
             <span class="tech-chip font-mono">五平台命令对照</span>
-            <span class="tech-chip font-mono">738条离线CLI沙盒</span>
-            <span class="tech-chip font-mono">Liquid Glass液态玻璃</span>
+            <span class="tech-chip font-mono">738 条离线 CLI 沙盒</span>
+            <span class="tech-chip font-mono">120 万字运维教材</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3">
@@ -654,20 +657,20 @@
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
               Windows 原生工具 · C# / WinForms
             </span>
+            <span data-card-ver class="card-ver-pill font-mono">v1.3.3 · 2026-11-18</span>
           </div>
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             Fluxion · 完整版性能套件
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给打竞技游戏被掉帧、操作不跟手困扰的 Windows 玩家：协同电源计划、GPU 响应、定时器分辨率与网络节流做底层调优，配合 Standby 内存净化与 Win11 EcoQoS 压制；进局自动应用、退局原样还原，配置可一键备份，另有游戏启动器与单机帧生成管理。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给被掉帧、操作不跟手困扰的 Windows 玩家：协同电源计划、GPU 响应、定时器精度与网络节流做底层调优，配合 Standby 内存净化与 Win11 EcoQoS 压制。高危硬件项只读不改，进局自动应用、退局原样还原；另含游戏启动器与仅限单机的帧生成管理（不触碰联机反作弊）。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
-          <div class="flex flex-wrap gap-2 pt-1.5">
-            <span class="tech-chip font-mono">C# 原生编译</span>
-            <span class="tech-chip font-mono">50+项底层体检</span>
-            <span class="tech-chip font-mono">治1% Low掉帧</span>
-            <span class="tech-chip font-mono">单机帧生成管理</span>
-            <span class="tech-chip font-mono">内置游戏启动器</span>
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
+            <span class="tech-chip font-mono">50+ 项体检 / 高危只读</span>
+            <span class="tech-chip font-mono">治 1% Low 掉帧</span>
+            <span class="tech-chip font-mono">进局调优 / 退局还原</span>
+            <span class="tech-chip font-mono">单机帧生成 / 启动器</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3">
@@ -704,9 +707,12 @@
             >
               <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
             </a>
-            <button data-open-project="fluxion" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
-              全部功能明细 &gt;
-            </button>
+            <span class="card-sub-actions">
+              <button data-open-project="fluxion" class="text-xs cursor-pointer font-medium whitespace-nowrap">
+                全部功能明细 &gt;
+              </button>
+              <a href="p/gameboost-frame-pacing.html" data-open-article="gameboost-frame-pacing" class="card-note-link text-xs font-medium whitespace-nowrap">原理手记 →</a>
+            </span>
           </div>
         </div>
 
@@ -745,20 +751,20 @@
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
               Windows 桌面 · PySide6 / Qt
             </span>
+            <span data-card-ver class="card-ver-pill font-mono">v1.0.5 · 2026-12-19</span>
           </div>
           <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             Stacky 灵叠 · 桌面卡片矩阵与启动台
           </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给桌面图标总是理不清的 Windows 用户：每张卡片分类都对应硬盘上的真实目录，拖进去就是真移动，卸载也不删文件；常用应用按近 7 天使用频率自动置顶，七类桌面小组件能直接搜索文件，快捷方式更新后会自动同步回原位。</p>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给桌面图标总是理不清的 Windows 用户：每张卡片分类对应硬盘真实目录，拖入即真实移动，卸载本软件不会删除已归类文件；常用应用按近 7 天频率自动置顶，内置七类桌面小组件、快捷方式更新自动同步，并支持蓝牙/2.4G 外设原生电量显示。</p>
 
           <div data-facts class="project-facts" hidden></div>
 
-          <div class="flex flex-wrap gap-2 pt-1.5">
-            <span class="tech-chip font-mono">PySide6 / Qt</span>
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
             <span class="tech-chip font-mono">真实目录映射</span>
-            <span class="tech-chip font-mono">近7天常用推荐</span>
+            <span class="tech-chip font-mono">近 7 天常用推荐</span>
             <span class="tech-chip font-mono">七类桌面小组件</span>
-            <span class="tech-chip font-mono">原生HID外设电量</span>
+            <span class="tech-chip font-mono">原生 HID 外设电量</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3">
@@ -893,21 +899,30 @@
           <span class="start-here-label">START HERE · 从这里开始</span>
         </div>
         <div class="start-here-grid">
-          <button type="button" data-open-article="filebutler-local-rag" class="start-here-item">
+          <a href="p/filebutler-local-rag.html" data-open-article="filebutler-local-rag" class="start-here-item">
             <span class="sh-meta font-mono">01 · 架构取舍</span>
             <span class="sh-title">本地文件管家：秒搜与可撤销怎么同时成立</span>
             <span class="start-here-arrow" aria-hidden="true">→</span>
-          </button>
-          <button type="button" data-open-article="local-llm-8gb-vram" class="start-here-item">
+          </a>
+          <a href="p/local-llm-8gb-vram.html" data-open-article="local-llm-8gb-vram" class="start-here-item">
             <span class="sh-meta font-mono">02 · 端侧实操</span>
             <span class="sh-title">8GB 显存跑本地大模型：先算显存账，再挑模型</span>
             <span class="start-here-arrow" aria-hidden="true">→</span>
-          </button>
+          </a>
         </div>
       </div>
 
       <!-- 卷宗视图（第二视图，点「札签卷宗」才加载卡片模块） -->
       <div id="blog-cards" class="cards-scope cards-scope--inline" hidden></div>
+
+      <!-- 文章列表一级筛选胶囊条（切到札签卷宗视图时自动隐藏） -->
+      <div id="blog-filter-bar" class="blog-filter-bar" role="group" aria-label="文章分类筛选">
+        <button type="button" data-blog-filter="all" class="blog-filter-chip is-active" aria-pressed="true">全部 (21)</button>
+        <button type="button" data-blog-filter="engineering" class="blog-filter-chip" aria-pressed="false">工程与工具 (9)</button>
+        <button type="button" data-blog-filter="ai" class="blog-filter-chip" aria-pressed="false">AI 入门系列 (7)</button>
+        <button type="button" data-blog-filter="creation" class="blog-filter-chip" aria-pressed="false">游戏创作 (2)</button>
+        <button type="button" data-blog-filter="flash" class="blog-filter-chip" aria-pressed="false">Android 刷机 (3)</button>
+      </div>
 
       <!-- 列表视图 -->
       <div id="articles-list" class="space-y-3" data-reveal-stagger><!-- static:articles:start -->
@@ -965,60 +980,29 @@
             <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
           </div>
         </a>
-        <a href="p/ai-frontier-mirror.html" data-open-article="ai-frontier-mirror" aria-label="阅读：七、AI 的下一程：算力的账、走出屏幕的智能与治理的规则" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
+        <div class="bento-card reveal ai-series-card p-6">
+          <div class="ai-series-head">
+            <span class="ai-series-badge font-mono">AI 入门系列</span>
+            <span class="ai-series-meta font-mono">共 7 篇 · 一 → 七正序连读 · 2026-10-05</span>
           </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-10-05</span>
-              <span>· 11 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">七、AI 的下一程：算力的账、走出屏幕的智能与治理的规则</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">AI 的下一程看三件事：算力的账、走出屏幕的智能、治理的规则；系列收尾落回终身学习与人机协同。</p>
+          <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug mt-2">从零读懂大模型与智能体</h3>
+          <p class="text-[#86868b] text-sm leading-relaxed mt-1.5">从 Token、训练对齐、学习路径到 Agent 边界与行业落地，按顺序连读更清晰。</p>
+          <div class="ai-series-actions">
+            <a href="p/ai-concepts-primer.html" data-open-article="ai-concepts-primer" class="ai-series-start text-xs font-medium whitespace-nowrap">从第一篇开始读 →</a>
           </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
-        <a href="p/ai-jobs-rethink.html" data-open-article="ai-jobs-rethink" aria-label="阅读：六、AI 会抢走谁的饭碗：为什么不必都挤向开发岗" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
-          </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-10-03</span>
-              <span>· 11 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">六、AI 会抢走谁的饭碗：为什么不必都挤向开发岗</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">AI 抢的是任务，不是岗位。拆解电网、矿山、政务、医疗落地案例，看清行业复合型人才为何最缺。</p>
-          </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
-        <a href="p/ai-china-landscape.html" data-open-article="ai-china-landscape" aria-label="阅读：五、中国 AI 的长板与短板：为什么落地快、原创少" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
-          </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-10-01</span>
-              <span>· 11 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">五、中国 AI 的长板与短板：为什么落地快、原创少</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">落地快与原创少是中国 AI 的一体两面。从场景供给、算力口径、芯片生态到人才结构，客观拆解长板与短板。</p>
-          </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
+          <details class="ai-series-details">
+            <summary class="ai-series-summary font-mono">展开 1→7 正序目录</summary>
+            <ol class="ai-series-list">
+              <li><a href="p/ai-concepts-primer.html" data-open-article="ai-concepts-primer" class="ai-series-link">一、Token 是什么：把 AI 圈最容易用错的几个词说清楚</a><span class="ai-series-date font-mono">2026-09-23</span></li>
+              <li><a href="p/ai-model-training.html" data-open-article="ai-model-training" class="ai-series-link">二、大模型是怎么炼成的：从数据清洗到人类对齐</a><span class="ai-series-date font-mono">2026-09-25</span></li>
+              <li><a href="p/ai-learning-paths.html" data-open-article="ai-learning-paths" class="ai-series-link">三、学 AI 要不要先啃高数：普通人现实可走的四条路</a><span class="ai-series-date font-mono">2026-09-27</span></li>
+              <li><a href="p/ai-agent-boundary.html" data-open-article="ai-agent-boundary" class="ai-series-link">四、Agent 为什么会翻车：能力边界在哪</a><span class="ai-series-date font-mono">2026-09-29</span></li>
+              <li><a href="p/ai-china-landscape.html" data-open-article="ai-china-landscape" class="ai-series-link">五、中国 AI 的长板与短板：为什么落地快、原创少</a><span class="ai-series-date font-mono">2026-10-01</span></li>
+              <li><a href="p/ai-jobs-rethink.html" data-open-article="ai-jobs-rethink" class="ai-series-link">六、AI 会抢走谁的饭碗：为什么不必都挤向开发岗</a><span class="ai-series-date font-mono">2026-10-03</span></li>
+              <li><a href="p/ai-frontier-mirror.html" data-open-article="ai-frontier-mirror" class="ai-series-link">七、AI 的下一程：算力的账、走出屏幕的智能与治理的规则</a><span class="ai-series-date font-mono">2026-10-05</span></li>
+            </ol>
+          </details>
+        </div>
         <a href="p/flash-vbmeta-trust-chain.html" data-open-article="flash-vbmeta-trust-chain" aria-label="阅读：刷机为什么会卡开机：验证启动的信任链从哪开始" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
           <div class="ac-media" aria-hidden="true">
             <span class="ac-fallback">刷</span>
@@ -1073,42 +1057,6 @@
             <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
           </div>
         </a>
-        <a href="p/ai-agent-boundary.html" data-open-article="ai-agent-boundary" aria-label="阅读：四、Agent 为什么会翻车：能力边界在哪" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
-          </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-09-29</span>
-              <span>· 9 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">四、Agent 为什么会翻车：能力边界在哪</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">智能体翻车是常态而非意外：拆解函数调用与规划幻觉的机制、实验室与现场的落差，以及复合型人才的机会。</p>
-          </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
-        <a href="p/ai-learning-paths.html" data-open-article="ai-learning-paths" aria-label="阅读：三、学 AI 要不要先啃高数：普通人现实可走的四条路" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
-          </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-09-27</span>
-              <span>· 10 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">三、学 AI 要不要先啃高数：普通人现实可走的四条路</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">先选路，再补课。拆四条学习路径的门槛与回报，主推深耕行业叠加 AI 的复合路线，附避坑与免费资源清单。</p>
-          </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
         <a href="p/local-llm-8gb-vram.html" data-open-article="local-llm-8gb-vram" aria-label="阅读：8GB 显存跑本地大模型：先算显存账，再挑模型" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
           <div class="ac-media" aria-hidden="true">
             <span class="ac-fallback">本</span>
@@ -1121,42 +1069,6 @@
             </div>
             <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">8GB 显存跑本地大模型：先算显存账，再挑模型</h3>
             <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">在 8GB 显存显卡上跑本地大模型，显存要同时分给模型权重、上下文缓存（KV Cache）和推理激活值。本文算清这笔显存账，介绍按用途拆分轻量专用模型、选择 4-bit 量化档位与控制上下文长度的实用经验。</p>
-          </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
-        <a href="p/ai-model-training.html" data-open-article="ai-model-training" aria-label="阅读：二、大模型是怎么炼成的：从数据清洗到人类对齐" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
-          </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-09-25</span>
-              <span>· 10 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">二、大模型是怎么炼成的：从数据清洗到人类对齐</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">预训练给智力，后训练给性格。拆解数据清洗到人类对齐这条流水线，以及越狱的本质、对齐税和训练与推理两本算力账。</p>
-          </div>
-          <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-            <span>阅读</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </a>
-        <a href="p/ai-concepts-primer.html" data-open-article="ai-concepts-primer" aria-label="阅读：一、Token 是什么：把 AI 圈最容易用错的几个词说清楚" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
-          <div class="ac-media" aria-hidden="true">
-            <span class="ac-fallback">A</span>
-          </div>
-          <div class="space-y-2 flex-1">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
-              <span class="px-2 py-0.5 rounded-md border border-black/10 dark:border-white/15 font-medium">AI 学习</span>
-              <span>2026-09-23</span>
-              <span>· 9 分钟</span>
-            </div>
-            <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug">一、Token 是什么：把 AI 圈最容易用错的几个词说清楚</h3>
-            <p class="text-[#86868b] text-sm line-clamp-2 leading-relaxed">AI 圈一半争论源于概念错位。拆解 Token、上下文窗口、基座与后训练对齐，厘清三个最常见的认知误区。</p>
           </div>
           <div class="text-xs text-[#86868b] inline-flex items-center gap-1 self-start md:self-auto group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
             <span>阅读</span>
@@ -1258,6 +1170,7 @@
           <p class="text-sm text-[#64748b] dark:text-[#94a3b8] leading-relaxed mt-2">
             涉及系统修改与文件变更的操作，先出清单预览、做好日志记录，改动清晰明确，随时能够完整撤销还原。
           </p>
+          <a href="p/filebutler-local-rag.html" data-open-article="filebutler-local-rag" class="phil-proof">实操案例：本地文件管家事务撤销与降级设计&nbsp;→</a>
         </div>
 
         <div class="reveal phil-card">
@@ -1533,10 +1446,10 @@
     (function () {
       var srcs = [
         'assets/vendor/lucide.min.js',
-        'js/projects.js?v=20261221a',
+        'js/projects.js?v=20261229a',
         'js/articles-meta.js?v=20261128a',
         'js/bundles/core.js?v=20261226b',
-        'js/bundles/home.js?v=20261226b'
+        'js/bundles/home.js?v=20261229a'
       ];
       var started = false;
       function load() {

@@ -52,6 +52,25 @@ const latestHtml = latest.map((a) => {
         </a>`;
 }).join('\n');
 
+const getTitleOrder = (title) => {
+  if (!title) return Infinity;
+  const CN_MAP = {
+    '一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
+    '六': 6, '七': 7, '八': 8, '九': 9, '十': 10
+  };
+  const mCn = String(title).match(/^([一二三四五六七八九十]+)[、.·\s]/);
+  if (mCn) {
+    const s = mCn[1];
+    if (s.length === 1 && CN_MAP[s]) return CN_MAP[s];
+    if (s.length === 2 && s[0] === '十' && CN_MAP[s[1]]) return 10 + CN_MAP[s[1]];
+    if (s.length === 2 && CN_MAP[s[0]] && s[1] === '十') return CN_MAP[s[0]] * 10;
+    if (s.length === 3 && CN_MAP[s[0]] && s[1] === '十' && CN_MAP[s[2]]) return CN_MAP[s[0]] * 10 + CN_MAP[s[2]];
+  }
+  const mNum = String(title).match(/^(\d+)[、.·\s]/);
+  if (mNum) return parseInt(mNum[1], 10);
+  return Infinity;
+};
+
 const cardHtml = (a) => {
   const cat = a.category || '技术手记';
   const initial = esc(cat.slice(0, 1));
@@ -75,7 +94,53 @@ const cardHtml = (a) => {
           </div>
         </a>`;
 };
-const listHtml = rest.map(cardHtml).join('\n');
+
+const aiSeriesCardHtml = (aiArts) => {
+  const ordered = aiArts.slice().sort((a, b) => {
+    const oa = getTitleOrder(a.title);
+    const ob = getTitleOrder(b.title);
+    if (oa !== ob) return oa - ob;
+    return (a.date || '').localeCompare(b.date || '');
+  });
+  const first = ordered[0];
+  const latestDate = aiArts.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
+  const rangeText = ordered.length === 7 ? '一 → 七' : `1 → ${ordered.length}`;
+  const listItems = ordered.map((a) =>
+    `              <li><a href="p/${esc(encodeURIComponent(a.id))}.html" data-open-article="${esc(a.id)}" class="ai-series-link">${esc(a.title)}</a><span class="ai-series-date font-mono">${esc(a.date || '')}</span></li>`
+  ).join('\n');
+  return `        <div class="bento-card reveal ai-series-card p-6">
+          <div class="ai-series-head">
+            <span class="ai-series-badge font-mono">AI 入门系列</span>
+            <span class="ai-series-meta font-mono">共 ${ordered.length} 篇 · ${rangeText}正序连读${latestDate ? ` · ${esc(latestDate)}` : ''}</span>
+          </div>
+          <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug mt-2">从零读懂大模型与智能体</h3>
+          <p class="text-[#86868b] text-sm leading-relaxed mt-1.5">从 Token、训练对齐、学习路径到 Agent 边界与行业落地，按顺序连读更清晰。</p>
+          <div class="ai-series-actions">
+            <a href="p/${esc(encodeURIComponent(first.id))}.html" data-open-article="${esc(first.id)}" class="ai-series-start text-xs font-medium whitespace-nowrap">从第一篇开始读 →</a>
+          </div>
+          <details class="ai-series-details">
+            <summary class="ai-series-summary font-mono">展开 1→${ordered.length} 正序目录</summary>
+            <ol class="ai-series-list">
+${listItems}
+            </ol>
+          </details>
+        </div>`;
+};
+
+const aiAll = rest.filter((a) => a.section === 'ai');
+let aiInserted = false;
+const listBlocks = [];
+for (const a of rest) {
+  if (a.section === 'ai') {
+    if (!aiInserted && aiAll.length) {
+      listBlocks.push(aiSeriesCardHtml(aiAll));
+      aiInserted = true;
+    }
+    continue;
+  }
+  listBlocks.push(cardHtml(a));
+}
+const listHtml = listBlocks.join('\n');
 
 let indexHtml = read('index.html');
 if (!latest.length) indexHtml = indexHtml.replace(/<div id="blog-latest"([^>]*?)>/, '<div id="blog-latest"$1 hidden>');
