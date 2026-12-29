@@ -9,6 +9,8 @@ cover: assets/images/covers/cover-filebutler.svg
 tags: [Python, Ollama, SQLite, RAG, 端侧AI]
 ---
 
+> 注：本文记录 FileButler 1.x（Python 架构）时期的检索与撤销设计；v2.0.0 起底层已迁移至 Tauri v2 + Rust 原生引擎与四库隔离存储，但双轨解耦、事务日志可撤销与模型离线降级的核心原则沿用至今。
+
 ## 背景：既要搜得快，又要整理得稳
 整理日常文档、票据和代码目录时，找文件讲究越快越好，批量归档又最怕误移误删。落到软件设计上就是两个硬指标：搜索响应要在毫秒级，批量移动前必须先展示改动清单，并支持按批次一键回滚。
 
