@@ -30,6 +30,8 @@ const POST_STYLE_VERSION = '20261218a';
 const require = createRequire(import.meta.url);
 
 require('../js/site-config.js');
+require('../js/blog-shared.js');
+const { sortSeriesArticles } = globalThis.BLOG_SHARED;
 const CFG = globalThis.SITE_CONFIG || {
   name: '楠屿札记',
   url: 'https://7stevejohn.loc.cc',
@@ -81,26 +83,6 @@ const escHtml = (s) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 const safeJsonLd = (obj) => JSON.stringify(obj, null, 2).replace(/<\//g, '<\\/');
-
-const CN_NUM_MAP = {
-  '一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
-  '六': 6, '七': 7, '八': 8, '九': 9, '十': 10
-};
-
-function parseTitleOrder(title) {
-  if (!title) return Infinity;
-  const mCn = String(title).match(/^([一二三四五六七八九十]+)[、.·\s]/);
-  if (mCn) {
-    const s = mCn[1];
-    if (s.length === 1 && CN_NUM_MAP[s]) return CN_NUM_MAP[s];
-    if (s.length === 2 && s[0] === '十' && CN_NUM_MAP[s[1]]) return 10 + CN_NUM_MAP[s[1]];
-    if (s.length === 2 && CN_NUM_MAP[s[0]] && s[1] === '十') return CN_NUM_MAP[s[0]] * 10;
-    if (s.length === 3 && CN_NUM_MAP[s[0]] && s[1] === '十' && CN_NUM_MAP[s[2]]) return CN_NUM_MAP[s[0]] * 10 + CN_NUM_MAP[s[2]];
-  }
-  const mNum = String(title).match(/^(\d+)[、.·\s]/);
-  if (mNum) return parseInt(mNum[1], 10);
-  return Infinity;
-}
 
 function estimateReadTime(text) {
   const plain = String(text || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#>*`\-\[\]()!]/g, '');
@@ -159,14 +141,7 @@ function loadArticles() {
   const ai = arts.filter((a) => a.section === 'ai');
 
   normal.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  ai.sort((a, b) => {
-    const oa = parseTitleOrder(a.title);
-    const ob = parseTitleOrder(b.title);
-    if (oa !== ob) return oa - ob;
-    return (a.date || '').localeCompare(b.date || '');
-  });
-
-  return [...normal, ...ai];
+  return [...normal, ...sortSeriesArticles(ai)];
 }
 
 // 封面 SVG 内联为 data URI：站点走 HTTP/1.1 代理，单张封面要等 1~5 秒且并发被卡；
@@ -256,15 +231,7 @@ function getSiblingList(article, allArts) {
     return sortedDesc.filter((a) => a.section === 'essay');
   }
   if (article.section === 'ai') {
-    return allArts
-      .filter((a) => a.section === 'ai')
-      .slice()
-      .sort((a, b) => {
-        const oa = parseTitleOrder(a.title);
-        const ob = parseTitleOrder(b.title);
-        if (oa !== ob) return oa - ob;
-        return (a.date || '').localeCompare(b.date || '');
-      });
+    return sortSeriesArticles(allArts.filter((a) => a.section === 'ai'));
   }
   return sortedDesc.filter((a) => !a.section);
 }

@@ -51,8 +51,9 @@ const BUNDLES = [
   },
   {
     name: 'home',
-    desc: '仅首页首屏：主应用 → 导航胶囊（搜索 / 视频门控 / 音乐拆到 extras，首屏后空闲或按需加载）',
+    desc: '仅首页首屏：文章区共享逻辑 → 主应用 → 导航胶囊（搜索 / 视频门控 / 音乐拆到 extras，首屏后空闲或按需加载）',
     sources: [
+      'js/blog-shared.js',
       'js/app.js',
       'js/nav-indicator.js'
     ]

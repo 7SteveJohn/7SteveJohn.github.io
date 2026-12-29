@@ -4,19 +4,36 @@
  * 目标：慢网或 JS 尚未执行时，页面先显示可读内容（无空白等待）；
  *      JS 到达后接管交互（首页列表重渲染为卡片按钮、归档画曲线、图集挂灯箱）。
  *
- * 用法：node scripts/build-static-pages.mjs
- * 输入：js/articles-meta.js（文章元数据）、js/gallery.js 的 window.GALLERY_DATA
+ * 用法：
+ *   node scripts/build-static-pages.mjs          # 就地更新 index.html / archive.html / gallery.html
+ *   node scripts/build-static-pages.mjs --check  # 只校验一致性，不写文件（过期则 exit 1）
+ * 输入：js/articles-meta.js（文章元数据）、js/blog-shared.js（筛选/专题卡共享逻辑）、js/gallery.js
  * 输出：就地更新 index.html / archive.html / gallery.html 的 static:* 标记区间
- * 约定：build-articles.mjs 末尾会自动调用本脚本；单独改图集数据后手动跑一次即可。
+ * 约定：build-articles.mjs 末尾会自动调用本脚本；单独改图集数据或共享模板后手动跑一次即可。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const CHECK_ONLY = process.argv.includes('--check');
+const require = createRequire(import.meta.url);
+require('../js/blog-shared.js');
+const { BLOG_FILTERS, aiSeriesCardHtml } = globalThis.BLOG_SHARED;
+
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const write = (rel, text) => fs.writeFileSync(path.join(ROOT, rel), text, 'utf8');
+const normEol = (s) => String(s).replace(/\r\n/g, '\n');
+const stale = [];
+const commitOrCheck = (rel, current, next) => {
+  if (CHECK_ONLY) {
+    if (normEol(current) !== normEol(next)) stale.push(rel);
+    return;
+  }
+  write(rel, next);
+};
 
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -52,25 +69,6 @@ const latestHtml = latest.map((a) => {
         </a>`;
 }).join('\n');
 
-const getTitleOrder = (title) => {
-  if (!title) return Infinity;
-  const CN_MAP = {
-    '一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
-    '六': 6, '七': 7, '八': 8, '九': 9, '十': 10
-  };
-  const mCn = String(title).match(/^([一二三四五六七八九十]+)[、.·\s]/);
-  if (mCn) {
-    const s = mCn[1];
-    if (s.length === 1 && CN_MAP[s]) return CN_MAP[s];
-    if (s.length === 2 && s[0] === '十' && CN_MAP[s[1]]) return 10 + CN_MAP[s[1]];
-    if (s.length === 2 && CN_MAP[s[0]] && s[1] === '十') return CN_MAP[s[0]] * 10;
-    if (s.length === 3 && CN_MAP[s[0]] && s[1] === '十' && CN_MAP[s[2]]) return CN_MAP[s[0]] * 10 + CN_MAP[s[2]];
-  }
-  const mNum = String(title).match(/^(\d+)[、.·\s]/);
-  if (mNum) return parseInt(mNum[1], 10);
-  return Infinity;
-};
-
 const cardHtml = (a) => {
   const cat = a.category || '技术手记';
   const initial = esc(cat.slice(0, 1));
@@ -95,45 +93,13 @@ const cardHtml = (a) => {
         </a>`;
 };
 
-const aiSeriesCardHtml = (aiArts) => {
-  const ordered = aiArts.slice().sort((a, b) => {
-    const oa = getTitleOrder(a.title);
-    const ob = getTitleOrder(b.title);
-    if (oa !== ob) return oa - ob;
-    return (a.date || '').localeCompare(b.date || '');
-  });
-  const first = ordered[0];
-  const latestDate = aiArts.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
-  const rangeText = ordered.length === 7 ? '一 → 七' : `1 → ${ordered.length}`;
-  const listItems = ordered.map((a) =>
-    `              <li><a href="p/${esc(encodeURIComponent(a.id))}.html" data-open-article="${esc(a.id)}" class="ai-series-link">${esc(a.title)}</a><span class="ai-series-date font-mono">${esc(a.date || '')}</span></li>`
-  ).join('\n');
-  return `        <div class="bento-card reveal ai-series-card p-6">
-          <div class="ai-series-head">
-            <span class="ai-series-badge font-mono">AI 入门系列</span>
-            <span class="ai-series-meta font-mono">共 ${ordered.length} 篇 · ${rangeText}正序连读${latestDate ? ` · ${esc(latestDate)}` : ''}</span>
-          </div>
-          <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug mt-2">从零读懂大模型与智能体</h3>
-          <p class="text-[#86868b] text-sm leading-relaxed mt-1.5">从 Token、训练对齐、学习路径到 Agent 边界与行业落地，按顺序连读更清晰。</p>
-          <div class="ai-series-actions">
-            <a href="p/${esc(encodeURIComponent(first.id))}.html" data-open-article="${esc(first.id)}" class="ai-series-start text-xs font-medium whitespace-nowrap">从第一篇开始读 →</a>
-          </div>
-          <details class="ai-series-details">
-            <summary class="ai-series-summary font-mono">展开 1→${ordered.length} 正序目录</summary>
-            <ol class="ai-series-list">
-${listItems}
-            </ol>
-          </details>
-        </div>`;
-};
-
 const aiAll = rest.filter((a) => a.section === 'ai');
 let aiInserted = false;
 const listBlocks = [];
 for (const a of rest) {
   if (a.section === 'ai') {
     if (!aiInserted && aiAll.length) {
-      listBlocks.push(aiSeriesCardHtml(aiAll));
+      listBlocks.push(aiSeriesCardHtml(aiAll, { indent: '        ' }));
       aiInserted = true;
     }
     continue;
@@ -142,7 +108,8 @@ for (const a of rest) {
 }
 const listHtml = listBlocks.join('\n');
 
-let indexHtml = read('index.html');
+const origIndexHtml = read('index.html');
+let indexHtml = origIndexHtml;
 if (!latest.length) indexHtml = indexHtml.replace(/<div id="blog-latest"([^>]*?)>/, '<div id="blog-latest"$1 hidden>');
 indexHtml = inject(indexHtml, '<!-- static:latest:start -->', '<!-- static:latest:end -->', latestHtml, 'index latest');
 indexHtml = inject(indexHtml, '<!-- static:articles:start -->', '<!-- static:articles:end -->', listHtml, 'index articles');
@@ -150,15 +117,8 @@ const latestDate = sorted.reduce((m, a) => (a.date && a.date > m ? a.date : m), 
 const countText = `共 ${sorted.length} 篇${latestDate ? ` · 文章更新至 ${latestDate}` : ''}`;
 indexHtml = indexHtml.replace(/(<p id="blog-count"[^>]*>)[\s\S]*?(<\/p>)/, (_, a, b) => `${a}${esc(countText)}${b}`);
 
-// 同步 #blog-filter-bar 一级筛选胶囊的静态计数（规则与 js/app.js 的 BLOG_FILTERS 对齐）
-const BLOG_FILTER_DEFS = [
-  { id: 'all', label: '全部', match: () => true },
-  { id: 'engineering', label: '工程与工具', match: (a) => !a.section && a.category !== '刷机' },
-  { id: 'ai', label: 'AI 入门系列', match: (a) => a.section === 'ai' },
-  { id: 'creation', label: '游戏创作', match: (a) => a.section === 'creation' },
-  { id: 'flash', label: 'Android 刷机', match: (a) => a.category === '刷机' }
-];
-for (const f of BLOG_FILTER_DEFS) {
+// 同步 #blog-filter-bar 一级筛选胶囊的静态计数（直接复用 js/blog-shared.js 的 BLOG_FILTERS）
+for (const f of BLOG_FILTERS) {
   const cnt = sorted.filter(f.match).length;
   const btnRe = new RegExp(`(<button\\b[^>]*data-blog-filter="${escRe(f.id)}"[^>]*>)([\\s\\S]*?)(<\\/button>)`);
   if (btnRe.test(indexHtml)) {
@@ -166,7 +126,7 @@ for (const f of BLOG_FILTER_DEFS) {
   }
 }
 
-write('index.html', indexHtml);
+commitOrCheck('index.html', origIndexHtml, indexHtml);
 
 // ---------- 2) 归档页：静态时间河卡片（≤899px 走文档流；桌面端 JS 就绪前走单列回退） ----------
 const archiveHtmlItems = sorted.map((a) => {
@@ -189,10 +149,11 @@ const archiveHtmlItems = sorted.map((a) => {
         <span class="wave-node" aria-hidden="true"></span>
         <span class="wave-year" aria-hidden="true"></span>`;
 }).join('\n');
-let archiveHtml = read('archive.html');
+const origArchiveHtml = read('archive.html');
+let archiveHtml = origArchiveHtml;
 archiveHtml = inject(archiveHtml, '<!-- static:archive:start -->', '<!-- static:archive:end -->', archiveHtmlItems, 'archive list');
 archiveHtml = archiveHtml.replace(/(<b id="archive-count"[^>]*>)[^<]*(<\/b>)/, (_, a, b) => `${a}${sorted.length}${b}`);
-write('archive.html', archiveHtml);
+commitOrCheck('archive.html', origArchiveHtml, archiveHtml);
 
 // ---------- 3) 收藏图集：静态瓷砖（含手机端 540w srcset，JS 到达后只挂灯箱事件） ----------
 const gSrc = read('js/gallery.js');
@@ -241,9 +202,19 @@ const galleryTiles = galleryData.map((item, i) => {
         </button>`;
 }).join('\n');
 
-let galleryHtml = read('gallery.html');
+const origGalleryHtml = read('gallery.html');
+let galleryHtml = origGalleryHtml;
 galleryHtml = inject(galleryHtml, '<!-- static:gallery:start -->', '<!-- static:gallery:end -->', galleryTiles, 'gallery grid');
 galleryHtml = galleryHtml.replace(/(<b id="gallery-count")\s*>\s*0\s*(<\/b>)/, (_, a, b) => `${a}>${galleryData.length}${b}`);
-write('gallery.html', galleryHtml);
+commitOrCheck('gallery.html', origGalleryHtml, galleryHtml);
+
+if (CHECK_ONLY) {
+  if (stale.length) {
+    console.error(`✗ 静态直出已过期（${stale.join('、')}），请运行：node scripts/build-static-pages.mjs`);
+    process.exit(1);
+  }
+  console.log(`✓ 校验通过：index.html / archive.html / gallery.html 静态直出与数据源一致（${sorted.length} 篇文章，${galleryData.length} 张图集）`);
+  process.exit(0);
+}
 
 console.log(`✓ 静态直出已更新：index(${latest.length}+${rest.length} 篇) · archive(${sorted.length} 篇) · gallery(${galleryData.length} 张)`);

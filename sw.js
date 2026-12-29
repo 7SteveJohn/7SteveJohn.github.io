@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v338';        // 2026-12-29 新增 FileButler v2.0.0 重构复盘文章
+const CACHE = 'sevenjohn-v339';        // 2026-12-29 收拢文章区共享逻辑并补充静态直出 --check 校验
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
@@ -29,7 +29,7 @@ const CORE_ESSENTIAL = [
   './js/projects.js?v=20261229c',
   './js/articles-meta.js?v=20261229c',
   './js/bundles/core.js?v=20261229c',
-  './js/bundles/home.js?v=20261229a',
+  './js/bundles/home.js?v=20261229d',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',

@@ -1090,25 +1090,8 @@ function articleCardHtml(art, opts = {}) {
 
 // 通用单列表块渲染（AI 学习 / 技术手记 / 随笔）：过滤 → 渲染 → 空则连导航一起隐藏
 // useArrayOrder: 系列模块（AI 学习）按数组序渲染，阅读顺序写死在数组里，不随日期变
-// 提取标题序号（一、二、三... 或 1、2、3...），供系列文章排序与同系列翻页
-function getTitleOrder(title) {
-  if (!title) return Infinity;
-  const CN_MAP = {
-    '一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
-    '六': 6, '七': 7, '八': 8, '九': 9, '十': 10
-  };
-  const mCn = String(title).match(/^([一二三四五六七八九十]+)[、.·\s]/);
-  if (mCn) {
-    const s = mCn[1];
-    if (s.length === 1 && CN_MAP[s]) return CN_MAP[s];
-    if (s.length === 2 && s[0] === '十' && CN_MAP[s[1]]) return 10 + CN_MAP[s[1]];
-    if (s.length === 2 && CN_MAP[s[0]] && s[1] === '十') return CN_MAP[s[0]] * 10;
-    if (s.length === 3 && CN_MAP[s[0]] && s[1] === '十' && CN_MAP[s[2]]) return CN_MAP[s[0]] * 10 + CN_MAP[s[2]];
-  }
-  const mNum = String(title).match(/^(\d+)[、.·\s]/);
-  if (mNum) return parseInt(mNum[1], 10);
-  return Infinity;
-}
+// 文章区共享逻辑来自 js/blog-shared.js（随 home bundle 先于本文件执行，与构建脚本共用唯一实现）
+const { sortSeriesArticles, BLOG_FILTERS, aiSeriesCardHtml } = window.BLOG_SHARED;
 
 function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder = false, skip = 0, totalCount = null }) {
   const sectionEl = document.getElementById(sectionId);
@@ -1121,12 +1104,7 @@ function renderArticleSection({ match, sectionId, navHref, listId, useArrayOrder
 
   if (useArrayOrder) {
     // 系列文章：若包含标题序号（如 一、二、三...），按标题序号严格升序，确保展示与章节标题对齐
-    matched = matched.slice().sort((a, b) => {
-      const oa = getTitleOrder(a.title);
-      const ob = getTitleOrder(b.title);
-      if (oa !== ob) return oa - ob;
-      return (a.date || '').localeCompare(b.date || '');
-    });
+    matched = sortSeriesArticles(matched);
   }
 
   if (matched.length === 0) {
@@ -1170,49 +1148,9 @@ function latestNoteCardHtml(art) {
   `;
 }
 
-// 文章区一级分类筛选定义
-const BLOG_FILTERS = [
-  { id: 'all', label: '全部', match: () => true },
-  { id: 'engineering', label: '工程与工具', match: (a) => !a.section && a.category !== '刷机' },
-  { id: 'ai', label: 'AI 入门系列', match: (a) => a.section === 'ai' },
-  { id: 'creation', label: '游戏创作', match: (a) => a.section === 'creation' },
-  { id: 'flash', label: 'Android 刷机', match: (a) => a.category === '刷机' },
-];
+// 文章区当前筛选与视图状态（BLOG_FILTERS 与 aiSeriesCardHtml 来自 js/blog-shared.js）
 let currentBlogFilter = 'all';
 let currentBlogView = 'list';
-
-function aiSeriesCardHtml(aiArts) {
-  const ordered = aiArts.slice().sort((a, b) => {
-    const oa = getTitleOrder(a.title);
-    const ob = getTitleOrder(b.title);
-    if (oa !== ob) return oa - ob;
-    return (a.date || '').localeCompare(b.date || '');
-  });
-  const first = ordered[0];
-  const latestDate = aiArts.reduce((m, a) => (a.date && a.date > m ? a.date : m), '');
-  const rangeText = ordered.length === 7 ? '一 → 七' : `1 → ${ordered.length}`;
-  const listItems = ordered.map((a) => {
-    const href = `p/${encodeURIComponent(a.id)}.html`;
-    return `<li><a href="${escapeHtml(href)}" data-open-article="${escapeHtml(a.id)}" class="ai-series-link">${escapeHtml(a.title)}</a><span class="ai-series-date font-mono">${escapeHtml(a.date || '')}</span></li>`;
-  }).join('\n');
-  return `
-    <div class="bento-card reveal ai-series-card p-6">
-      <div class="ai-series-head">
-        <span class="ai-series-badge font-mono">AI 入门系列</span>
-        <span class="ai-series-meta font-mono">共 ${ordered.length} 篇 · ${rangeText}正序连读${latestDate ? ` · ${escapeHtml(latestDate)}` : ''}</span>
-      </div>
-      <h3 class="text-base font-semibold text-[#1d1d1f] dark:text-white leading-snug mt-2">从零读懂大模型与智能体</h3>
-      <p class="text-[#86868b] text-sm leading-relaxed mt-1.5">从 Token、训练对齐、学习路径到 Agent 边界与行业落地，按顺序连读更清晰。</p>
-      <div class="ai-series-actions">
-        <a href="p/${escapeHtml(encodeURIComponent(first.id))}.html" data-open-article="${escapeHtml(first.id)}" class="ai-series-start text-xs font-medium whitespace-nowrap">从第一篇开始读 →</a>
-      </div>
-      <details class="ai-series-details">
-        <summary class="ai-series-summary font-mono">展开 1→${ordered.length} 正序目录</summary>
-        <ol class="ai-series-list">${listItems}</ol>
-      </details>
-    </div>
-  `;
-}
 
 function syncBlogFilterBarState(all, activeId) {
   const filterBar = document.getElementById('blog-filter-bar');
@@ -1288,12 +1226,7 @@ function renderBlogListByFilter(filterId, opts = {}) {
   } else {
     let matched = all.filter(cfg.match);
     if (cfg.id === 'ai') {
-      matched = matched.slice().sort((a, b) => {
-        const oa = getTitleOrder(a.title);
-        const ob = getTitleOrder(b.title);
-        if (oa !== ob) return oa - ob;
-        return (a.date || '').localeCompare(b.date || '');
-      });
+      matched = sortSeriesArticles(matched);
     }
     listContainer.innerHTML = matched.map(articleCardHtml).join('');
   }
@@ -1344,17 +1277,8 @@ function getSiblingList(article) {
     return all.filter(a => a.section === 'essay');
   }
   if (article.section === 'ai') {
-    // AI 学习系列：按数组顺序翻页即阅读顺序（一→七），与列表渲染同序，日期只作展示
     // AI 学习系列：按标题序号顺序（一→七）翻页即阅读顺序，与列表渲染同序，日期只作展示
-    return (window.ARTICLES_DATA || [])
-      .filter(a => a.section === 'ai')
-      .slice()
-      .sort((a, b) => {
-        const oa = getTitleOrder(a.title);
-        const ob = getTitleOrder(b.title);
-        if (oa !== ob) return oa - ob;
-        return (a.date || '').localeCompare(b.date || '');
-      });
+    return sortSeriesArticles((window.ARTICLES_DATA || []).filter(a => a.section === 'ai'));
   }
   return all.filter(a => !a.section);
 }
