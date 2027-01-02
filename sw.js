@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v340';        // 2026-12-29 关闭移动端极夜老卡片模糊并新增 check-all.mjs
+const CACHE = 'sevenjohn-v341';        // 2026-12-29 文章封面去重瘦身、视频按需预加载与 ?v= 校验
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
@@ -27,9 +27,9 @@ const CORE_ESSENTIAL = [
   './assets/vendor/tailwind.css',
   './assets/vendor/lucide.min.js',
   './js/projects.js?v=20261229c',
-  './js/articles-meta.js?v=20261229c',
-  './js/bundles/core.js?v=20261229c',
-  './js/bundles/home.js?v=20261229d',
+  './js/articles-meta.js?v=20261229f',
+  './js/bundles/core.js?v=20261229f',
+  './js/bundles/home.js?v=20261229f',
   './assets/fonts/inter-var-latin.woff2',
   './assets/images/avatar.webp',
   './favicon.ico',
@@ -44,12 +44,13 @@ const CORE_EXTRAS = [
   './css/cards.css?v=20261218a',
   './css/archive.css?v=20261107_v245',
   './css/gallery.css?v=20261107_v245',
-  './js/markdown-loader.js?v=20261229c',
-  './js/bundles/extras.js?v=20261226b',
+  './js/markdown-loader.js?v=20261229f',
+  './js/bundles/extras.js?v=20261229f',
   './js/bundles/md.js?v=20261219a',
-  './js/articles.js?v=20261229c',
+  './js/articles.js?v=20261229f',
+  './js/articles-covers.js?v=20261229f',
   './js/bundles/sub.js?v=20261221a',
-  './js/cards.js?v=20261222a',
+  './js/cards.js?v=20261229f',
   './js/archive.js?v=20261218a',
   './js/gallery.js?v=20261221a'
 ];

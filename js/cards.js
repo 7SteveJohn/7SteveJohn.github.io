@@ -824,7 +824,7 @@ function ensureCard(a){
               <span class="cf-no">${isFoil ? '✦ FOIL · ' : ''}NO.${serial}</span>
             </header>
             <div class="cf-art">
-              <img src="${esc(a.cover || '')}" alt="" decoding="async">
+              <img src="${esc((window.ARTICLE_COVERS && window.ARTICLE_COVERS[a.cover]) || a.cover || '')}" alt="" decoding="async">
               <i class="cf-art-foil" aria-hidden="true"></i>
             </div>
             <div class="cf-typebar">
@@ -1142,7 +1142,7 @@ function openReader(a, src = 'other'){
   pushOv('reader');
   const hero = $('readerHero'), cover = $('readerCover');
   hero.style.viewTransitionName = cardName(a.id);
-  cover.src = a.cover;
+  cover.src = (window.ARTICLE_COVERS && window.ARTICLE_COVERS[a.cover]) || a.cover || '';
   cover.alt = a.title || '';
   $('readerTitle').textContent = a.title;
   $('readerCat').textContent = a.category;
@@ -1232,7 +1232,7 @@ if (reader){
     const go = () => {
       reader.dataset.id = targetA.id;
       giveName(targetA.id, hero);
-      cover.src = targetA.cover;
+      cover.src = (window.ARTICLE_COVERS && window.ARTICLE_COVERS[targetA.cover]) || targetA.cover || '';
       cover.alt = targetA.title || '';
       $('readerTitle').textContent = targetA.title;
       $('readerCat').textContent = targetA.category;

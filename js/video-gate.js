@@ -11,11 +11,17 @@
 (function () {
   'use strict';
 
-  // 按需视频预热（首屏零媒体抢跑）：
+  // 按需视频预热（首屏零媒体抢跑，滚动不触发 full auto 下载）：
   // 1. 初始 HTML 与启动阶段保持 preload=none；
-  // 2. 悬停/触控/聚焦立即 warm(v)，或视口停留 320ms 自动 warm(v)；
-  // 3. 开始滚动后挂载近屏 600px metadata 预加载。
+  // 2. 仅在悬停/触控/聚焦/点击播放时才 warm(v) 升至 auto；
+  // 3. 开始滚动后在非省流量/非慢网环境下，挂载近屏 150px metadata 预加载。
   let metaScheduled = false;
+
+  function isConstrainedNetwork() {
+    // 与 js/app.js 全站口径对齐：仅省流量或 2G 跳过自动 metadata 预载
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return Boolean(conn && (conn.saveData || /(^|-)2g$/i.test(conn.effectiveType || '')));
+  }
 
   function promoteMetadata(v) {
     if (!v) return;
@@ -31,7 +37,7 @@
   }
 
   function scheduleMetadata() {
-    if (metaScheduled || !('IntersectionObserver' in window)) return;
+    if (metaScheduled || !('IntersectionObserver' in window) || isConstrainedNetwork()) return;
     metaScheduled = true;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -40,31 +46,8 @@
         io.unobserve(en.target);
         promoteMetadata(v);
       });
-    }, { rootMargin: '600px 0px' });
+    }, { rootMargin: '150px 0px' });
     document.querySelectorAll('#products .cover-box').forEach((box) => io.observe(box));
-  }
-
-  // 卡片在视口停留片刻即预热（不等指针悬停 / 点击，给弱网留出缓冲时间；快速划过不触发）
-  function scheduleVisibleWarm() {
-    if (!('IntersectionObserver' in window)) return;
-    const timers = new WeakMap();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        const card = en.target;
-        if (en.isIntersecting) {
-          if (timers.has(card)) return;
-          timers.set(card, setTimeout(() => {
-            timers.delete(card);
-            io.unobserve(card);
-            warm(card.querySelector('video.cover-video'));
-          }, 320));
-        } else if (timers.has(card)) {
-          clearTimeout(timers.get(card));
-          timers.delete(card);
-        }
-      });
-    }, { threshold: 0.35 });
-    document.querySelectorAll('#products article[data-project-id]').forEach((card) => io.observe(card));
   }
 
   function init() {
@@ -204,8 +187,6 @@
       card.addEventListener('touchstart', triggerWarm, { once: true, passive: true });
       card.addEventListener('focusin', triggerWarm, { once: true, passive: true });
     });
-
-    scheduleVisibleWarm();
 
     // 只在用户开始浏览（滚动）后再挂近屏 metadata 预加载：首屏零带宽消耗
     const arm = () => scheduleMetadata();

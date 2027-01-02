@@ -172,7 +172,7 @@ function renderArticles(arts) {
     ];
     if (a.section) lines.push(`    section: ${JSON.stringify(a.section)},`);
     lines.push(`    summary: ${JSON.stringify(a.summary)},`);
-    if (a.cover) lines.push(`    cover: ${JSON.stringify(inlineCover(a.cover))},`);
+    if (a.cover) lines.push(`    cover: ${JSON.stringify(a.cover)},`);
     lines.push(`    tags: [${a.tags.map((t) => JSON.stringify(t)).join(', ')}],`);
     // 与手写时代的排版保持一致：开引号后换行、正文、缩进四格后再收引号
     // （这样运行时 content 的首尾是 "\n" 与 "\n    "，与历史值逐字节相同）
@@ -205,7 +205,7 @@ function renderArticlesMeta(arts) {
     category: a.category,
     ...(a.section ? { section: a.section } : {}),
     summary: a.summary,
-    ...(a.cover ? { cover: inlineCover(a.cover) } : {}),
+    ...(a.cover ? { cover: a.cover } : {}),
     tags: a.tags
   }));
   return `/**
@@ -217,6 +217,29 @@ function renderArticlesMeta(arts) {
 window.ARTICLES_DATA = [
 ${items.join(',\n')}
 ];
+`;
+}
+
+// 单独生成一份封面 SVG 内联映射包（js/articles-covers.js）：
+// 避免把约 100 KB data URI 重复塞进 articles-meta.js 与 articles.js；
+// 22 张 SVG 打包成单文件后 gzip 约 6 KB，弱网下 1 次请求填满全部文章与札签封面。
+function renderArticleCovers(arts) {
+  const map = {};
+  for (const a of arts) {
+    const c = String(a.cover || '').trim();
+    if (!c || map[c] || !/^assets\/images\/covers\/[^?#]+\.svg$/i.test(c)) continue;
+    map[c] = inlineCover(c);
+  }
+  const entries = Object.entries(map).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`);
+  return `/**
+ * 文章封面 SVG 内联映射（❗生成物，不要手改）
+ * ----------------------------------------------------
+ * 由 \`node scripts/build-articles.mjs\` 自动生成，供首页文章列表与札签共享。
+ * 单文件集中存放，避免在 articles-meta.js 与 articles.js 中重复内联。
+ */
+window.ARTICLE_COVERS = {
+${entries.join(',\n')}
+};
 `;
 }
 
@@ -856,6 +879,7 @@ if (CHECK_ONLY) {
 
 fs.writeFileSync(path.join(ROOT, 'js/articles.js'), renderArticles(arts));
 fs.writeFileSync(path.join(ROOT, 'js/articles-meta.js'), renderArticlesMeta(arts));
+fs.writeFileSync(path.join(ROOT, 'js/articles-covers.js'), renderArticleCovers(arts));
 const pageStats = buildStaticPostPages(arts);
 // 同步把首页列表 / 归档 / 图集的静态直出内容写回 HTML（慢网无 JS 时也有内容）
 const staticPages = spawnSync(process.execPath, [path.join(ROOT, 'scripts/build-static-pages.mjs')], { cwd: ROOT, stdio: 'inherit' });

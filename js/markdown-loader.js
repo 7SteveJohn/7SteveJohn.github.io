@@ -17,10 +17,12 @@
 (function () {
   'use strict';
 
-  const ARTICLES_SRC = 'js/articles.js?v=20261229c';
+  const ARTICLES_SRC = 'js/articles.js?v=20261229f';
+  const COVERS_SRC = 'js/articles-covers.js?v=20261229f';
   const MD_BUNDLE = 'js/bundles/md.js?v=20261219a';   // marked + purify 懒加载包（首屏 core 不再内联）
   let pending = null;
   let articlesPending = null;
+  let coversPending = null;
   const ready = () => !!(window.marked && window.DOMPurify);
   const articlesReady = () => window.__ARTICLES_FULL_LOADED === true
     || (Array.isArray(window.ARTICLES_DATA)
@@ -78,5 +80,21 @@
       return readyNow;
     });
     return articlesPending;
+  };
+
+  window.resolveArticleCover = function resolveArticleCover(src) {
+    if (!src) return '';
+    return (window.ARTICLE_COVERS && window.ARTICLE_COVERS[src]) || src;
+  };
+
+  window.ensureArticleCovers = function ensureArticleCovers() {
+    if (window.ARTICLE_COVERS) return Promise.resolve(true);
+    if (coversPending) return coversPending;
+    coversPending = load(COVERS_SRC, 15000).then((ok) => {
+      const readyNow = !!(ok && window.ARTICLE_COVERS);
+      if (!readyNow) coversPending = null;
+      return readyNow;
+    });
+    return coversPending;
   };
 })();

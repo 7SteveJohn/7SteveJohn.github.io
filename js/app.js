@@ -32,7 +32,7 @@ function ensureHighlight(root) {
    首屏只保导航、文章列表、卷宗入口可用；滚动、点击前先按需拉 extras，
    空闲时再预载（省流量/2G 跳过），首次点击/快捷键不落空。
    ============================================================ */
-const EXTRAS_SRC = 'js/bundles/extras.js?v=20261226b';
+const EXTRAS_SRC = 'js/bundles/extras.js?v=20261229f';
 let extrasPromise = null;
 let extrasReady = false;
 let extrasClickPending = false;
@@ -189,6 +189,7 @@ function initSite() {
     scheduleAfterLoad(2500, () => {
       const warmData = () => {
         if (typeof window.ensureMarkdown === 'function') window.ensureMarkdown();
+        if (typeof window.ensureArticleCovers === 'function') window.ensureArticleCovers();
         if (typeof window.ensureArticles === 'function') window.ensureArticles();
       };
       if ('requestIdleCallback' in window) requestIdleCallback(warmData, { timeout: 2500 });
@@ -1062,12 +1063,19 @@ function articleCardHtml(art, opts = {}) {
        <span>${escapeHtml(art.date)}</span>
        <span>· ${escapeHtml(getReadTime(art))}</span>`;
   const cover = typeof art.cover === 'string' && art.cover ? art.cover : '';
+  const coversMap = window.ARTICLE_COVERS;
+  const coverReady = cover && coversMap && coversMap[cover];
+  const imgTag = cover
+    ? (coverReady
+      ? `<img src="${escapeHtml(coversMap[cover])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+      : `<img data-cover-src="${escapeHtml(cover)}" alt="" decoding="async" onerror="this.remove()">`)
+    : '';
   const initial = escapeHtml((art.category || '技术手记').slice(0, 1));
   return `
     <article tabindex="0" role="button" aria-label="阅读：${escapeHtml(art.title)}" data-open-article="${escapeHtml(art.id)}" class="bento-card reveal ac-with-cover p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
       <div class="ac-media" aria-hidden="true">
         <span class="ac-fallback">${initial}</span>
-        ${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+        ${imgTag}
       </div>
       <div class="space-y-2 flex-1">
         <div class="flex items-center gap-2 text-xs font-mono text-[#86868b] flex-wrap">
@@ -1166,6 +1174,31 @@ function syncBlogFilterBarState(all, activeId) {
   });
 }
 
+// 等单包 js/articles-covers.js 就绪后统一回填封面（避免弱网并发发起十余个小 SVG 请求）
+function hydrateArticleCovers(scope) {
+  const root = scope || document;
+  const imgs = root.querySelectorAll('img[data-cover-src]');
+  if (!imgs.length) return;
+  const apply = () => {
+    const resolve = (s) => (typeof window.resolveArticleCover === 'function' ? window.resolveArticleCover(s) : s);
+    document.querySelectorAll('img[data-cover-src]').forEach((img) => {
+      const raw = img.getAttribute('data-cover-src');
+      if (!raw) return;
+      img.removeAttribute('data-cover-src');
+      img.src = resolve(raw);
+    });
+  };
+  if (window.ARTICLE_COVERS) {
+    apply();
+    return;
+  }
+  if (typeof window.ensureArticleCovers === 'function') {
+    window.ensureArticleCovers().then(apply);
+  } else {
+    apply();
+  }
+}
+
 function renderBlogListByFilter(filterId, opts = {}) {
   const all = getSortedArticles();
   const cfg = BLOG_FILTERS.find((f) => f.id === filterId) || BLOG_FILTERS[0];
@@ -1232,6 +1265,7 @@ function renderBlogListByFilter(filterId, opts = {}) {
   }
 
   if (window.lucide) window.lucide.createIcons();
+  hydrateArticleCovers(listContainer);
   observeReveals();
   if (opts.immediateVisible) {
     listContainer.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => el.classList.add('is-visible'));
@@ -1552,7 +1586,7 @@ window.openArticleModal = function(id, skipUrlSync, opts) {
       </div>
       ${article.cover ? `
       <div class="w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 aspect-[16/9] max-h-72">
-        <img src="${escapeHtml(article.cover)}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover">
+        <img src="${escapeHtml(typeof window.resolveArticleCover === 'function' ? window.resolveArticleCover(article.cover) : article.cover)}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover">
       </div>` : ''}
       <div class="markdown-body text-[#1d1d1f] dark:text-[#f5f5f7]">
         ${parsedMarkdown}
@@ -1792,7 +1826,7 @@ function initBlogCards() {
   }
 
   const CARDS_CSS_HREF = 'css/cards.css?v=20261218a';
-  const CARDS_JS_SRC = 'js/cards.js?v=20261222a';
+  const CARDS_JS_SRC = 'js/cards.js?v=20261229f';
   const CARDS_LOAD_TIMEOUT = 10000;
   const CARDS_RETRY_DELAY = 400;
 
@@ -1878,6 +1912,7 @@ function initBlogCards() {
   }
 
   function loadCardsScriptOnce(src = CARDS_JS_SRC) {
+    if (typeof window.ensureArticleCovers === 'function') window.ensureArticleCovers();
     if (window.CardsCore) return Promise.resolve({ ok: true, timedOut: false });
     return new Promise((resolve) => {
       const s = document.createElement('script');
