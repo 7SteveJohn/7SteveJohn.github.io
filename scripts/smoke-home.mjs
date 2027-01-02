@@ -25,6 +25,10 @@ const info = await p.evaluate(() => {
   const v = paian && paian.querySelector('video');
   const dl = paian && paian.querySelector('[data-link="download"]');
   const pwd = paian && paian.querySelector('[data-pwd]');
+  const onering = document.querySelector('[data-project-id="onering"]');
+  const orImg = onering && onering.querySelector('img.cover-image');
+  const orDl = onering && onering.querySelector('[data-link="download"]');
+  const orPwd = onering && onering.querySelector('[data-pwd]');
   return {
     title: document.title,
     brand: document.querySelector('header a[href="#home"]')?.textContent.trim(),
@@ -45,6 +49,10 @@ const info = await p.evaluate(() => {
     poster: v?.getAttribute('poster') || v?.dataset.poster || null,
     dlHref: dl?.getAttribute('href'),
     pwdText: pwd?.textContent.trim(),
+    orImgSrc: orImg?.getAttribute('src'),
+    orHasVideo: Boolean(onering && onering.querySelector('video')),
+    orDlHref: orDl?.getAttribute('href'),
+    orPwdText: orPwd?.textContent.trim(),
   };
 });
 
@@ -57,10 +65,13 @@ ok('浏览器标题 = 楠屿札记…', /^楠屿札记/.test(info.title), info.t
 ok('首屏只有一个「关于我」入口（左下角标，CTA 里的重复按钮已删）', info.homeAboutLinks === 1, String(info.homeAboutLinks));
 ok('关于我内容存在', Boolean(info.about && info.about.length > 0), info.about.slice(0, 34));
 ok(
-  '卡片顺序 FileButler → 拍案 → 脉络 → Fluxion → Stacky（GameBoost 两张卡已收进历史项目）',
-  info.ids.join(',') === 'filebutler,paian,netops-handbook,fluxion,stacky',
+  '卡片顺序 FileButler → Stacky → OneRing → 拍案 → 脉络 → Fluxion（GameBoost 两张卡已收进历史项目）',
+  info.ids.join(',') === 'filebutler,stacky,onering,paian,netops-handbook,fluxion',
   info.ids.join(',')
 );
+ok('OneRing 网盘胶囊指向蓝奏云', /wwblz\.lanzouu\.com\/b00q265smb/.test(info.orDlHref || ''), String(info.orDlHref));
+ok('OneRing 提取码 = 6dwd', /6dwd/.test(info.orPwdText || ''), String(info.orPwdText));
+ok('OneRing 封面图指向 cover-onering.webp 且无 <video>', /^assets\/images\/cover-onering\.webp/.test(info.orImgSrc || '') && !info.orHasVideo, `${info.orImgSrc} / hasVideo=${info.orHasVideo}`);
 ok('拍案卡片大图 = 介绍片', (info.videoSrc || '').startsWith('assets/video/paian-intro.mp4'), String(info.videoSrc));
 ok('拍案海报存在', !!info.poster, String(info.poster));
 ok('拍案网盘胶囊指向百度网盘', /pan\.baidu\.com\/s\/1QRPC49ohJ0fbdrVw8sB--w/.test(info.dlHref || ''), String(info.dlHref));

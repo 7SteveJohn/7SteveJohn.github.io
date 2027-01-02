@@ -12,7 +12,7 @@
    - 全站字体（自托管 Inter 可变字体）、样式（`assets/vendor/tailwind.css`）、图标（Lucide）、Markdown 引擎（Marked + DOMPurify）、代码高亮（Highlight.js）与 3D 引擎（Three.js）全部仓库自托管；
    - 默认**晨曦明亮**主题，支持一键切换**极夜深色**（跨页共享 `sj.theme` 并同步 `<meta name="color-scheme">` 与 `<meta name="theme-color">`）。
 2. **作品与文章数据解耦**：
-   - **个人工具（5 款主力 + 2 款历史归档）**：统一维护于 [`js/projects.js`](js/projects.js)（主力：`FileButler`、`拍案`、`脉络`、`Fluxion`、`Stacky`；历史项目：`GameBoost`、`GameBoost-DLSSG`）。页面加载时自动水合下载链接、提取码、公告与更新日志；运行 `node scripts/gen-card-copy.js` 可将卡片文案与首屏版本号同步回 `index.html`。
+   - **个人工具（6 款主力 + 2 款历史归档）**：统一维护于 [`js/projects.js`](js/projects.js)（主力：`FileButler`、`Stacky`、`OneRing`、`拍案`、`脉络`、`Fluxion`；历史项目：`GameBoost`、`GameBoost-DLSSG`）。页面加载时自动水合下载链接、提取码、公告与更新日志；运行 `node scripts/gen-card-copy.js` 可将卡片文案与首屏版本号同步回 `index.html`。
    - **文章内容（当前 21 篇）**：全部写作入口在 `posts/*.md`（YAML front matter + Markdown 正文）。运行 `node scripts/build-articles.mjs` 自动产出：
      - `js/articles.js`（完整正文数据，按需懒加载）与 `js/articles-meta.js`（首屏轻量化列表元数据）；
      - 21 篇独立静态 SEO / 社交分享页 `p/<id>.html`（含独立 `<title>`、`canonical`、Open Graph / Twitter Card、`BlogPosting` JSON-LD 与预渲染正文）；
@@ -125,7 +125,7 @@ node scripts/build-bundles.mjs --check
 | `p/<id>.html` | 构建期生成的 21 篇单篇静态 SEO / 分享页 |
 | `archive.html` / `gallery.html` / `cards.html` / `404.html` | 时间河归档 / 照片墙 / 札签独立页 / 自定义 404 |
 | `posts/*.md` | 全部文章唯一 Markdown 源文件 |
-| `js/projects.js` | 5 款主力工具 + 2 款历史归档项目的唯一数据源 |
+| `js/projects.js` | 6 款主力工具 + 2 款历史归档项目的唯一数据源 |
 | `js/site-config.js` | 站名、导航、页面清单、壁纸与功能开关配置 |
 | `js/bundles/{core,home,sub}.js` | 首屏合并脚本生成物 |
 | `js/cosmos/` | 首页 3D 声学谐振场（Three.js，桌面 WebGL / 移动与降级回退 2D） |

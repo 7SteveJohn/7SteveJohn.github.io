@@ -706,6 +706,14 @@ html.reveal-ready .reveal.is-visible .reveal-img {
   object-fit: cover;
   background: #000;
 }
+.cover-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #16171b;
+}
 /* 视频海报态的播放键覆盖层（video-gate.js 建层）：居中圆钮，与液态玻璃气质同族 */
 .video-play-gate {
   position: absolute;
@@ -799,6 +807,13 @@ html.reveal-ready .reveal.is-visible .reveal-img {
     max-height: 230px;
     object-fit: cover;
   }
+  #products > article.bento-card .cover-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 230px;
+    object-fit: contain;
+    background: #16171b;
+  }
 }
 
 /* 宽屏 / 桌面端 (>= 860px)：左右双栏并列
@@ -842,6 +857,13 @@ html.reveal-ready .reveal.is-visible .reveal-img {
     aspect-ratio: 16 / 9;
     max-height: 255px;
     object-fit: cover;
+  }
+  #products > article.bento-card .cover-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 255px;
+    object-fit: contain;
+    background: #16171b;
   }
   /* 按钮栏紧凑单行排布 */
   #products > article.bento-card .flex.items-center.gap-3 {
@@ -1242,7 +1264,7 @@ main > #home + #products {
   box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   #home .hero-index:not(.hero-showcase-grid) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1938,6 +1960,8 @@ html.dark header.site-header nav a.nav-active {
   border-radius: 0.25rem;
   font-size: 0.88em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .dark .markdown-body code:not(pre code) {
   background-color: rgba(255, 255, 255, 0.08);
@@ -3386,7 +3410,7 @@ html:not(.dark) .announce-line {
   will-change: transform;
 }
 
-/* --- 2. 首屏 Hero 舞台编排（消除底部重叠 + 四频段真频谱胶囊 + 五联命令矩阵） --- */
+/* --- 2. 首屏 Hero 舞台编排（消除底部重叠 + 四频段真频谱胶囊 + 六联命令矩阵） --- */
 #home {
   min-height: calc(100svh - 48px);
   display: flex;
@@ -3573,13 +3597,13 @@ main > #home + #products {
   margin-top: 2.75rem !important;
 }
 
-/* 首屏五联命令矩阵（升级原单薄胶囊：展示编号 + 版本 + 名称 + 领域定位） */
+/* 首屏六联命令矩阵（升级原单薄胶囊：展示编号 + 版本 + 名称 + 领域定位） */
 #home nav.hero-index {
   display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
   width: 100%;
-  max-width: 54rem !important;
+  max-width: 62rem !important;
   margin: 0 auto !important;
   padding: 0.42rem !important;
   border-radius: 1.1rem !important;
@@ -3720,14 +3744,14 @@ html:not(.dark) #home nav.hero-index .hi-row.active .hi-ver {
   }
 }
 
-/* 创作者角标：宽屏悬于左下安全槽（与音乐 FAB 平齐不打架），中屏自动归流防遮挡 */
-@media (max-width: 1340px) {
+/* 创作者角标：超宽屏悬于左下安全槽（与 62rem 六联矩阵与音乐 FAB 均不打架），其余宽屏/中屏自动归流防遮挡 */
+@media (max-width: 1760px) {
   #home .hero-who {
     position: static !important;
     margin: 0.25rem auto 0 !important;
   }
 }
-@media (min-width: 1341px) {
+@media (min-width: 1761px) {
   #home .hero-who {
     left: 4.35rem;
     bottom: 1rem;

@@ -429,7 +429,7 @@ function ensureProjectDetails() {
   if (projectDetailsPromise) return projectDetailsPromise;
   projectDetailsPromise = new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = 'js/project-details.js?v=20261219a';
+    s.src = 'js/project-details.js?v=20270102a';
     s.async = true;
     s.onload = () => resolve(!!window.PROJECT_DETAILS);
     s.onerror = () => { projectDetailsPromise = null; resolve(false); };

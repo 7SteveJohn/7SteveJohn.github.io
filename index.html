@@ -56,14 +56,14 @@
   }
   </script>
 
-  <meta name="description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、离线网文写作台拍案、Android 离线运维手册脉络、游戏性能套件 Fluxion 与桌面启动台 Stacky，附底层实测与开发手记。" />
+  <meta name="description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、桌面启动台 Stacky、径向快捷启动器 OneRing、离线网文写作台拍案、Android 离线运维手册脉络与游戏性能套件 Fluxion，附底层实测与开发手记。" />
   <link rel="canonical" href="https://7stevejohn.loc.cc/" />
 
   <!-- Open Graph / Twitter Card -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="楠屿札记" />
   <meta property="og:title" content="楠屿札记（SevenJohn）- 本地 AI 应用、Windows 效率工具与开发手记" />
-  <meta property="og:description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、离线网文写作台拍案、Android 离线运维手册脉络、游戏性能套件 Fluxion 与桌面启动台 Stacky，附底层实测与开发手记。" />
+  <meta property="og:description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、桌面启动台 Stacky、径向快捷启动器 OneRing、离线网文写作台拍案、Android 离线运维手册脉络与游戏性能套件 Fluxion，附底层实测与开发手记。" />
   <meta property="og:url" content="https://7stevejohn.loc.cc/" />
   <meta property="og:image" content="https://7stevejohn.loc.cc/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -71,7 +71,7 @@
   <meta property="og:image:alt" content="楠屿札记" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="楠屿札记（SevenJohn）- 本地 AI 应用、Windows 效率工具与开发手记" />
-  <meta name="twitter:description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、离线网文写作台拍案、Android 离线运维手册脉络、游戏性能套件 Fluxion 与桌面启动台 Stacky，附底层实测与开发手记。" />
+  <meta name="twitter:description" content="楠屿札记（SevenJohn）：自用向本地 AI 与效率工具集合，涵盖 Windows 本地文件管家 FileButler、桌面启动台 Stacky、径向快捷启动器 OneRing、离线网文写作台拍案、Android 离线运维手册脉络与游戏性能套件 Fluxion，附底层实测与开发手记。" />
   <meta name="twitter:image" content="https://7stevejohn.loc.cc/og-image.png" />
 
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -86,7 +86,7 @@
   <!-- Tailwind CSS 3.4.17（本地静态构建） -->
   <link rel="stylesheet" href="assets/vendor/tailwind.css" />
   <!-- 定制样式 -->
-  <link rel="stylesheet" href="css/style.min.css?v=20261229e" />
+  <link rel="stylesheet" href="css/style.min.css?v=20270102a" />
   <link rel="stylesheet" href="css/cosmos.css?v=20261221a" />
 
   <!-- 结构化数据 -->
@@ -256,7 +256,7 @@
   <!-- 主体画卷内容 -->
   <main class="space-y-24 sm:space-y-32 pb-24">
 
-    <!-- 1. Hero 巨幕首屏（透出 3D 声学拓扑谐振场 + 实时音乐频谱联动 + 五联作品矩阵） -->
+    <!-- 1. Hero 巨幕首屏（透出 3D 声学拓扑谐振场 + 实时音乐频谱联动 + 六联作品矩阵） -->
     <section id="home" class="px-4 sm:px-6 text-center">
       <div class="hero-veil" aria-hidden="true"></div>
 
@@ -282,7 +282,7 @@
         </p>
 
         <!-- 最近更新动态遥测胶囊（gen-card-copy.js 静态预填，app.js 接管本地已读高亮与平滑滚动） -->
-        <p id="hero-updated" class="hero-anim hero-telemetry-pill font-mono" style="--i:2">最近更新 2026-12-19 · FileButler v2.0.0 →</p>
+        <p id="hero-updated" class="hero-anim hero-telemetry-pill font-mono" style="--i:2">最近更新 2026-12-28 · OneRing v0.2.0 →</p>
 
         <!-- 核心行动组（含四频段实时律动音频胶囊） -->
         <div class="hero-anim hero-actions flex flex-wrap items-center justify-center gap-3.5 pt-3" style="--i:3">
@@ -314,32 +314,37 @@
         </div>
       </div>
 
-      <!-- 五联旗舰作品命令矩阵（点击平滑落位对应卡片，滚动时自动跟随高亮） -->
+      <!-- 六联旗舰作品命令矩阵（点击平滑落位对应卡片，滚动时自动跟随高亮） -->
       <nav class="hero-anim hero-index" aria-label="作品索引" style="--i:4">
         <a href="#products" class="hi-row" data-hi="filebutler">
           <span class="hi-top"><span class="hi-no">01</span><span class="hi-ver">v2.0.0</span></span>
           <span class="hi-name">FileButler</span>
           <span class="hi-role">本地文件管家</span>
         </a>
+        <a href="#products" class="hi-row" data-hi="stacky">
+          <span class="hi-top"><span class="hi-no">02</span><span class="hi-ver">v1.0.5</span></span>
+          <span class="hi-name">Stacky</span>
+          <span class="hi-role">桌面卡片矩阵与启动台</span>
+        </a>
+        <a href="#products" class="hi-row" data-hi="onering">
+          <span class="hi-top"><span class="hi-no">03</span><span class="hi-ver">v0.2.0</span></span>
+          <span class="hi-name">OneRing</span>
+          <span class="hi-role">径向快捷启动器</span>
+        </a>
         <a href="#products" class="hi-row" data-hi="paian">
-          <span class="hi-top"><span class="hi-no">02</span><span class="hi-ver">v1.0.3</span></span>
+          <span class="hi-top"><span class="hi-no">04</span><span class="hi-ver">v1.0.3</span></span>
           <span class="hi-name">拍案</span>
           <span class="hi-role">网文创作工作台</span>
         </a>
         <a href="#products" class="hi-row" data-hi="netops-handbook">
-          <span class="hi-top"><span class="hi-no">03</span><span class="hi-ver">v2.1.0</span></span>
+          <span class="hi-top"><span class="hi-no">05</span><span class="hi-ver">v2.1.0</span></span>
           <span class="hi-name">脉络</span>
           <span class="hi-role">离线运维手册</span>
         </a>
         <a href="#products" class="hi-row" data-hi="fluxion">
-          <span class="hi-top"><span class="hi-no">04</span><span class="hi-ver">v1.3.3</span></span>
+          <span class="hi-top"><span class="hi-no">06</span><span class="hi-ver">v1.3.3</span></span>
           <span class="hi-name">Fluxion</span>
           <span class="hi-role">完整版性能套件</span>
-        </a>
-        <a href="#products" class="hi-row" data-hi="stacky">
-          <span class="hi-top"><span class="hi-no">05</span><span class="hi-ver">v1.0.5</span></span>
-          <span class="hi-name">Stacky</span>
-          <span class="hi-role">桌面卡片矩阵与启动台</span>
         </a>
       </nav>
 
@@ -368,7 +373,7 @@
       </a>
     </section>
 
-    <!-- 2. 五大主力工具专栏 (Product Featurettes) -->
+    <!-- 2. 六大主力工具专栏 (Product Featurettes) -->
     <section id="products" class="max-w-5xl mx-auto px-4 sm:px-6 space-y-16 scroll-mt-20">
       <h2 class="sr-only">个人工具作品</h2>
 
@@ -466,11 +471,188 @@
         </div>
       </article>
 
-      <!-- 单品 2: 拍案 -->
-      <article data-project-id="paian" class="bento-card product-featurette reveal">
+      <!-- 单品 2: Stacky -->
+      <article data-project-id="stacky" class="bento-card product-featurette reveal">
         <div class="p-8 sm:p-12 space-y-3.5 w-full">
           <div class="card-spec-head">
             <span class="card-idx">02</span>
+            <span class="card-spec-div" aria-hidden="true"></span>
+            <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
+              Windows 桌面 · PySide6 / Qt
+            </span>
+            <span data-card-ver class="card-ver-pill font-mono">v1.0.5 · 2026-12-19</span>
+          </div>
+          <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
+            Stacky 灵叠 · 桌面卡片矩阵与启动台
+          </h3>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给桌面图标总是理不清的 Windows 用户：每张卡片分类对应硬盘真实目录，拖入即真实移动，卸载本软件不会删除已归类文件；常用应用按近 7 天频率自动置顶，内置七类桌面小组件、快捷方式更新自动同步，并支持蓝牙/2.4G 外设原生电量显示。</p>
+
+          <div data-facts class="project-facts" hidden></div>
+
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
+            <span class="tech-chip font-mono">真实目录映射</span>
+            <span class="tech-chip font-mono">近 7 天常用推荐</span>
+            <span class="tech-chip font-mono">七类桌面小组件</span>
+            <span class="tech-chip font-mono">原生 HID 外设电量</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-3">
+            <a
+              href="https://wwblz.lanzouu.com/b00q1yyolc"
+              data-link="download"
+              data-copy-pwd="9fvq"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="蓝奏云网盘（点击自动复制提取码）；同一份文件也在 GitHub Releases"
+              class="btn-primary px-5 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>网盘下载<span data-pwd> (提取码: 9fvq)</span></span>
+            </a>
+            <a
+              href="https://github.com/7SteveJohn/Stacky/releases"
+              data-link="releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>GitHub Releases</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+            <a
+              href="https://github.com/7SteveJohn/Stacky"
+              data-link="github"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-2 rounded-full text-[#86868b] hover:text-black dark:hover:text-white transition"
+              aria-label="Stacky 的 GitHub 仓库"
+              title="Stacky 的 GitHub 仓库"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </a>
+            <button data-open-project="stacky" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
+              全部功能明细 &gt;
+            </button>
+          </div>
+        </div>
+
+        <div class="px-8 sm:px-12 pb-8 sm:pb-12">
+          <div class="studio-monitor">
+            <div class="studio-bar" aria-hidden="true">
+              <span class="studio-label">INTRO FILM · STACKY 1.0.5</span>
+              <span class="studio-res">01:00</span>
+            </div>
+            <div class="cover-box">
+              <video
+                id="video-stacky"
+                controls
+                width="960"
+                height="540"
+                playsinline
+                webkit-playsinline
+                x5-video-player-type="h5"
+                x5-playsinline="true"
+                preload="none"
+                data-poster="assets/images/stacky-tour-poster.webp?v=20261219c"
+                src="assets/video/stacky-intro.mp4?v=20261219c"
+                class="cover-video"
+              ></video>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 单品 3: OneRing -->
+      <article data-project-id="onering" class="bento-card product-featurette reveal">
+        <div class="p-8 sm:p-12 space-y-3.5 w-full">
+          <div class="card-spec-head">
+            <span class="card-idx">03</span>
+            <span class="card-spec-div" aria-hidden="true"></span>
+            <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
+              Windows 原生工具 · Rust / Direct2D
+            </span>
+            <span data-card-ver class="card-ver-pill font-mono">v0.2.0 · 2026-12-28</span>
+          </div>
+          <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
+            OneRing · 径向快捷启动器
+          </h3>
+          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">纯原生 Rust 构建的 Windows 径向快捷启动器：Win32 分层窗口 + Direct2D 纯软件渲染，典型常驻内存约 8–10 MB、静止零 CPU 占用。支持双层镂空轮盘与三种二级菜单、毛玻璃/纸面双材质、圆心「此刻建议」时段学习、双线并行文件检索，以及可选 Stacky 与 FileButler 只读联动。</p>
+
+          <div data-facts class="project-facts" hidden></div>
+
+          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
+            <span class="tech-chip font-mono">纯原生 Rust / ~9 MB 内存</span>
+            <span class="tech-chip font-mono">双层镂空轮盘</span>
+            <span class="tech-chip font-mono">双线并行文件检索</span>
+            <span class="tech-chip font-mono">Stacky / FileButler 联动</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-3">
+            <a
+              href="https://wwblz.lanzouu.com/b00q265smb"
+              data-link="download"
+              data-copy-pwd="6dwd"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="蓝奏云网盘（点击自动复制提取码）；同一份文件也在 GitHub Releases"
+              class="btn-primary px-5 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>网盘下载<span data-pwd> (提取码: 6dwd)</span></span>
+            </a>
+            <a
+              href="https://github.com/7SteveJohn/OneRing/releases"
+              data-link="releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>GitHub Releases</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+            <a
+              href="https://github.com/7SteveJohn/OneRing"
+              data-link="github"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-2 rounded-full text-[#86868b] hover:text-black dark:hover:text-white transition"
+              aria-label="OneRing 的 GitHub 仓库"
+              title="OneRing 的 GitHub 仓库"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </a>
+            <button data-open-project="onering" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
+              了解更多 &gt;
+            </button>
+          </div>
+        </div>
+
+        <div class="px-8 sm:px-12 pb-8 sm:pb-12">
+          <div class="studio-monitor">
+            <div class="studio-bar" aria-hidden="true">
+              <span class="studio-label">PREVIEW · ONERING 0.2.0</span>
+              <span class="studio-res">UI</span>
+            </div>
+            <div class="cover-box">
+              <img
+                src="assets/images/cover-onering.webp?v=20270102a"
+                alt="OneRing 双层镂空轮盘与双材质实机界面"
+                width="1200"
+                height="650"
+                loading="lazy"
+                decoding="async"
+                class="cover-image"
+              />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 单品 4: 拍案 -->
+      <article data-project-id="paian" class="bento-card product-featurette reveal">
+        <div class="p-8 sm:p-12 space-y-3.5 w-full">
+          <div class="card-spec-head">
+            <span class="card-idx">04</span>
             <span class="card-spec-div" aria-hidden="true"></span>
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
               Windows 桌面 · Electron / TypeScript
@@ -557,11 +739,11 @@
         </div>
       </article>
 
-      <!-- 单品 3: 脉络（原 NetOps Handbook） -->
+      <!-- 单品 5: 脉络（原 NetOps Handbook） -->
       <article data-project-id="netops-handbook" class="bento-card product-featurette reveal">
         <div class="p-8 sm:p-12 space-y-3.5 w-full">
           <div class="card-spec-head">
-            <span class="card-idx">03</span>
+            <span class="card-idx">05</span>
             <span class="card-spec-div" aria-hidden="true"></span>
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
               Android 原生应用 · Jetpack Compose / <span class="whitespace-nowrap">零权限离线</span>
@@ -648,11 +830,11 @@
         </div>
       </article>
 
-      <!-- 单品 4: Fluxion -->
+      <!-- 单品 6: Fluxion -->
       <article data-project-id="fluxion" class="bento-card product-featurette reveal">
         <div class="p-8 sm:p-12 space-y-3.5 w-full">
           <div class="card-spec-head">
-            <span class="card-idx">04</span>
+            <span class="card-idx">06</span>
             <span class="card-spec-div" aria-hidden="true"></span>
             <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
               Windows 原生工具 · C# / WinForms
@@ -735,97 +917,6 @@
                 preload="none"
                 data-poster="assets/images/fluxion-tour-poster.webp?v=20261128b"
                 src="assets/video/fluxion-intro.mp4?v=20261219b"
-                class="cover-video"
-              ></video>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 单品 5: Stacky -->
-      <article data-project-id="stacky" class="bento-card product-featurette reveal">
-        <div class="p-8 sm:p-12 space-y-3.5 w-full">
-          <div class="card-spec-head">
-            <span class="card-idx">05</span>
-            <span class="card-spec-div" aria-hidden="true"></span>
-            <span class="inline-block text-xs font-mono text-[#64748b] dark:text-[#94a3b8] tracking-wide">
-              Windows 桌面 · PySide6 / Qt
-            </span>
-            <span data-card-ver class="card-ver-pill font-mono">v1.0.5 · 2026-12-19</span>
-          </div>
-          <h3 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            Stacky 灵叠 · 桌面卡片矩阵与启动台
-          </h3>
-          <p data-card-desc class="text-sm sm:text-base text-[#86868b] leading-relaxed">给桌面图标总是理不清的 Windows 用户：每张卡片分类对应硬盘真实目录，拖入即真实移动，卸载本软件不会删除已归类文件；常用应用按近 7 天频率自动置顶，内置七类桌面小组件、快捷方式更新自动同步，并支持蓝牙/2.4G 外设原生电量显示。</p>
-
-          <div data-facts class="project-facts" hidden></div>
-
-          <div class="flex flex-wrap gap-2 pt-1.5" data-card-tags>
-            <span class="tech-chip font-mono">真实目录映射</span>
-            <span class="tech-chip font-mono">近 7 天常用推荐</span>
-            <span class="tech-chip font-mono">七类桌面小组件</span>
-            <span class="tech-chip font-mono">原生 HID 外设电量</span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3 pt-3">
-            <a
-              href="https://wwblz.lanzouu.com/b00q1yyolc"
-              data-link="download"
-              data-copy-pwd="9fvq"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="蓝奏云网盘（点击自动复制提取码）；同一份文件也在 GitHub Releases"
-              class="btn-primary px-5 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>网盘下载<span data-pwd> (提取码: 9fvq)</span></span>
-            </a>
-            <a
-              href="https://github.com/7SteveJohn/Stacky/releases"
-              data-link="releases"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-secondary px-4 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <span>GitHub Releases</span>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-            </a>
-            <a
-              href="https://github.com/7SteveJohn/Stacky"
-              data-link="github"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="p-2 rounded-full text-[#86868b] hover:text-black dark:hover:text-white transition"
-              aria-label="Stacky 的 GitHub 仓库"
-              title="Stacky 的 GitHub 仓库"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            </a>
-            <button data-open-project="stacky" class="text-xs ml-1 cursor-pointer font-medium whitespace-nowrap">
-              全部功能明细 &gt;
-            </button>
-          </div>
-        </div>
-
-        <div class="px-8 sm:px-12 pb-8 sm:pb-12">
-          <div class="studio-monitor">
-            <div class="studio-bar" aria-hidden="true">
-              <span class="studio-label">INTRO FILM · STACKY 1.0.5</span>
-              <span class="studio-res">01:00</span>
-            </div>
-            <div class="cover-box">
-              <video
-                id="video-stacky"
-                controls
-                width="960"
-                height="540"
-                playsinline
-                webkit-playsinline
-                x5-video-player-type="h5"
-                x5-playsinline="true"
-                preload="none"
-                data-poster="assets/images/stacky-tour-poster.webp?v=20261219c"
-                src="assets/video/stacky-intro.mp4?v=20261219c"
                 class="cover-video"
               ></video>
             </div>
@@ -1464,10 +1555,10 @@
     (function () {
       var srcs = [
         'assets/vendor/lucide.min.js',
-        'js/projects.js?v=20261229c',
+        'js/projects.js?v=20270102a',
         'js/articles-meta.js?v=20261229f',
         'js/bundles/core.js?v=20261229f',
-        'js/bundles/home.js?v=20261229f'
+        'js/bundles/home.js?v=20270102a'
       ];
       var started = false;
       function load() {

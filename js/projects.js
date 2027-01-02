@@ -146,6 +146,56 @@ window.PROJECTS_DATA = [
     sha256: "ce39164a12080692e96baf6742b4504cd0d7b5aba408d0b661b7fcfabcf54ae5",
   },
   {
+    id: "onering",
+    title: "OneRing · 径向快捷启动器",
+    category: "desktop",
+    categoryName: "桌面应用",
+    description: "纯原生 Rust 构建的 Windows 径向快捷启动器：Win32 分层窗口 + Direct2D 纯软件渲染，典型常驻内存约 8–10 MB、静止零 CPU 占用。支持双层镂空轮盘与三种二级菜单、毛玻璃/纸面双材质、圆心「此刻建议」时段学习、双线并行文件检索，以及可选 Stacky 与 FileButler 只读联动。",
+    tags: ["纯原生 Rust / ~9 MB 内存", "双层镂空轮盘", "双线并行文件检索", "Stacky / FileButler 联动"],
+    image: "assets/images/cover-onering.webp?v=20270102a",
+    demoUrl: "https://github.com/7SteveJohn/OneRing/releases",
+    githubUrl: "https://github.com/7SteveJohn/OneRing",
+    downloadUrl: "https://wwblz.lanzouu.com/b00q265smb",
+    downloadPwd: "6dwd",
+    featured: true,
+    role: "开发",
+    challenge: "难点在于零常驻 WebView 与 GPU 依赖的前提下保持透明轮盘边缘锐利、唤起即响应，同时把与 Stacky / FileButler 的联动严格限制在只读边界。工程上采用 Win32 分层窗口配合 Direct2D 纯软件光栅化，典型常驻内存约 8–10 MB、静止零 CPU；启动外部应用优先通过系统桌面壳委派执行，脱离启动器进程树并隔离权限上下文；未检测到联动组件时自动置灰禁用并保留手动路径指定入口。",
+    version: "v0.2.0",
+    updated: "2026-12-28",
+    announcement: {
+      version: "v0.2.0",
+      date: "2026-12-28",
+      items: [
+        "内置检查更新与安装版自动升级（镜像前缀 + SHA-256 校验）",
+        "独立圆心「此刻建议」4 时段衰减学习与三模式切换",
+        "外部应用改为系统桌面壳委派启动，隔离进程树与权限上下文",
+        "失效路径自动重定位，修复 ms-settings 白纸图标与圆心开关"
+      ],
+      summary: "自动升级校验 / 独立「此刻建议」/ 桌面壳委派启动"
+    },
+    changelog: [
+      { v: "v0.2.0", date: "2026-12-28", items: [
+        "新增：内置检查更新与安装版自动升级，支持自定义下载镜像前缀与 SHA-256 完整性校验，便携版自动引导下载压缩包",
+        "新增：独立模式下内置圆心「此刻建议」智能推荐，支持按 4 时段衰减学习、运行中应用冷启动兜底、自动融合/仅 OneRing/仅 Stacky 三模式切换、推荐项右键「不再推荐」与设置页开关及清空记录",
+        "变更：启动外部应用改为优先通过系统桌面壳委派执行，使启动的应用脱离 OneRing 进程树并隔离权限上下文",
+        "变更：未检测到 Stacky 或 FileButler 时，设置页与托盘菜单中的对应选项自动置灰禁用并保留手动路径指定入口",
+        "修复：自动重定位因软件升级变更版本号目录而失效的可执行文件与快捷方式，并修复系统设置（ms-settings:）默认白纸图标",
+        "修复：接通设置页「悬停内环在圆心显示名称」开关，关闭后悬停内环时圆心保持时钟显示"
+      ]},
+      { v: "v0.1.0", date: "2026-12-26", items: [
+        "双层镂空径向轮盘，支持应用启动、运行窗口切换、二级分组与拖拽排序",
+        "三种可切换二级菜单形态（悬浮侧翼卡、同心外环、钻取扇弧）及设置页实时矢量预览",
+        "液态毛玻璃与纯净纸面双材质，支持系统深浅色自适应与纯软件 Direct2D 低内存常驻渲染",
+        "动态中心圆盘时钟与「此刻建议」，支持自定义鼠标/键盘触发、全屏豁免、黑白名单与全局暂停监听",
+        "双线并行内置文件检索浮层，支持「自动 / 独立极速 / FileButler」路由、展开即打字检索、中文拼音及自定义索引库路径",
+        "可选只读联动 Stacky 数据源与自动识别 FileButler 数据目录及主程序路径",
+        "提供绿色便携版与免管理员安装向导（支持安装时自定义安装目录、数据与索引目录及初始检索范围）"
+      ]}
+    ],
+    requires: "Windows 10 / 11 x64（免管理员权限安装，另有绿色便携版）",
+    sha256: "3aa27f4838be2b82dfe924bf94a9bee6e54c46659ddc755633ca9c7b5758c1a8",
+  },
+  {
     id: "netops-handbook",
     title: "脉络 · 离线网络工程与运维手册",
     category: "android",

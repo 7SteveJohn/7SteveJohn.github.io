@@ -199,7 +199,7 @@ let playMs = -1;
 /* R4：看视频时往下滑 → 视频自动退出 → 音乐恢复（含 opening 中止 + 全屏豁免） */
 {
   // 先滚到视频可见处（真实点击前提）
-  await pg.evaluate(() => document.querySelector('[data-project-id="filebutler"]').scrollIntoView({ block: 'center' }));
+  await pg.evaluate(() => document.querySelector('[data-project-id="filebutler"]').scrollIntoView({ behavior: 'instant', block: 'center' }));
   await pg.waitForTimeout(500);
   // 放歌（确保在播、不能用 toggle——toggle 会把在播的音乐暂停）
   await pg.evaluate(() => {
@@ -255,7 +255,7 @@ let playMs = -1;
     'R4-b-i opening 缓冲态滑走 → 立即中止并恢复音乐',
     `intentPaused=${openAbort.pausedDuringIntent} cleared=${openAbort.openingCleared} resumed=${openAbort.musicResumed}`);
 
-  await pg.evaluate(() => document.querySelector('[data-project-id="filebutler"]').scrollIntoView({ block: 'center' }));
+  await pg.evaluate(() => document.querySelector('[data-project-id="filebutler"]').scrollIntoView({ behavior: 'instant', block: 'center' }));
   await pg.waitForTimeout(400);
   await pg.evaluate(() => {
     const v = document.querySelector('[data-project-id="filebutler"] video');
