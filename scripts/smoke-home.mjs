@@ -26,9 +26,10 @@ const info = await p.evaluate(() => {
   const dl = paian && paian.querySelector('[data-link="download"]');
   const pwd = paian && paian.querySelector('[data-pwd]');
   const onering = document.querySelector('[data-project-id="onering"]');
-  const orImg = onering && onering.querySelector('img.cover-image');
+  const orV = onering && onering.querySelector('video');
   const orDl = onering && onering.querySelector('[data-link="download"]');
   const orPwd = onering && onering.querySelector('[data-pwd]');
+  const allVideos = document.querySelectorAll('#products video.cover-video').length;
   return {
     title: document.title,
     brand: document.querySelector('header a[href="#home"]')?.textContent.trim(),
@@ -49,8 +50,9 @@ const info = await p.evaluate(() => {
     poster: v?.getAttribute('poster') || v?.dataset.poster || null,
     dlHref: dl?.getAttribute('href'),
     pwdText: pwd?.textContent.trim(),
-    orImgSrc: orImg?.getAttribute('src'),
-    orHasVideo: Boolean(onering && onering.querySelector('video')),
+    orVideoSrc: orV?.getAttribute('src'),
+    orPoster: orV?.getAttribute('poster') || orV?.dataset.poster || null,
+    allVideos,
     orDlHref: orDl?.getAttribute('href'),
     orPwdText: orPwd?.textContent.trim(),
   };
@@ -71,7 +73,8 @@ ok(
 );
 ok('OneRing 网盘胶囊指向蓝奏云', /wwblz\.lanzouu\.com\/b00q265smb/.test(info.orDlHref || ''), String(info.orDlHref));
 ok('OneRing 提取码 = 6dwd', /6dwd/.test(info.orPwdText || ''), String(info.orPwdText));
-ok('OneRing 封面图指向 cover-onering.webp 且无 <video>', /^assets\/images\/cover-onering\.webp/.test(info.orImgSrc || '') && !info.orHasVideo, `${info.orImgSrc} / hasVideo=${info.orHasVideo}`);
+ok('全部 6 张产品卡均已接入 <video.cover-video>', info.allVideos === 6, String(info.allVideos));
+ok('OneRing 介绍片指向 onering-intro.mp4 且海报存在', (info.orVideoSrc || '').startsWith('assets/video/onering-intro.mp4') && (info.orPoster || '').startsWith('assets/images/onering-tour-poster.webp'), `${info.orVideoSrc} / ${info.orPoster}`);
 ok('拍案卡片大图 = 介绍片', (info.videoSrc || '').startsWith('assets/video/paian-intro.mp4'), String(info.videoSrc));
 ok('拍案海报存在', !!info.poster, String(info.poster));
 ok('拍案网盘胶囊指向百度网盘', /pan\.baidu\.com\/s\/1QRPC49ohJ0fbdrVw8sB--w/.test(info.dlHref || ''), String(info.dlHref));
@@ -90,7 +93,7 @@ const playable = await p.evaluate(async () => {
     setTimeout(() => res('timeout'), 15000);
   });
 });
-ok('拍案介绍片可读元数据 (540p 60s)', /^meta 960x540 60s/.test(playable), playable);
+ok('拍案介绍片可读元数据 (720p 62s)', /^meta 1280x720 (6[0-5])s/.test(playable), playable);
 
 ok('无 pageerror', errors.length === 0, errors.slice(0, 2).join(' | '));
 

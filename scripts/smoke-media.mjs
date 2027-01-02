@@ -114,13 +114,13 @@ let playMs = -1;
 {
   const pre = await pg.evaluate(() =>
     [...document.querySelectorAll('#products video.cover-video')].map((v) => v.getAttribute('preload')));
-  assert(pre.length === 5 && pre.every((p) => p === 'none'), 'R2-a five videos initial preload=none (zero media prefetch)', pre.join(','));
+  assert(pre.length === 6 && pre.every((p) => p === 'none'), 'R2-a six videos initial preload=none (zero media prefetch)', pre.join(','));
   const afterScroll = await pg.evaluate(async () => {
     document.querySelector('#products video.cover-video').scrollIntoView({ block: 'center' });
     await new Promise((r) => setTimeout(r, 1200));   // IntersectionObserver rootMargin 600px 内 → 放行 metadata / auto
     return [...document.querySelectorAll('#products video.cover-video')].map((v) => v.preload);
   });
-  assert(afterScroll.length === 5 && (afterScroll[0] === 'metadata' || afterScroll[0] === 'auto'), 'R2-a-ii first video promoted to metadata/auto after scroll', afterScroll.join(','));
+  assert(afterScroll.length === 6 && (afterScroll[0] === 'metadata' || afterScroll[0] === 'auto'), 'R2-a-ii first video promoted to metadata/auto after scroll', afterScroll.join(','));
   await pg.evaluate(() => window.scrollTo(0, 0));
   const ms = await pg.evaluate(() => {
     const v = document.querySelector('[data-project-id="filebutler"] video');

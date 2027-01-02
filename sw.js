@@ -17,7 +17,7 @@
  * - 媒体缓存独立为 MEDIA_CACHE：发版换 CACHE 版本号时不清空已入库曲目。
  */
 
-const CACHE = 'sevenjohn-v342';        // 2027-01-02 新增 OneRing 径向快捷启动器并重排工具顺序
+const CACHE = 'sevenjohn-v343';        // 2027-01-02 全量上线 6 款主力工具常青版 720p 宣传视频与纯净海报
 const MEDIA_CACHE = 'sevenjohn-media-v1'; // 已入库音乐：独立于 CACHE 版本号，发版不清空
 
 const CORE_ESSENTIAL = [
